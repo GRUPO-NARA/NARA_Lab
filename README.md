@@ -5,6 +5,7 @@ O NARA Lab é uma plataforma educativa de simulações interativas. Em uma sala 
 ## O que a plataforma contempla
 
 - Página inicial responsiva com ícones animados, catálogo por áreas e uma aba **Como funciona** com a proposta didática e orientações para a primeira demonstração.
+- **API e comunicação HTTP**: a ponte entre casa e CCT apresenta o contrato; envelopes representam consulta e resposta, com resultados 200, 404 e 503.
 - Módulo **Backend** com o cenário **Cadastro de Produtos**, que acompanha um `POST /produtos` simulado no Spring Boot. Cliente, Controller, Service, Entity, Repository e Banco têm papéis identificáveis na sala.
 - **CRUD na escola**: aluno, professor e secretaria demonstram cadastro, consulta, atualização e exclusão de registros de notas, com histórico detalhado em níveis iniciante e técnico.
 - **DTO e boletim escolar**: compare DTO de entrada, entidade e DTO de saída; o boletim exibe somente os campos selecionados para a resposta.
@@ -18,11 +19,12 @@ O NARA Lab é uma plataforma educativa de simulações interativas. Em uma sala 
 - Configuração de nome, preço, falha simulada, nível da legenda e velocidade. As preferências podem ser salvas no navegador.
 - Controles para reproduzir, pausar, retomar, avançar, voltar e reiniciar. O inspetor mostra requisição e resposta HTTP, código Java, estado e histórico da etapa selecionada.
 - Aba **Contexto/Objetivo** nas simulações de Backend, disponível antes da execução: explica por que aprender o conceito, o significado dos elementos da cena e os conhecimentos necessários, com definições para iniciantes e objetivos de aprendizagem.
+- Aba **Teoria** nas nove simulações de Backend, com conteúdo específico, diagramas, exemplos comentados, cuidados e referências oficiais em inglês, disponível antes da execução.
 - **Quiz ao lado do título** em cada simulação de Backend: 8 questões, liberadas após reproduzir todas as etapas de uma execução. Saltar ao fim não libera o acesso. A correção explica as respostas, mostra parabéns a partir de 6 acertos (75%) e recomenda o que estudar conforme os erros. A liberação vale durante a visita à página, sem cadastro ou armazenamento de resultados, e o quiz permite novas tentativas.
 
 ## Módulo Backend · Guia das simulações
 
-O catálogo em `/modulos/backend` reúne oito simulações. Cada uma tem suas próprias entradas, objetivo e quiz. As cenas, os trechos Java e os resultados HTTP são representações didáticas; não executam o código exibido nem alteram um banco acadêmico real.
+O catálogo em `/modulos/backend` reúne nove simulações. Cada uma tem suas próprias entradas, objetivo e quiz. As cenas, os trechos Java e os resultados HTTP são representações didáticas; não executam o código exibido nem alteram um banco acadêmico real.
 
 ### Recursos disponíveis em todas as simulações
 
@@ -38,8 +40,35 @@ O catálogo em `/modulos/backend` reúne oito simulações. Cada uma tem suas pr
 | **Estado / Dados** | Inspecione um retrato dos dados na etapa selecionada, chamado snapshot. O DTO usa a aba **Dados** para comparar entrada, entidade e saída; os demais cenários usam **Estado**. |
 | **Histórico** | Revise a sequência de acontecimentos. Nos cenários escolares, cada etapa detalha o que aconteceu, o motivo e os efeitos nos dados, nos níveis iniciante e técnico. |
 | **Contexto/Objetivo** | Acesse antes de executar, ao lado de **Histórico**. Explica por que aprender o assunto, o significado dos elementos da cena, a ligação com a programação, os conhecimentos necessários e os objetivos de aprendizagem. |
+| **Teoria** | Disponível antes da execução nas nove simulações do Backend, ao lado de **Contexto/Objetivo**. Explica o mecanismo do assunto com seis blocos, glossário, diagrama de fluxo, código comentado expansível, cuidados e proposta de exploração. As referências oficiais permanecem em inglês. |
 
 As entradas e os movimentos respeitam a preferência de movimento reduzido do navegador. No cenário escolar, telas estreitas permitem deslizar horizontalmente para explorar os ambientes.
+
+### Como estudar com Contexto/Objetivo e Teoria
+
+**Contexto/Objetivo** apresenta a utilidade do assunto, os pré-requisitos e o significado dos personagens. **Teoria** aprofunda o mecanismo de programação, independentemente da etapa selecionada. **Histórico** registra o que aconteceu naquela execução. As três abas têm funções complementares.
+
+Um percurso sugerido é ler Contexto/Objetivo, explorar Teoria, executar um exemplo de sucesso, comparar uma falha e revisar os snapshots no Histórico antes de responder ao quiz. Teoria não exige executar nem desbloquear o quiz.
+
+Cada teoria começa com um **panorama do assunto**, suas principais possibilidades e um quadro **O que esta simulação demonstra**, delimitando o recorte e os conceitos apenas apresentados. Esse padrão também deve orientar as próximas aulas. A teoria de API compara GET, POST, PUT, PATCH, DELETE, HEAD e OPTIONS, com exemplos ilustrativos de rotas; a ponte continua executando apenas GET. A tabela diferencia PUT de PATCH e avisa que as demais operações não estão implementadas no CCT.
+
+O conteúdo é organizado em seis blocos por aula, com explicações, definições, fluxo visual, código comentado e cuidados. O exemplo Java fica em um painel expansível, que também pode ser aberto pelo teclado. Os trechos não são compilados pela plataforma; a própria aula indica o que foi omitido. Na inicialização, o exemplo completo em memória acompanha dois diagramas: o fluxo de início e a relação de dependências entre objetos. Nas outras aulas, cada diagrama representa o fluxo próprio da operação, incluindo os caminhos alternativos explicados na legenda.
+
+| Simulação | Conteúdo da aba Teoria | Materiais de aprofundamento |
+| --- | --- | --- |
+| Cadastro de Produtos | Requisição, camadas, regra de negócio, entidade, persistência e resposta HTTP | [Rotas HTTP](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html) e [salvar entidades](https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/entity-persistence.html) |
+| CRUD na escola | Create, Read, Update, Delete, IDs e efeitos sobre os registros | [Mapeamento de métodos HTTP](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html) e [CrudRepository](https://docs.spring.io/spring-data/commons/docs/3.5.x/api/org/springframework/data/repository/CrudRepository.html) |
+| DTO e boletim escolar | Entrada, entidade, saída, mapeamento explícito e seleção de campos | [Objeto de entrada com @RequestBody](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html) e [objeto de saída com @ResponseBody](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responsebody.html) |
+| Validação e tratamento de erros | Constraints, @Valid, exceções, tratamento centralizado e respostas orientativas | [Validação](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html) e [@ExceptionHandler](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html) |
+| Persistência com Spring Data JPA | Entidade, linha, Repository, contexto de persistência, flush, commit e consulta em nova sessão | [Persistência de entidades](https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/entity-persistence.html) e [@Entity](https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/Entity.html) |
+| Relacionamentos entre entidades | Chave estrangeira, 1:N, N:1, lado proprietário, mappedBy e transferência | [@ManyToOne](https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/ManyToOne.html) e [@OneToMany](https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/OneToMany.html) |
+| Transações com @Transactional | Atomicidade, duas escritas, proxy, commit, rollback e limites da anotação | [@Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) e [regras de rollback](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html) |
+| API e comunicação HTTP | Cliente/servidor, contrato, métodos HTTP, parâmetro, cabeçalhos, JSON e status | [Métodos HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods), [comunicação cliente-servidor](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview) e [rotas HTTP](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html) |
+| Inicialização e injeção de dependência | Classes, objetos, beans, contêiner, construtores, montagem e falhas de inicialização | [Injeção de dependência](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html) e [@SpringBootApplication](https://docs.spring.io/spring-boot/3.5/reference/using/using-the-springbootapplication-annotation.html) |
+
+Os 19 links de aprofundamento foram revisados quanto à correspondência com as aulas. Permanecem em inglês, sem redirecionamento para tradução automática. A tradução pode ser acionada pelo próprio usuário no navegador. Algumas páginas gerais do Spring acompanham a versão corrente da documentação; os exemplos da plataforma continuam identificados como Spring Boot 3.5, e as referências de Spring Data aqui apontam para a linha 3.5.
+
+No código, `frontend/app/backend-theory.jsx` integra as aulas; `backend-theory-data.mjs` reúne os oito conteúdos adicionais; `boot-theory.jsx` mantém a explicação de inicialização; e `backend-theory.css` compartilha o visual responsivo. A aba Teoria ainda não foi aplicada às duas simulações existentes de IA.
 
 ### Como funciona o quiz
 
@@ -49,9 +78,30 @@ O botão **Quiz** fica ao lado do título de cada simulação. Cada quiz atual c
 2. Abra o quiz; a reprodução é pausada. Responda todas as questões e selecione **Corrigir minhas respostas**.
 3. Com **6 ou mais acertos (75%)**, a plataforma apresenta uma mensagem de parabéns. Abaixo disso, incentiva a revisão dos conceitos.
 4. Confira a resposta correta e a explicação de cada questão. Os erros geram recomendações específicas de estudo, agrupadas por assunto, mesmo quando a meta de 75% foi atingida.
-5. Use **Voltar à simulação** para revisar Contexto/Objetivo, o código ou o histórico. **Tentar novamente** limpa as respostas e inicia uma nova tentativa.
+5. Use **Voltar à simulação** para revisar Contexto/Objetivo, Teoria, o código ou o histórico. **Tentar novamente** limpa as respostas e inicia uma nova tentativa.
 
 A liberação permanece durante a visita à simulação, inclusive após executar outros exemplos nela. Recarregar ou sair da rota exige visualizar uma execução novamente. As respostas ficam em memória enquanto o componente do quiz estiver montado; não há cadastro, envio de notas ou armazenamento permanente dos resultados.
+
+### Backend · API e comunicação HTTP
+
+**Acesso:** `/modulos/backend/api-http`. Esta introdução aparece no início do catálogo. A casa representa a aplicação cliente, o estudante representa a pessoa e o CCT em preto e branco representa o backend. A aparência do personagem é sorteada entre os sprites da equipe a cada nova execução bem-sucedida, sem repetir imediatamente o anterior. Pausa, revisão e reinício da reprodução preservam o elenco; o ID consultado é independente da aparência.
+
+A ponte apresenta a preparação do contrato em três partes: rota, método/parâmetro e formato. Só depois de pronta o envelope de requisição atravessa até o CCT; a resposta volta pelo mesmo caminho. O estudante permanece em casa. A API pronta não precisa ser reconstruída a cada consulta real: repetir a construção em outra execução é um recurso didático. Retroceder no histórico restaura o estágio anterior da ponte sem refazer chamadas.
+
+| Configuração | Resultado ilustrado |
+| --- | --- |
+| IDs 1, 2 ou 3; funcionamento normal | GET /api/horarios?alunoId={id}; HTTP 200 com disciplina, sala e horário fictícios. |
+| ID 99; funcionamento normal | HTTP 404, código TIMETABLE_NOT_FOUND: rota reconhecida, horário ausente. |
+| Rota incorreta | GET /api/horario?alunoId={id}; HTTP 404, código ROUTE_NOT_FOUND. |
+| Serviço de horários indisponível | HTTP 503, código SERVICE_UNAVAILABLE; é uma resposta do serviço, não ausência de conexão. |
+
+A rota incorreta tem precedência sobre as demais condições; serviço indisponível tem precedência sobre horário ausente. Nenhum caso altera registros. A ponte permanece pronta mesmo quando o atendimento devolve erro. A requisição GET não possui corpo: o ID está na URL e Accept anuncia JSON; a resposta inclui Content-Type e um corpo JSON.
+
+A interface oferece configurações na lateral em computadores e abaixo em telas menores, legendas Iniciante/Técnico, reprodução de 0,5× a 2×, HTTP, Código, Estado, Histórico, Contexto/Objetivo e Teoria. Os balões de mensagem aparecem após a animação do envelope ou da construção. Movimento reduzido e revisão mostram o destino imediatamente. O quiz possui oito questões, exige reproduzir todas as etapas e usa o mesmo critério de 75% e recomendações das outras aulas. Salvar configuração conserva apenas preferências em `nara-lab.backend.api-bridge.settings.v1`.
+
+**API real do simulador:** GET `/api/http-bridge/scenarios` e POST `/api/http-bridge/simulations`, com `{ "studentId": 1, "failure": "none" }`. `studentId` é inteiro positivo; `failure` aceita `none`, `wrong-route` ou `service-unavailable`. O POST retorna HTTP 200 real ao calcular oito etapas, inclusive em falhas didáticas; `simulatedResponse.status` guarda o resultado 200/404/503 do CCT. Configuração inválida gera HTTP 400 real. Os snapshots incluem estágio da ponte, requisição e resposta; esta só aparece a partir do envio de retorno.
+
+**Limites:** não há consulta real a alunos ou sistemas da UEMA. A aula não publica GET /api/horarios nem constrói infraestrutura de rede. Arte aprovada e variação com ponte completa ficam em `backend/sprites/api/`; cópias WebP em `frontend/public/scenarios/api/`. O Canvas revela a ponte por partes e anima os envelopes. O panorama dos métodos HTTP e o recorte ficam em `backend-theory-overviews.mjs`, apresentados por `backend-theory-overview.jsx`. Os conteúdos, quiz e teoria ficam em `api-bridge-content.mjs`; a reprodução visual, em `api-bridge-scene.mjs` e `api-bridge-room.jsx`.
 
 ### Backend · Cadastro de Produtos
 
@@ -159,7 +209,7 @@ O código didático apresenta `@Valid`, constraints, `@RestControllerAdvice` e `
 
 Abra **Backend → Persistência com Spring Data JPA** (`/modulos/backend/persistencia-jpa`). Informe aluno, disciplina e nota de 0 a 10. A sequência valida a entrada, prepara a entidade, mostra `save` e abre a ficha da tabela `notas` quando a gravação é confirmada. A sessão de leitura começa com a entidade fora do contexto, conserva a linha e usa `findById` com o ID produzido no cadastro.
 
-- O inspetor mostra **Estado**, **HTTP**, **Código**, **SQL**, **Histórico** e **Contexto/Objetivo**. Na aba SQL, o `INSERT` e o `SELECT` usam parâmetros e aparecem nas etapas correspondentes.
+- O inspetor mostra **Estado**, **HTTP**, **Código**, **SQL**, **Histórico**, **Contexto/Objetivo** e **Teoria**. Na aba SQL, o `INSERT` e o `SELECT` usam parâmetros e aparecem nas etapas correspondentes.
 - O caminho normal representa `POST /notas` com `201` seguido de `GET /notas/{id}` com `200`. Dados inválidos retornam `400` antes de criar a entidade. Banco indisponível retorna `503`, abre a ficha vazia e encerra a escrita sem consulta.
 - A ficha acompanha o snapshot ao voltar ou avançar. Cada execução começa com a tabela didática vazia. O cenário calcula os estados em memória e usa Java e SQL ilustrativos.
 - Contexto/Objetivo explica persistência, mapeamento, chave primária e sessões. O quiz de oito questões é liberado após a reprodução completa.
@@ -172,7 +222,7 @@ Abra **Backend → Relacionamentos entre entidades** (`/modulos/backend/relacion
 - **Consultar alunos de uma turma:** veja a lista e o destaque dos estudantes associados. Uma turma existente sem alunos retorna `200` com lista vazia; uma turma inexistente retorna `404`.
 - **Falhas:** selecione a turma inexistente (ID 99) ou simule a indisponibilidade da secretaria (`503`). Os vínculos e as posições permanecem iguais. Transferir para a turma atual também não movimenta o estudante.
 - **Sessão:** operações concluídas conservam os vínculos enquanto a página estiver aberta. **Reiniciar turmas** restaura os três estudantes na turma A. Voltar pelo histórico revisa snapshots; não desfaz a sessão. Recarregar a página restaura o estado inicial. Salvar configuração conserva apenas as preferências.
-- **Inspetor:** as abas **Relações**, **HTTP**, **Código**, **SQL**, **Estado**, **Histórico** e **Contexto/Objetivo** explicam o vínculo visual, a chave estrangeira e os dois lados do relacionamento. O contexto apresenta os pré-requisitos em linguagem iniciante. O quiz tem 8 questões, exige reprodução completa, apresenta parabéns a partir de 75% e orienta a revisão conforme os erros.
+- **Inspetor:** as abas **Relações**, **HTTP**, **Código**, **SQL**, **Estado**, **Histórico**, **Contexto/Objetivo** e **Teoria** explicam o vínculo visual, a chave estrangeira e os dois lados do relacionamento. O contexto apresenta os pré-requisitos em linguagem iniciante. O quiz tem 8 questões, exige reprodução completa, apresenta parabéns a partir de 75% e orienta a revisão conforme os erros.
 
 A API didática usa `GET /api/school/relationships/state` e `POST /api/school/relationships/simulations`. O catálogo escolar identifica o cenário como `school-relationships`. Java, JPA e SQL são exemplos ilustrativos; os estados são calculados em memória, sem banco real. Uma sequência calculada retorna HTTP `200` na API, enquanto seu resultado didático fica em `simulatedResponse`.
 
@@ -190,7 +240,7 @@ A operação reúne **duas escritas no mesmo banco**: atualizar `alunos.turma_id
 
 Cada execução começa novamente com os três alunos em A e o histórico vazio, sem compartilhar a sessão da aula de relacionamentos. **Reiniciar exemplo** limpa a reprodução; **Salvar configuração** conserva apenas preferências em `nara-lab.school.transactions.settings.v1`.
 
-As abas **Transação**, **HTTP**, **Código**, **SQL**, **Estado**, **Histórico** e **Contexto/Objetivo** permitem comparar os retratos de cada etapa. Contexto/Objetivo explica os termos e pré-requisitos em linguagem iniciante. O quiz ao lado do título tem oito questões, exige reprodução completa, parabeniza a partir de 75% e recomenda revisão por assunto conforme os erros. Saltar ao final não libera o quiz.
+As abas **Transação**, **HTTP**, **Código**, **SQL**, **Estado**, **Histórico**, **Contexto/Objetivo** e **Teoria** permitem estudar o conceito e comparar os retratos de cada etapa. Contexto/Objetivo explica os termos e pré-requisitos em linguagem iniciante. O quiz ao lado do título tem oito questões, exige reprodução completa, parabeniza a partir de 75% e recomenda revisão por assunto conforme os erros. Saltar ao final não libera o quiz.
 
 API: `GET /api/school/transactions/state` e `POST /api/school/transactions/simulations`, com `{ "studentId": 3, "failure": "none" }`. As falhas aceitas são `none`, `history-write-failed` e `database-unavailable`. Configuração inválida gera HTTP 400 real; aluno positivo inexistente gera 404 didático. O catálogo escolar inclui `school-transactions`. Sequências calculadas retornam HTTP 200 real, com o resultado didático em `simulatedResponse`.
 
@@ -205,14 +255,14 @@ Abra **Backend → Inicialização e injeção de dependência** (`/modulos/back
 | Mesa 1 · Combo simples | Página Pedidos ilustrativa, API HTTP `GET /api/pedidos`, porta 8081 e implementação Repository com lista em memória. Biblioteca Web. |
 | Mesa 2 · Combo completo | Página Pedidos ilustrativa, API HTTP, porta 8082, validação disponível, JPA e H2 em memória. Bibliotecas Web, Validation, Data JPA e driver H2. |
 
-O formulário permite escolher ponto do hambúrguer, salada, acompanhamento e bebida. Os clientes usam poses próprias de restaurante, sem caderno ou lapiseira. Na entrega, o hambúrguer, o acompanhamento escolhido e a bebida aparecem sobre a mesa; ao revisar etapas anteriores, o lanche da mesa ativa desaparece. Os funcionários da cozinha têm a mesma escala dos demais personagens em pé e ficam no piso livre à frente das bancadas, com o corpo inteiro visível. Os clientes ficam centralizados nos assentos. Os balões permanecem por pelo menos 6,5 segundos, com mínimo de 16 segundos para o pedido inicial e tempo adicional proporcional ao número de palavras, na velocidade padrão. O **texto exato do pedido** retornado pela API aparece no balão do cliente, no papel da comanda e no histórico. O lanche pertence à narrativa; os recursos técnicos são definidos pelo combo. A comanda completa inclui página, rota HTTP, porta, bibliotecas, propriedades do banco e componentes escritos pelo desenvolvedor.
+O formulário permite escolher ponto do hambúrguer, salada, acompanhamento e bebida. Os clientes usam poses próprias de restaurante, sem caderno ou lapiseira. Na entrega, o hambúrguer, o acompanhamento escolhido e a bebida aparecem sobre a mesa; ao revisar etapas anteriores, o lanche da mesa ativa desaparece. Luca Maia representa o Service na chapa e Maria Eduarda representa o Repository na bancada de ingredientes, em postos separados dentro da cozinha, de costas para a câmera, com os pés no piso livre diante dos equipamentos. O balcão reduzido deixa esse corredor visível. Em computadores, o cenário se adapta à coluna principal e as configurações ficam à direita; em telas menores, ficam abaixo. André comunica o pedido pelo balcão, sem entrar na cozinha, e depois leva a entrega à mesa. Os clientes ficam centralizados nos assentos, com os rostos preservados acima dos tampos. Os balões de fala aparecem somente após o personagem chegar ao destino. As caminhadas duram de 0,8 a 2,4 segundos; depois disso, os textos ficam visíveis por pelo menos 4,2 segundos, com mínimo de 11 segundos para o pedido inicial e tempo adicional proporcional ao número de palavras, na velocidade padrão. Pausa e velocidade respeitam os dois momentos; na revisão e com movimento reduzido, o texto aparece diretamente no destino. O **texto exato do pedido** retornado pela API aparece no balão do cliente, no papel da comanda e no histórico. O lanche pertence à narrativa; os recursos técnicos são definidos pelo combo. A comanda completa inclui página, rota HTTP, porta, bibliotecas, propriedades do banco e componentes escritos pelo desenvolvedor.
 
 - O cliente representa o desenvolvedor durante a configuração. O garçom representa o contêiner Spring. Todos os participantes já estão presentes na cena. A criação e a conexão dos objetos são acompanhadas nas etapas e no inspetor Componentes; a presença física de um personagem não indica que seu bean já esteja pronto.
 - A aula distingue biblioteca disponível no projeto de colaborador recebido pelo construtor. Spring não escreve as regras de negócio nem cria a página HTML ao adicionar starters.
 - Após montar os componentes, a aplicação fica pronta e uma consulta HTTP ilustrativa retorna dados para a prévia da página **Pedidos**. Só depois aparece a **ficha de entrega**, com resumo exato, recursos, objetos conectados e propriedades utilizadas. A entrega também é registrada em papel no histórico da execução.
 - **Repository não registrado** interrompe as duas configurações. **Banco inválido** só pode ser escolhido no combo completo, e a URL incorreta aparece na comanda. A aplicação ilustrada não inicia, não produz entrega e não oferece resposta HTTP de teste; isso não representa um HTTP 500 enviado por um servidor que não iniciou.
 - As mesas conservam o último resultado apenas durante a visita. **Reiniciar mesas** limpa as execuções; **Salvar configuração** conserva preferências em `nara-lab.backend.boot.settings.v1`. Cada montagem começa independente e não altera a outra aplicação.
-- Inspetor: **Comanda**, **Entrega**, **Componentes**, **HTTP / Página**, **Código**, **Estado**, **Histórico**, **Contexto/Objetivo**. Os documentos e a lista de beans acompanham o snapshot selecionado, inclusive ao retroceder. Quiz de 8 questões, reprodução completa obrigatória, meta de 75% e revisão orientada pelos erros.
+- Inspetor: **Comanda**, **Entrega**, **Componentes**, **HTTP / Página**, **Código**, **Estado**, **Histórico**, **Contexto/Objetivo**, **Teoria**. A aba Teoria fica disponível antes da execução e apresenta seis blocos sobre dependências entre objetos, contêiner e beans, inicialização, relações entre camadas, exemplo Java comentado e falhas. Dois diagramas distinguem fluxo de inicialização de dependências entre objetos; o exemplo completo fica em um painel expansível, com links para a documentação oficial. As demais simulações do Backend também têm Teoria, com material próprio para cada assunto. Os documentos e a lista de beans acompanham o snapshot selecionado, inclusive ao retroceder. Quiz de 8 questões, reprodução completa obrigatória, meta de 75% e revisão orientada pelos erros.
 
 Exemplo de chamada: `POST /api/boot/simulations`, com `{ "profile": "complete", "food": { "meatPoint": "ao ponto", "salad": true, "accompaniment": "batata frita", "drink": "refrigerante" }, "failure": "none" }`. `profile` aceita `simple`/`complete`; falhas: `none`, `missing-repository`, `invalid-database`. `GET /api/boot/scenarios` lista `boot-restaurant` e as duas configurações. A API retorna HTTP 200 para sequências calculadas, inclusive falhas didáticas; o resultado de inicialização fica em `startupResult`. Configurações inválidas geram HTTP 400 real.
 
@@ -252,7 +302,7 @@ npm ci
 npm run dev
 ~~~
 
-Acesse [NARA Lab em localhost:3000](http://localhost:3000), abra **Acessar módulos** e escolha **Backend** para ver as oito simulações ou **Inteligência Artificial** para os cenários de IA. O Next.js encaminha as chamadas da API para o Spring em `http://127.0.0.1:8080` por padrão. Para outro endereço, defina a variável `SPRING_API_URL` no frontend.
+Acesse [NARA Lab em localhost:3000](http://localhost:3000), abra **Acessar módulos** e escolha **Backend** para ver as nove simulações ou **Inteligência Artificial** para os cenários de IA. O Next.js encaminha as chamadas da API para o Spring em `http://127.0.0.1:8080` por padrão. Para outro endereço, defina a variável `SPRING_API_URL` no frontend.
 
 Para verificar o projeto, execute `mvn test` em `backend/` e `npm run build` em `frontend/`.
 
@@ -276,7 +326,7 @@ No Swagger, abra `POST /api/simulations`, clique em **Try it out**, escolha um e
 - `GET /api/ia/scenarios` lista os cenários `biblioteca` e `hamburgueria`.
 - `POST /api/ia/simulations` recebe `scenario` e retorna o assistente sorteado, as etapas e o resultado. Na biblioteca, use `sourceAvailable: false` para simular falha de acesso à documentação. O Swagger oferece exemplos para os dois cenários.
 
-- `GET /api/school/scenarios` lista os cenários escolares `school-grades`, `school-dto`, `school-validation` e `school-jpa`.
+- `GET /api/school/scenarios` lista os cenários escolares `school-grades`, `school-dto`, `school-validation`, `school-jpa`, `school-relationships` e `school-transactions`.
 - `POST /api/school/simulations` calcula o CRUD a partir de `operation`, `inputs`, `records`, `nextId` e `failure`. HTTP `200` pertence ao cálculo; `simulatedResponse.status` representa o resultado didático. IDs/configurações inválidas geram HTTP `400` na própria API. O navegador envia o snapshot da sessão; não há armazenamento acadêmico real.
 - `POST /api/school/dto/simulations` recebe `inputs` (`student`, `subject`, `grade`) e `failure` (`none` ou `database-unavailable`). Retorna `schemaVersion`, `steps` e `simulatedResponse`. Cada etapa inclui os snapshots `inputDto`, `entity`, `persisted` e `outputDto`, além de movimento, código, legenda e histórico nos dois níveis. A API retorna HTTP `200` quando calcula a demonstração; configurações inválidas retornam HTTP `400` na própria API. O Swagger oferece exemplos de sucesso, nota inválida e indisponibilidade.
 
@@ -301,6 +351,6 @@ O catálogo já exibe as áreas abaixo. Os conteúdos indicados são propostas i
 | DevOps | Simular as etapas de build, teste e entrega de uma aplicação |
 | Metodologias Ágeis | Acompanhar um fluxo Kanban, com limites de trabalho em andamento e bloqueios |
 
-No Backend, os fundamentos atuais incluem inicialização, injeção de dependência, CRUD, DTO, validação, persistência, relacionamentos e transações. Os próximos aprofundamentos serão definidos conforme a evolução da trilha. Em Inteligência Artificial, as próximas demonstrações aprofundarão agentes, ferramentas, skills e harness. Consulte o [contexto técnico do NARA Lab](context.md) para o contrato da API, a lógica de reprodução e o inventário dos sprites.
+No Backend, os fundamentos atuais incluem API e HTTP, inicialização, injeção de dependência, CRUD, DTO, validação, persistência, relacionamentos e transações. Os próximos aprofundamentos serão definidos conforme a evolução da trilha. Em Inteligência Artificial, as próximas demonstrações aprofundarão agentes, ferramentas, skills e harness. Consulte o [contexto técnico do NARA Lab](context.md) para o contrato da API, a lógica de reprodução e o inventário dos sprites.
 
-As próximas simulações, inclusive em outros módulos, seguirão o padrão de animações com movimento reduzido, legendas iniciante/técnica, histórico explicativo, Contexto/Objetivo, inspetor pertinente ao tema e quiz de 6 a 12 questões com liberação após a visualização, meta de 75% e revisão orientada pelos erros. Esses recursos de contexto e quiz estão implementados atualmente no Backend; os cenários de IA existentes ainda não foram migrados.
+As próximas simulações, inclusive em outros módulos, seguirão o padrão de animações com movimento reduzido, legendas iniciante/técnica, histórico explicativo, Contexto/Objetivo, Teoria com diagramas e referências, inspetor pertinente ao tema e quiz de 6 a 12 questões com liberação após a visualização, meta de 75% e revisão orientada pelos erros. Esses recursos de contexto, teoria e quiz estão implementados atualmente no Backend; os cenários de IA existentes ainda não foram migrados.

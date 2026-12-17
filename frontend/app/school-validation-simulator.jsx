@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import SchoolRoom from './school-room';
 import MotionReveal from './motion-reveal';
 import BackendLearningContext from './backend-learning-context';
+import BackendTheory from './backend-theory';
 import BackendSimulationHeading from './backend-simulation-heading';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import useSimulationPlayback from './use-simulation-playback';
@@ -138,9 +139,9 @@ export default function SchoolValidationSimulator() {
       </MotionReveal>
     </div>
     <MotionReveal as="section" className="school-inspector" aria-labelledby="validation-inspector-title">
-      <div className="school-panel-bar school-inspector-bar"><h2 id="validation-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['HTTP', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
+      <div className="school-panel-bar school-inspector-bar"><h2 id="validation-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['HTTP', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo', 'Teoria'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
       <div className="school-inspector-content">
-        {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="validation" /> : detail === 'HTTP' ? <>
+        {detail === 'Teoria' ? <BackendTheory scenario="validation" /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="validation" /> : detail === 'HTTP' ? <>
           <p className="school-http-note">O pedido abaixo pertence à aula. A API real <code>POST /api/school/validation/simulations</code> retorna 200 ao calcular as etapas, mesmo quando o resultado didático é 400, 404 ou 503.</p>
           <div className="school-http-grid"><div><small>REQUISIÇÃO SIMULADA</small><h3>{operation === 'create' ? 'POST' : 'GET'} {route}</h3><pre>{request ? operation === 'read' ? 'Sem corpo. O ID está na rota.' : pretty(request.inputs) : 'Execute um exemplo para acompanhar a requisição.'}</pre></div><div><small>RESPOSTA SIMULADA</small><h3>{execution && last ? `HTTP ${execution.data.simulatedResponse.status}` : 'Aguardando envio'}</h3><pre>{execution && last ? pretty(execution.data.simulatedResponse.body) : 'A resposta enviada aparece ao final. A ficha da cena mostra sua preparação.'}</pre></div></div>
         </> : detail === 'Código' ? <>

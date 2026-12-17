@@ -7,6 +7,7 @@ import BackendLearningContext from './backend-learning-context';
 import useSimulationPlayback from './use-simulation-playback';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import BootRoom from './boot-room';
+import BackendTheory from './backend-theory';
 import { bootRoles, bootStepDuration } from './boot-scene.mjs';
 import { BootOrderReceipt, BootDeliveryReceipt, BootOrdersPage } from './boot-receipt';
 
@@ -72,7 +73,7 @@ export default function BootSimulator() {
 
   return <>
     <BackendSimulationHeading scenario="boot" title="Inicialização e injeção de dependência" eyebrow="Backend · A aplicação começa na comanda" description="Monte o pedido na lanchonete, acompanhe o Spring conectando os componentes e confira a aplicação pronta para atender." unlocked={unlocked} onOpen={pause} />
-    <div className="relationship-simulation">
+    <div className="relationship-simulation boot-simulation">
       <MotionReveal as="section" className="school-stage" aria-labelledby="boot-stage-title">
         <div className="school-panel-bar"><h2 id="boot-stage-title">Lanchonete · duas configurações</h2><span className="school-run-status">{busy ? 'Preparando aula…' : playing ? 'Reproduzindo' : execution ? 'Em revisão' : 'Escolha seu combo'}</span></div>
         <BootRoom profile={profile} step={step} playback={playback} completedTables={completedTables} />
@@ -107,9 +108,9 @@ export default function BootSimulator() {
       </MotionReveal>
     </div>
     <MotionReveal as="section" className="school-inspector" aria-labelledby="boot-inspector-title">
-      <div className="school-panel-bar school-inspector-bar"><h2 id="boot-inspector-title">Execução e documentos</h2><div className="school-tabs" aria-label="Dados da simulação">{['Comanda', 'Entrega', 'Componentes', 'HTTP / Página', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
+      <div className="school-panel-bar school-inspector-bar"><h2 id="boot-inspector-title">Execução e documentos</h2><div className="school-tabs" aria-label="Dados da simulação">{['Comanda', 'Entrega', 'Componentes', 'HTTP / Página', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo', 'Teoria'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
       <div className="school-inspector-content">
-        {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="boot" /> : detail === 'Comanda' ? <BootOrderReceipt order={shown?.order} /> : detail === 'Entrega' ? <BootDeliveryReceipt state={shown} /> : detail === 'Componentes' ? <>
+        {detail === 'Teoria' ? <BackendTheory scenario="boot" /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="boot" /> : detail === 'Comanda' ? <BootOrderReceipt order={shown?.order} /> : detail === 'Entrega' ? <BootDeliveryReceipt state={shown} /> : detail === 'Componentes' ? <>
           <p className="school-http-note">Beans são objetos gerenciados pelo Spring. A lista acompanha a etapa selecionada. Bibliotecas do projeto ficam na comanda; as setas abaixo representam dependências entre objetos.</p>
           {shown?.beans.length ? <ul className="boot-beans">{shown.beans.map(bean => <li key={bean.id}><strong>{bean.id}</strong><span>{bean.type}</span><span>{bean.dependencies.length ? `Recebe pelo construtor/infraestrutura: ${bean.dependencies.join(', ')}` : 'Disponível no contexto'}</span></li>)}</ul> : <p>Ainda não há objetos ativos neste snapshot.</p>}{shown?.error && <p role="status" className="school-message school-error">{shown.error}</p>}
         </> : detail === 'HTTP / Página' ? <>

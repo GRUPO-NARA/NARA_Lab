@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sceneTime } from './room-motion.mjs';
 import { bootScene as scene, bootPositions, bootRoles, bootStepDuration, bootTableMeal } from './boot-scene.mjs';
 
-const sources = [scene.background, scene.seated, '/scenarios/people/bruno-raphael.webp', '/scenarios/people/julio-cesar.webp', '/scenarios/people/andre.webp', '/scenarios/people/pedro-fernandes.webp', '/scenarios/people/luca-maia.webp', '/scenarios/people/maria-eduarda.webp', scene.food];
+const sources = [scene.background, scene.seated, '/scenarios/people/bruno-raphael.webp', '/scenarios/people/julio-cesar.webp', '/scenarios/people/andre.webp', '/scenarios/people/pedro-fernandes.webp', scene.food, scene.cooks];
 
 export default function BootRoom({ profile, step, playback, completedTables }) {
   const canvas = useRef(null), speech = useRef(null), viewport = useRef(null);
@@ -27,7 +27,7 @@ export default function BootRoom({ profile, step, playback, completedTables }) {
     box.scrollLeft = Math.max(0, box.scrollWidth * focus - box.clientWidth / 2);
   }, [step, actor, profile]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!images) return;
     const ctx = canvas.current.getContext('2d'); if (!ctx) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,9 +39,15 @@ export default function BootRoom({ profile, step, playback, completedTables }) {
       ctx.clearRect(0, 0, scene.width, scene.height); ctx.imageSmoothingEnabled = false;
       ctx.drawImage(images[0], 0, 0, scene.width, scene.height);
       const heads = [];
-      const standing = (image, point, size, walking = false, role = null) => {
+      const foreground = outlines => {
+        for (const outline of outlines) {
+          ctx.save(); ctx.beginPath(); outline.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.clip(); ctx.drawImage(images[0], 0, 0, scene.width, scene.height); ctx.restore();
+        }
+      };
+      const standing = (image, point, size, walking = false, role = null, column = null) => {
         const lift = animate && playback.playing && walking ? Math.abs(Math.sin(elapsed / 95)) * 3 : 0;
-        ctx.drawImage(image, point.x - size / 2, point.y - size - lift, size, size);
+        if (column === null) ctx.drawImage(image, point.x - size / 2, point.y - size - lift, size, size);
+        else ctx.drawImage(image, column * image.naturalWidth / 2, 0, image.naturalWidth / 2, image.naturalHeight, point.x - size / 2, point.y - size - lift, size, size);
         heads.push({ role, x: point.x - size * .22, y: point.y - size * .91 - lift, width: size * .44, height: size * .35 });
       };
       const seated = which => {
@@ -50,26 +56,24 @@ export default function BootRoom({ profile, step, playback, completedTables }) {
         heads.push({ role: which === profile ? 'client' : null, x: seat.x - size * .22, y: seat.y, width: size * .44, height: size * .36 });
       };
       // O elenco está presente desde o início; o inspetor indica quando os beans são conectados.
-      // Os funcionários ocupam o piso livre à frente das bancadas, com o corpo inteiro visível.
-      standing(images[6], scene.stations.cook, scene.sizes.cook, false, 'cook');
-      standing(images[7], scene.stations.storage, scene.sizes.storage, false, 'storage');
+      // De costas para a câmera, sobre o piso livre diante dos equipamentos.
+      standing(images[7], scene.stations.cook, scene.sizes.cook, actor === 'cook', 'cook', 0);
+      standing(images[7], scene.stations.storage, scene.sizes.storage, actor === 'storage', 'storage', 1);
       standing(images[5], scene.stations.counter, scene.sizes.counter, false, 'counter');
-      standing(images[4], positions.waiter, scene.sizes.waiter, step?.motion === 'to-kitchen' || step?.motion === 'deliver', 'waiter');
+      standing(images[4], positions.waiter, scene.sizes.waiter, positions.progress < 1 && (step?.motion === 'to-kitchen' || step?.motion === 'deliver'), 'waiter');
       for (const which of ['simple', 'complete']) {
         if (which === profile) {
           if (positions.seated) seated(which);
-          else standing(images[which === 'simple' ? 2 : 3], positions.client, scene.sizes.client, step?.motion === 'arrive' || step?.motion === 'deliver', 'client');
+          else standing(images[which === 'simple' ? 2 : 3], positions.client, scene.sizes.client, positions.progress < 1 && (step?.motion === 'arrive' || step?.motion === 'deliver'), 'client');
         } else seated(which);
       }
       // Os tampos ocluem os joelhos dos clientes sentados, preservando os rostos.
-      for (const outline of scene.tableFronts) {
-        ctx.save(); ctx.beginPath(); outline.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.clip(); ctx.drawImage(images[0], 0, 0, scene.width, scene.height); ctx.restore();
-      }
+      foreground(scene.tableFronts);
       // O lanche fica sobre o tampo, e só aparece quando a entrega chega à mesa.
       for (const which of ['simple', 'complete']) {
         const food = bootTableMeal(which, profile, step, positions.seated, completedTables);
         if (!food) continue;
-        const point = scene.mealPoints[which], sheet = images[8], cell = sheet.naturalWidth / 3;
+        const point = scene.mealPoints[which], sheet = images[6], cell = sheet.naturalWidth / 3;
         const item = (column, row, x, y, width, height) => ctx.drawImage(sheet, column * cell, row * cell, cell, cell, x, y, width, height);
         ctx.fillStyle = '#ddc5a0'; ctx.strokeStyle = '#947247'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.ellipse(point.x, point.y, 62, 17, -.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -79,7 +83,8 @@ export default function BootRoom({ profile, step, playback, completedTables }) {
       }
       const speakers = { client: positions.client, waiter: positions.waiter, ...scene.stations };
       const speaker = speakers[actor];
-      if (speech.current) {
+      if (speech.current) speech.current.hidden = !positions.speaking;
+      if (speech.current && positions.speaking) {
         const scale = canvas.current.clientWidth / scene.width;
         const width = speech.current.offsetWidth / scale, height = speech.current.offsetHeight / scale;
         const head = heads.find(item => item.role === actor);
@@ -104,7 +109,8 @@ export default function BootRoom({ profile, step, playback, completedTables }) {
     };
     const refresh = () => { cancelAnimationFrame(frame); draw(); };
     refresh(); reduced.addEventListener('change', refresh); document.addEventListener('visibilitychange', refresh);
-    return () => { cancelAnimationFrame(frame); reduced.removeEventListener('change', refresh); document.removeEventListener('visibilitychange', refresh); };
+    const resize = new ResizeObserver(refresh); resize.observe(canvas.current);
+    return () => { cancelAnimationFrame(frame); resize.disconnect(); reduced.removeEventListener('change', refresh); document.removeEventListener('visibilitychange', refresh); };
   }, [images, step, profile, completedTables, actor, playback.cursor, playback.playing, visible]);
 
   return <>

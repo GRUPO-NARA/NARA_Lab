@@ -1,0 +1,49 @@
+.backend-theory { max-width: 960px; margin-inline: auto; padding: clamp(18px, 3vw, 30px); color: #44382a; font-size: .96rem; line-height: 1.75; }
+.backend-theory header > span { color: #8b570a; font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
+.backend-theory h3 { margin: 8px 0 14px; color: #241d14; font-size: clamp(1.35rem, 2.5vw, 1.75rem); line-height: 1.3; }
+.backend-theory h4 { margin: 0 0 12px; color: #241d14; font-size: 1.07rem; line-height: 1.4; }
+.backend-theory h5 { margin: 0 0 10px; color: #724b18; font-size: 1rem; }
+.backend-theory-overview { margin-bottom: 22px; }
+.backend-theory-table { max-width: 100%; margin: 18px 0; overflow-x: auto; border: 1px solid #dfd1b5; border-radius: 10px; }
+.backend-theory-table table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .88rem; line-height: 1.65; }
+.backend-theory-table caption { padding: 12px; text-align: left; color: #724b18; font-weight: 700; background: #fff4dc; }
+.backend-theory-table th, .backend-theory-table td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid #e6dfd1; }
+.backend-theory-table thead { background: #fffcf5; }
+.backend-theory > section, .backend-theory-sources { margin-top: 30px; }
+.backend-theory p { max-width: 85ch; margin: 0 0 14px; }
+.backend-theory code { overflow-wrap: anywhere; }
+.backend-theory-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.backend-theory-terms > div { padding: 16px; border: 1px solid #e6dfd1; border-radius: 10px; background: #fffcf5; }
+.backend-theory-terms dt { color: #724b18; font-weight: 700; }
+.backend-theory-terms dd { margin: 5px 0 0; }
+.backend-theory-note { padding: 18px; border-left: 3px solid #bd8b34; border-radius: 0 10px 10px 0; background: #fff4dc; }
+.backend-theory-note p { margin: 5px 0 0; }
+.backend-theory-diagram { margin: 18px 0; padding: 20px; border: 1px solid #dfd1b5; border-radius: 12px; background: #fffcf5; }
+.backend-theory-diagram figcaption { margin-top: 16px; color: #796448; font-size: .82rem; line-height: 1.6; }
+.backend-theory-startup { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.backend-theory-startup li { display: flex; gap: 14px; align-items: flex-start; }
+.backend-theory-startup li > span { flex: 0 0 30px; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #d5b378; border-radius: 50%; background: #fff0cf; color: #724b18; font-size: .85rem; font-weight: 700; }
+.backend-theory-startup p { margin: 3px 0 0; }
+.backend-theory-chain { display: flex; align-items: stretch; gap: 36px; margin: 0; padding: 0; list-style: none; }
+.backend-theory-chain li { position: relative; flex: 1; min-width: 0; padding: 14px; border: 1px solid #ddc99e; border-radius: 10px; background: #fff; }
+.backend-theory-chain li + li::before { content: '→'; position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); color: #8b570a; font-size: 1.5rem; }
+.backend-theory-chain strong, .backend-theory-chain span { display: block; }
+.backend-theory-chain span { margin-top: 4px; font-size: .85rem; }
+.backend-theory-example { padding: 18px; border: 1px solid #dfd1b5; border-radius: 10px; }
+.backend-theory-example summary { color: #724b18; font-weight: 700; cursor: pointer; }
+.backend-theory-example[open] summary { margin-bottom: 16px; }
+.backend-theory .backend-theory-example pre { max-height: 540px; overflow: auto; white-space: pre; font-size: .8rem; line-height: 1.7; }
+.backend-theory-example pre code { overflow-wrap: normal; }
+.backend-theory-sources { padding-top: 20px; border-top: 1px solid #e6dfd1; }
+.backend-theory-sources ul { margin: 0; padding-left: 20px; }
+.backend-theory-sources a { color: #724b18; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .backend-theory-terms { grid-template-columns: 1fr; }
+  .backend-theory-chain { flex-direction: column; gap: 32px; }
+  .backend-theory-chain li + li::before { content: '↓'; right: auto; left: 50%; top: -32px; transform: translateX(-50%); }
+  .backend-theory-diagram, .backend-theory-example { padding: 14px; }
+}
+
+.school-inspector-content:has(> .backend-theory) { padding: 0; }
+.simulator .backend-theory > section { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+.simulator .backend-theory .backend-theory-note { border: 0; border-left: 3px solid #bd8b34; border-radius: 0 10px 10px 0; background: #fff4dc; }

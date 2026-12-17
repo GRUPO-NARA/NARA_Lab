@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import SchoolRoom from './school-room';
 import MotionReveal from './motion-reveal';
 import BackendLearningContext from './backend-learning-context';
+import BackendTheory from './backend-theory';
 import BackendSimulationHeading from './backend-simulation-heading';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import useSimulationPlayback from './use-simulation-playback';
@@ -197,10 +198,10 @@ export default function SchoolSimulator() {
       <MotionReveal as="section" className="school-inspector" aria-labelledby="school-inspector-title">
         <div className="school-panel-bar school-inspector-bar">
           <h2 id="school-inspector-title">Inspetor</h2>
-          <div className="school-tabs" aria-label="Dados da simulação">{['HTTP', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div>
+          <div className="school-tabs" aria-label="Dados da simulação">{['HTTP', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo', 'Teoria'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div>
         </div>
         <div className="school-inspector-content">
-          {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="crud" /> : detail === 'HTTP' ? <>
+          {detail === 'Teoria' ? <BackendTheory scenario="crud" /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="crud" /> : detail === 'HTTP' ? <>
             <p className="school-http-note">Requisição representada na demonstração. A sequência é calculada por <code>POST /api/school/simulations</code>.</p>
             <div className="school-http-grid">
               <div><small>REQUISIÇÃO SIMULADA</small><h3><b>{submittedOperation.method}</b> {route}</h3><pre>{step?.state?.requestBody ? pretty(step.state.requestBody) : submittedOperation.method === 'GET' || submittedOperation.method === 'DELETE' ? 'Sem corpo na requisição.' : 'Execute uma operação para acompanhar os dados.'}</pre></div>

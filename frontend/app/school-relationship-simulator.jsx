@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import MotionReveal from './motion-reveal';
 import BackendSimulationHeading from './backend-simulation-heading';
 import BackendLearningContext from './backend-learning-context';
+import BackendTheory from './backend-theory';
 import useSimulationPlayback from './use-simulation-playback';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import RelationshipRoom from './relationship-room';
@@ -138,9 +139,9 @@ export default function SchoolRelationshipSimulator() {
       </MotionReveal>
     </div>
     <MotionReveal as="section" className="school-inspector" aria-labelledby="relationships-inspector-title">
-      <div className="school-panel-bar school-inspector-bar"><h2 id="relationships-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['Relações', 'HTTP', 'Código', 'SQL', 'Estado', 'Histórico', 'Contexto/Objetivo'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
+      <div className="school-panel-bar school-inspector-bar"><h2 id="relationships-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['Relações', 'HTTP', 'Código', 'SQL', 'Estado', 'Histórico', 'Contexto/Objetivo', 'Teoria'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
       <div className="school-inspector-content">
-        {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="relationships" /> : detail === 'Relações' ? <>
+        {detail === 'Teoria' ? <BackendTheory scenario="relationships" /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="relationships" /> : detail === 'Relações' ? <>
           <p className="school-http-note">Uma turma → vários alunos (<code>@OneToMany</code>). Vários alunos → uma turma (<code>@ManyToOne</code>). São duas perspectivas do mesmo vínculo. Abaixo, a ficha da secretaria na etapa atual.</p>
           <div className="school-http-grid"><div><h3>Turmas · cadastro de grupos</h3><ul className="relationship-class-list">{(shown?.classes || []).map(turma => <li key={turma.id}><strong>#{turma.id} · {turma.name}</strong><span>{shown.students.filter(s => s.classId === turma.id).length} aluno(s)</span></li>)}</ul></div><div><h3>Alunos · ficha de vínculos</h3><div className="school-table-scroll"><table className="school-records"><caption>turma_id referencia o ID da turma</caption><thead><tr><th scope="col">ID do aluno</th><th scope="col">Nome</th><th scope="col">turma_id</th></tr></thead><tbody>{(shown?.students || []).map(s => <tr key={s.id}><td>{s.id}</td><td>{s.name}</td><td>{s.classId}</td></tr>)}</tbody></table></div></div></div>
           <p className="school-session-note">Aluno ID 1 e turma ID 1 são registros diferentes. A posição na sala ilustra o vínculo confirmado; não é a posição que grava os dados.</p>

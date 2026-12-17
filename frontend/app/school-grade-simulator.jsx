@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import SchoolRoom from './school-room';
 import MotionReveal from './motion-reveal';
 import BackendLearningContext from './backend-learning-context';
+import BackendTheory from './backend-theory';
 import BackendSimulationHeading from './backend-simulation-heading';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import useSimulationPlayback from './use-simulation-playback';
@@ -28,7 +29,7 @@ const lessons = {
     stage: 'Da avaliação ao boletim',
     start: 'Simular emissão do boletim',
     initialTab: 'Dados',
-    tabs: ['Dados', 'HTTP', 'Código', 'Histórico', 'Contexto/Objetivo'],
+    tabs: ['Dados', 'HTTP', 'Código', 'Histórico', 'Contexto/Objetivo', 'Teoria'],
     intro: 'Um DTO define os dados transportados em uma entrada ou saída. Execute o exemplo para comparar esses contratos com a entidade.',
     inputNote: 'Estes são os campos do DTO de entrada. O ID e as informações internas são definidos pela aplicação.',
     failureNote: 'Sem persistência, a demonstração retorna 503 e não gera boletim. O objeto preparado pode existir na aplicação sem ter sido salvo.',
@@ -41,7 +42,7 @@ const lessons = {
     stage: 'Da avaliação à tabela de notas',
     start: 'Simular gravação e consulta',
     initialTab: 'Estado',
-    tabs: ['Estado', 'HTTP', 'Código', 'SQL', 'Histórico', 'Contexto/Objetivo'],
+    tabs: ['Estado', 'HTTP', 'Código', 'SQL', 'Histórico', 'Contexto/Objetivo', 'Teoria'],
     intro: 'Prepare a nota e acompanhe a primeira gravação. A ficha da secretaria vai mostrar a linha salva antes de uma nova sessão recuperar os dados.',
     inputNote: 'A nota será buscada pelo ID atribuído na gravação.',
     failureNote: 'Com o banco indisponível, a ficha abre vazia e a consulta não começa. O POST representado retorna 503.',
@@ -187,7 +188,7 @@ export default function SchoolGradeSimulator({ scenario }) {
     <MotionReveal as="section" className="school-inspector" aria-labelledby="grade-inspector-title">
       <div className="school-panel-bar school-inspector-bar"><h2 id="grade-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{lesson.tabs.map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
       <div className="school-inspector-content">
-        {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario={scenario} /> : jpa && ['Estado', 'SQL', 'HTTP'].includes(detail) ? (
+        {detail === 'Teoria' ? <BackendTheory scenario={scenario} /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario={scenario} /> : jpa && ['Estado', 'SQL', 'HTTP'].includes(detail) ? (
           <SchoolJpaInspector detail={detail} step={step} inputs={execution?.request.inputs} />
         ) : detail === 'Dados' ? <>
           <p className="school-http-note">Compare os snapshots da etapa atual. A entidade é exibida aqui para estudo; o cliente da operação demonstrada recebe apenas o DTO de saída.</p>

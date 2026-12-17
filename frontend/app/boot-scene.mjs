@@ -1,15 +1,16 @@
 export const bootScene = {
   width: 1774, height: 887,
-  background: '/scenarios/boot/lanchonete.webp',
+  background: '/scenarios/boot/lanchonete-corredor.webp',
   seated: '/scenarios/boot/clientes-sentados.webp',
   food: '/scenarios/boot/lanches.webp',
+  cooks: '/scenarios/boot/cozinha-costas.webp',
   counter: { x: 800, y: 602 },
   entrance: { x: 1450, y: 770 },
   waiter: { x: 920, y: 594 },
-  kitchen: { x: 1450, y: 490 },
+  communication: { x: 1020, y: 582 },
   sizes: { client: 205, waiter: 205, counter: 205, cook: 205, storage: 205 },
-  stations: { counter: { x: 590, y: 590 }, cook: { x: 1080, y: 590 }, storage: { x: 1550, y: 565 } },
-  customerSeats: { simple: { x: 635, y: 550, size: 210 }, complete: { x: 1150, y: 570, size: 220 } },
+  stations: { counter: { x: 590, y: 590 }, cook: { x: 1100, y: 490 }, storage: { x: 1480, y: 520 } },
+  customerSeats: { simple: { x: 627, y: 538, size: 210 }, complete: { x: 1142, y: 552, size: 220 } },
   mealPoints: { simple: { x: 715, y: 644 }, complete: { x: 1231, y: 670 } },
   tableFronts: [
     [[622, 617], [706, 599], [779, 617], [773, 652], [704, 674], [626, 657]],
@@ -17,13 +18,18 @@ export const bootScene = {
   ],
 };
 
-export const bootRoles = { client: 'Cliente · desenvolvedor', waiter: 'Spring · organizador', counter: 'Atendente · Controller', cook: 'Cozinheiro · Service', storage: 'Armazenamento · Repository' };
+export const bootRoles = { client: 'Cliente · desenvolvedor', waiter: 'André · Spring · organizador', counter: 'Atendente · Controller', cook: 'Luca Maia · Service', storage: 'Maria Eduarda · Repository' };
+
+export function bootStepTiming(step) {
+  // A caminhada tem tempo próprio; a leitura começa somente após a chegada.
+  const travel = { arrive: 2400, 'to-kitchen': 800, deliver: 1800 }[step?.motion] || 0;
+  const words = (step?.dialogue || '').trim().split(/\s+/).filter(Boolean).length;
+  const reading = Math.max(step?.action === 'order' ? 11000 : 4200, 1800 + words * 350);
+  return { travel, reading, total: travel + reading };
+}
 
 export function bootStepDuration(step) {
-  // Cerca de 135 palavras/minuto, com tempo adicional para interpretar a comanda.
-  const words = (step?.dialogue || '').trim().split(/\s+/).filter(Boolean).length;
-  const reading = 3500 + words * 450;
-  return Math.max(step?.action === 'order' ? 16000 : 6500, reading);
+  return bootStepTiming(step).total;
 }
 
 /** Apenas a entrega desta etapa serve o lanche; revisar etapas anteriores limpa a mesa ativa. */
@@ -48,7 +54,8 @@ export function bootPathPoint(path, progress) {
 }
 
 export function bootPositions(profile, step, elapsed, animate = true) {
-  const progress = animate ? Math.min(1, elapsed / (bootStepDuration(step) * .75)) : 1;
+  const { travel } = bootStepTiming(step);
+  const progress = animate && travel ? Math.min(1, Math.max(0, elapsed) / travel) : 1;
   const seat = bootScene.customerSeats[profile];
   const customerEnd = { x: seat.x, y: seat.y + seat.size };
   let client = bootScene.counter, waiter = bootScene.waiter, seated = false;
@@ -56,10 +63,11 @@ export function bootPositions(profile, step, elapsed, animate = true) {
   else if (step.motion === 'arrive') client = bootPathPoint([bootScene.entrance, { x: 1450, y: 582 }, { x: 800, y: 582 }, bootScene.counter], progress);
   else if (step.motion === 'deliver') {
     client = bootPathPoint([bootScene.counter, { x: seat.x, y: 575 }, customerEnd], progress);
-    waiter = bootPathPoint([bootScene.kitchen, { x: 1430, y: 582 }, { x: seat.x + 250, y: 582 }, { x: seat.x + 250, y: seat.y + 180 }], progress);
+    waiter = bootPathPoint([bootScene.communication, { x: seat.x + 250, y: 582 }, { x: seat.x + 250, y: seat.y + 180 }], progress);
     seated = progress === 1;
   }
-  if (step?.motion === 'to-kitchen') waiter = bootPathPoint([bootScene.waiter, { x: 1430, y: 582 }, bootScene.kitchen], progress);
-  else if (step && !['order', 'receipt', 'delivery'].includes(step.action)) waiter = bootScene.kitchen;
-  return { client, waiter, seated, progress };
+  // O movimento mantém o identificador da API; André comunica o pedido pelo balcão.
+  if (step?.motion === 'to-kitchen') waiter = bootPathPoint([bootScene.waiter, bootScene.communication], progress);
+  else if (step && !['order', 'receipt', 'delivery'].includes(step.action)) waiter = bootScene.communication;
+  return { client, waiter, seated, progress, speaking: progress === 1 };
 }
