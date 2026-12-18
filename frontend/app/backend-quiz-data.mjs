@@ -1,3 +1,4 @@
+import { securityQuiz } from './security-content.mjs';
 import { apiBridgeQuiz } from './api-bridge-content.mjs';
 import { validationQuiz } from './school-validation-content.mjs';
 import { jpaQuiz } from './school-jpa-content.mjs';
@@ -6,6 +7,7 @@ import { transactionQuiz } from './school-transaction-content.mjs';
 import { bootQuiz } from './boot-content.mjs';
 
 export const backendQuizzes = {
+  security: securityQuiz,
   api: apiBridgeQuiz,
   boot: bootQuiz,
   transactions: transactionQuiz,

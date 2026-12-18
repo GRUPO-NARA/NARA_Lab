@@ -1,9 +1,11 @@
+import { securityTheory } from './security-content.mjs';
 import { apiBridgeTheory } from './api-bridge-content.mjs';
 const mvc = ['Spring MVC · Rotas e métodos HTTP', 'https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html'];
 const persistence = ['Spring Data JPA 3.5 · Salvar entidades', 'https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/entity-persistence.html'];
 const jakarta = ['Jakarta Persistence · @Entity', 'https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/Entity.html'];
 
 export const backendTheories = {
+  security: securityTheory,
   api: apiBridgeTheory,
   products: {
     title: 'Como uma requisição vira um produto cadastrado?',

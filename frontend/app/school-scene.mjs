@@ -2,7 +2,7 @@
 export const schoolScene = {
   width: 1774,
   height: 887,
-  background: '/scenarios/school/school-room.webp',
+  background: '/scenarios/school/school-room-cct.webp',
   sprites: '/scenarios/school/seated-cast.webp',
   actors: [
     { id: 'student', label: 'Aluno', name: 'Bruno Raphael', column: 0, x: 165, y: 529, size: 230, upperBody: 0.67, description: 'Realiza a prova na carteira da sala de aula.' },

@@ -1,3 +1,4 @@
+import { securityLesson } from './security-content.mjs';
 import { apiBridgeLesson } from './api-bridge-content.mjs';
 import './backend-learning-context.css';
 import { jpaLesson } from './school-jpa-content.mjs';
@@ -7,6 +8,7 @@ import { bootLesson } from './boot-content.mjs';
 import { validationLesson } from './school-validation-content.mjs';
 
 const lessons = {
+  security: securityLesson,
   api: apiBridgeLesson,
   boot: bootLesson,
   transactions: transactionLesson,

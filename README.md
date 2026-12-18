@@ -5,6 +5,7 @@ O NARA Lab é uma plataforma educativa de simulações interativas. Em uma sala 
 ## O que a plataforma contempla
 
 - Página inicial responsiva com ícones animados, catálogo por áreas e uma aba **Como funciona** com a proposta didática e orientações para a primeira demonstração.
+- **Spring Security no CCT**: identificação na portaria, acesso por perfil e laboratório, autorização de alunos pelo responsável e resultados 200/401/403.
 - **API e comunicação HTTP**: a ponte entre casa e CCT apresenta o contrato; envelopes representam consulta e resposta, com resultados 200, 404 e 503.
 - Módulo **Backend** com o cenário **Cadastro de Produtos**, que acompanha um `POST /produtos` simulado no Spring Boot. Cliente, Controller, Service, Entity, Repository e Banco têm papéis identificáveis na sala.
 - **CRUD na escola**: aluno, professor e secretaria demonstram cadastro, consulta, atualização e exclusão de registros de notas, com histórico detalhado em níveis iniciante e técnico.
@@ -19,12 +20,12 @@ O NARA Lab é uma plataforma educativa de simulações interativas. Em uma sala 
 - Configuração de nome, preço, falha simulada, nível da legenda e velocidade. As preferências podem ser salvas no navegador.
 - Controles para reproduzir, pausar, retomar, avançar, voltar e reiniciar. O inspetor mostra requisição e resposta HTTP, código Java, estado e histórico da etapa selecionada.
 - Aba **Contexto/Objetivo** nas simulações de Backend, disponível antes da execução: explica por que aprender o conceito, o significado dos elementos da cena e os conhecimentos necessários, com definições para iniciantes e objetivos de aprendizagem.
-- Aba **Teoria** nas nove simulações de Backend, com conteúdo específico, diagramas, exemplos comentados, cuidados e referências oficiais em inglês, disponível antes da execução.
+- Aba **Teoria** nas dez simulações de Backend, com conteúdo específico, diagramas, exemplos comentados, cuidados e referências oficiais em inglês, disponível antes da execução.
 - **Quiz ao lado do título** em cada simulação de Backend: 8 questões, liberadas após reproduzir todas as etapas de uma execução. Saltar ao fim não libera o acesso. A correção explica as respostas, mostra parabéns a partir de 6 acertos (75%) e recomenda o que estudar conforme os erros. A liberação vale durante a visita à página, sem cadastro ou armazenamento de resultados, e o quiz permite novas tentativas.
 
 ## Módulo Backend · Guia das simulações
 
-O catálogo em `/modulos/backend` reúne nove simulações. Cada uma tem suas próprias entradas, objetivo e quiz. As cenas, os trechos Java e os resultados HTTP são representações didáticas; não executam o código exibido nem alteram um banco acadêmico real.
+O catálogo em `/modulos/backend` reúne dez simulações. Cada uma tem suas próprias entradas, objetivo e quiz. As cenas, os trechos Java e os resultados HTTP são representações didáticas; não executam o código exibido nem alteram um banco acadêmico real.
 
 ### Recursos disponíveis em todas as simulações
 
@@ -40,9 +41,11 @@ O catálogo em `/modulos/backend` reúne nove simulações. Cada uma tem suas pr
 | **Estado / Dados** | Inspecione um retrato dos dados na etapa selecionada, chamado snapshot. O DTO usa a aba **Dados** para comparar entrada, entidade e saída; os demais cenários usam **Estado**. |
 | **Histórico** | Revise a sequência de acontecimentos. Nos cenários escolares, cada etapa detalha o que aconteceu, o motivo e os efeitos nos dados, nos níveis iniciante e técnico. |
 | **Contexto/Objetivo** | Acesse antes de executar, ao lado de **Histórico**. Explica por que aprender o assunto, o significado dos elementos da cena, a ligação com a programação, os conhecimentos necessários e os objetivos de aprendizagem. |
-| **Teoria** | Disponível antes da execução nas nove simulações do Backend, ao lado de **Contexto/Objetivo**. Explica o mecanismo do assunto com seis blocos, glossário, diagrama de fluxo, código comentado expansível, cuidados e proposta de exploração. As referências oficiais permanecem em inglês. |
+| **Teoria** | Disponível antes da execução nas dez simulações do Backend, ao lado de **Contexto/Objetivo**. Explica o mecanismo do assunto com seis blocos, glossário, diagrama de fluxo, código comentado expansível, cuidados e proposta de exploração. As referências oficiais permanecem em inglês. |
 
 As entradas e os movimentos respeitam a preferência de movimento reduzido do navegador. No cenário escolar, telas estreitas permitem deslizar horizontalmente para explorar os ambientes.
+
+As seis simulações escolares (CRUD, DTO, validação, JPA, relacionamentos e transações) usam a identidade visual do CCT: paredes claras, esquadrias e cadeiras pretas, quadros brancos e móveis com detalhes neutros. Os cenários de uma e duas salas têm artes próprias com o mesmo posicionamento de mesas e corredores, preservando a composição de sprites. Os originais coloridos foram mantidos; as versões ativas são `school-room-cct.webp` e `relationships-room-cct.webp`, com matrizes PNG em `backend/sprites/school/`.
 
 ### Como estudar com Contexto/Objetivo e Teoria
 
@@ -63,12 +66,13 @@ O conteúdo é organizado em seis blocos por aula, com explicações, definiçõ
 | Persistência com Spring Data JPA | Entidade, linha, Repository, contexto de persistência, flush, commit e consulta em nova sessão | [Persistência de entidades](https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/entity-persistence.html) e [@Entity](https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/Entity.html) |
 | Relacionamentos entre entidades | Chave estrangeira, 1:N, N:1, lado proprietário, mappedBy e transferência | [@ManyToOne](https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/ManyToOne.html) e [@OneToMany](https://jakarta.ee/specifications/platform/10/apidocs/jakarta/persistence/OneToMany.html) |
 | Transações com @Transactional | Atomicidade, duas escritas, proxy, commit, rollback e limites da anotação | [@Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) e [regras de rollback](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html) |
+| Spring Security no CCT | Autenticação, autorização, perfis, responsabilidade por laboratório e permissão de aluno | [Autorização HTTP](https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html), [segurança em métodos](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html) e [senhas](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html) |
 | API e comunicação HTTP | Cliente/servidor, contrato, métodos HTTP, parâmetro, cabeçalhos, JSON e status | [Métodos HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods), [comunicação cliente-servidor](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview) e [rotas HTTP](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html) |
 | Inicialização e injeção de dependência | Classes, objetos, beans, contêiner, construtores, montagem e falhas de inicialização | [Injeção de dependência](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html) e [@SpringBootApplication](https://docs.spring.io/spring-boot/3.5/reference/using/using-the-springbootapplication-annotation.html) |
 
-Os 19 links de aprofundamento foram revisados quanto à correspondência com as aulas. Permanecem em inglês, sem redirecionamento para tradução automática. A tradução pode ser acionada pelo próprio usuário no navegador. Algumas páginas gerais do Spring acompanham a versão corrente da documentação; os exemplos da plataforma continuam identificados como Spring Boot 3.5, e as referências de Spring Data aqui apontam para a linha 3.5.
+Os 22 links de aprofundamento foram revisados quanto à correspondência com as aulas. Permanecem em inglês, sem redirecionamento para tradução automática. A tradução pode ser acionada pelo próprio usuário no navegador. Algumas páginas gerais do Spring acompanham a versão corrente da documentação; os exemplos da plataforma continuam identificados como Spring Boot 3.5, e as referências de Spring Data aqui apontam para a linha 3.5.
 
-No código, `frontend/app/backend-theory.jsx` integra as aulas; `backend-theory-data.mjs` reúne os oito conteúdos adicionais; `boot-theory.jsx` mantém a explicação de inicialização; e `backend-theory.css` compartilha o visual responsivo. A aba Teoria ainda não foi aplicada às duas simulações existentes de IA.
+No código, `frontend/app/backend-theory.jsx` integra as aulas; `backend-theory-data.mjs` reúne os demais conteúdos; `boot-theory.jsx` mantém a explicação de inicialização; e `backend-theory.css` compartilha o visual responsivo. A aba Teoria ainda não foi aplicada às duas simulações existentes de IA.
 
 ### Como funciona o quiz
 
@@ -268,6 +272,54 @@ Exemplo de chamada: `POST /api/boot/simulations`, com `{ "profile": "complete", 
 
 **Limites:** exemplos de dependências do Spring Boot 3.5; nenhuma biblioteca é baixada, aplicação adicional iniciada, porta aberta, página gerada ou banco criado. H2 e lista são voláteis; o H2 com `create-drop`, usuário `sa` e senha vazia é somente um exemplo local. A cena mostra uma ordem lógica simplificada de montagem, não todos os eventos internos do Spring. Referências: [Beans e injeção de dependência](https://docs.spring.io/spring-boot/3.5/reference/using/spring-beans-and-dependency-injection.html) e [bancos SQL](https://docs.spring.io/spring-boot/3.5/reference/data/sql.html).
 
+### Backend · Spring Security no CCT
+
+**Acesso:** `/modulos/backend/spring-security`. A aula acontece dentro do CCT aprovado, com arquitetura preta e branca, portaria, catraca, corredor, sala de aula, laboratório geral e três ambientes específicos: Núcleo de Análise e Recursos Analíticos (NARA), Cibersegurança e Automação e Controle.
+
+| Perfil | Credenciais fictícias | Regras de acesso |
+| --- | --- | --- |
+| Aluno | A001 / aluno123 | Assiste às aulas e acessa o laboratório geral. Precisa de autorização do responsável para entrar no laboratório específico escolhido. |
+| Professor | P001 / prof123 | Ministra aulas, usa o laboratório geral e entra no laboratório específico pelo qual é responsável. Pode autorizar A001 somente nesse laboratório. |
+| Visitante | Sem matrícula e senha | Permanece na portaria, sem acesso às salas ou laboratórios. |
+
+**Configurações:** perfil, matrícula, senha fictícia, ambiente solicitado, laboratório do professor, autorização prévia de aluno, operação de acesso ou autorização, nível da legenda e velocidade. O formulário informa as credenciais de demonstração e permite alterá-las para estudar erros. A autorização prévia configura uma condição da história para o destino selecionado; não é uma permissão real concedida pelo aluno.
+
+**Fluxo:** a pessoa chega à recepção; a portaria confere a identidade; credenciais inválidas encerram o pedido antes da catraca. Pessoas identificadas podem circular até a porta do ambiente, onde a política considera perfil, ação e vínculo com o laboratório. Apenas a autorização positiva abre a porta e permite entrar. Na operação de autorização, o professor responsável emite um registro ilustrativo com aluno A001, laboratório e matrícula do emissor. Essa emissão não persiste entre execuções: para demonstrar depois o acesso do aluno, escolha o perfil Aluno e a condição de autorização prévia.
+
+| Situação | HTTP didático | Local final |
+| --- | --- | --- |
+| Visitante, matrícula incorreta ou senha incorreta | 401 | Portaria, antes da catraca |
+| Aluno em aula ou laboratório geral | 200 | Ambiente solicitado |
+| Aluno em laboratório específico sem autorização | 403 | Porta fechada do ambiente |
+| Aluno identificado com autorização específica | 200 | Laboratório solicitado |
+| Professor em seu laboratório ou autorizando A001 nele | 200 | Laboratório próprio; autorização aparece no inspetor quando emitida |
+| Professor no laboratório de outro responsável | 403 | Porta fechada do ambiente |
+| Aluno tentando emitir autorização | 403 | Operação negada |
+
+O elenco tem solicitante e responsável pela portaria, com sprites distintos. Uma nova execução válida sorteia outra aparência para cada papel, sem repetição imediata; pausa, revisão e reinício da reprodução preservam o elenco. As caminhadas duram 2,2 segundos na velocidade padrão. Só depois da chegada aparece o balão, com leitura mínima de 4,5 segundos ou 1,8 segundo mais 350 ms por palavra, prevalecendo o maior tempo. Velocidade e pausa usam o relógio compartilhado. Revisão e movimento reduzido mostram o destino imediatamente. As portas e a catraca acompanham os snapshots, inclusive ao retroceder.
+
+O cenário se adapta à coluna principal e as configurações ficam ao lado em computadores; no celular o formulário fica abaixo e o cenário permite rolagem horizontal. As abas **Acesso**, **HTTP**, **Código**, **Estado**, **Histórico**, **Contexto/Objetivo** e **Teoria** mostram a decisão, seu motivo e seus limites. A Teoria começa pelo panorama de autenticação, autorização, sessões, tokens/JWT e OAuth2/OpenID Connect e delimita o recorte executado. O quiz tem oito questões, bloqueio até reproduzir todas as etapas, meta de 75% e recomendações por erro.
+
+**API real do simulador:** GET `/api/security/scenarios` lista `security-cct`. POST `/api/security/simulations` recebe, por exemplo:
+
+~~~json
+{
+  "role": "student",
+  "registration": "A001",
+  "password": "aluno123",
+  "target": "general",
+  "professorLab": "nara",
+  "studentAuthorized": false,
+  "operation": "access"
+}
+~~~
+
+`role` aceita `student`, `professor` ou `visitor`; `target` aceita `classroom`, `general`, `nara`, `cyber` ou `automation`; `professorLab` aceita os três laboratórios específicos; `operation` aceita `access` ou `grant`. Matrícula e senha podem ficar vazias para visitante. Tipos e valores inválidos da configuração são recusados com HTTP 400 real; senha ou matrícula incorretas são uma execução válida com 401 didático. A API retorna HTTP 200 real para roteiros calculados, inclusive negativas. A resposta contém `schemaVersion`, `steps` e `simulatedResponse`; cada etapa possui fala, movimento com origem/destino, legendas e histórico iniciante/técnico e snapshot da identidade, política, permissão, portas, localização, autorização emitida e resposta. `allowed: null` indica decisão ainda pendente. A resposta HTTP representada aparece só na última etapa. Senhas nunca são devolvidas nesses snapshots.
+
+**Persistência e limites:** preferências em `nara-lab.backend.security.settings.v1` excluem matrícula e senha. Elenco, execução, autorização emitida e resultado do quiz não são salvos. Cada execução é independente. Perfil, responsabilidade e autorização são condições didáticas enviadas para calcular o roteiro; uma aplicação real deve obter essas informações de fontes confiáveis no servidor. A aula não instala proteção Spring Security nas outras APIs, não cria usuários, sessões ou tokens e não é uma implementação de login para produção. O Código mostra trechos com SecurityFilterChain, @PreAuthorize e PasswordEncoder para relacionar a analogia aos mecanismos reais. Os status 401/403 pertencem ao contrato ilustrado; outras configurações podem redirecionar para login.
+
+**Arquivos:** `SecuritySimulationController.java`, `security-simulator.jsx`, `security-room.jsx`, `security-scene.mjs` e `security-content.mjs`. A arte original fica em `backend/sprites/security/cct.png`; a variação com portas abertas, em `cct-portas-abertas.png`; cópias WebP ficam em `frontend/public/scenarios/security/`.
+
 ### Inteligência Artificial
 
 - **Biblioteca**. Um integrante da equipe pergunta qual status o cadastro simula quando o banco fica indisponível. O assistente consulta a documentação e mostra a evidência. A opção de fonte indisponível demonstra como comunicar que o status ainda não pôde ser confirmado.
@@ -302,7 +354,9 @@ npm ci
 npm run dev
 ~~~
 
-Acesse [NARA Lab em localhost:3000](http://localhost:3000), abra **Acessar módulos** e escolha **Backend** para ver as nove simulações ou **Inteligência Artificial** para os cenários de IA. O Next.js encaminha as chamadas da API para o Spring em `http://127.0.0.1:8080` por padrão. Para outro endereço, defina a variável `SPRING_API_URL` no frontend.
+O comando `npm run dev` usa Webpack explicitamente. Essa é uma alternativa ao compilador padrão para investigar a demora observada neste ambiente, cujo log apresentou `Slow filesystem detected` e ficou em `Compiling /…`. Se o servidor já estava aberto ao alterar o comando, encerre-o com `Ctrl+C` e execute `npm run dev` novamente. O backend deve rodar separadamente para executar simulações.
+
+Acesse [NARA Lab em localhost:3000](http://localhost:3000), abra **Acessar módulos** e escolha **Backend** para ver as dez simulações ou **Inteligência Artificial** para os cenários de IA. O Next.js encaminha as chamadas da API para o Spring em `http://127.0.0.1:8080` por padrão. Para outro endereço, defina a variável `SPRING_API_URL` no frontend.
 
 Para verificar o projeto, execute `mvn test` em `backend/` e `npm run build` em `frontend/`.
 
@@ -340,6 +394,8 @@ O carrossel de módulos é uma adaptação de **Skiper 49 / Carousel_003**, de [
 
 ## Passos futuros
 
+A proposta de autenticação real, JWT no servidor via BFF, confirmação de e-mail, PostgreSQL, endpoints e infraestrutura Docker está em [Arquitetura de autenticação](docs/authentication-architecture.md). Esse documento define o trabalho planejado; a simulação de Spring Security continua sendo uma aula independente das contas reais da plataforma.
+
 O catálogo já exibe as áreas abaixo. Os conteúdos indicados são propostas iniciais para as próximas implementações.
 
 | Módulo a implementar | Primeiro cenário proposto |
@@ -351,6 +407,6 @@ O catálogo já exibe as áreas abaixo. Os conteúdos indicados são propostas i
 | DevOps | Simular as etapas de build, teste e entrega de uma aplicação |
 | Metodologias Ágeis | Acompanhar um fluxo Kanban, com limites de trabalho em andamento e bloqueios |
 
-No Backend, os fundamentos atuais incluem API e HTTP, inicialização, injeção de dependência, CRUD, DTO, validação, persistência, relacionamentos e transações. Os próximos aprofundamentos serão definidos conforme a evolução da trilha. Em Inteligência Artificial, as próximas demonstrações aprofundarão agentes, ferramentas, skills e harness. Consulte o [contexto técnico do NARA Lab](context.md) para o contrato da API, a lógica de reprodução e o inventário dos sprites.
+No Backend, os fundamentos atuais incluem segurança com autenticação e autorização, API e HTTP, inicialização, injeção de dependência, CRUD, DTO, validação, persistência, relacionamentos e transações. Os próximos aprofundamentos serão definidos conforme a evolução da trilha. Em Inteligência Artificial, as próximas demonstrações aprofundarão agentes, ferramentas, skills e harness. Consulte o [contexto técnico do NARA Lab](context.md) para o contrato da API, a lógica de reprodução e o inventário dos sprites.
 
 As próximas simulações, inclusive em outros módulos, seguirão o padrão de animações com movimento reduzido, legendas iniciante/técnica, histórico explicativo, Contexto/Objetivo, Teoria com diagramas e referências, inspetor pertinente ao tema e quiz de 6 a 12 questões com liberação após a visualização, meta de 75% e revisão orientada pelos erros. Esses recursos de contexto, teoria e quiz estão implementados atualmente no Backend; os cenários de IA existentes ainda não foram migrados.

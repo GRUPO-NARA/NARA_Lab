@@ -6,7 +6,7 @@
 .school-intro > p:last-child { color: #605548; max-width: 46rem; }
 .school-viewport { overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid #e6dfd1; border-radius: 18px; background: #fffcf5; }
 .school-viewport:focus-visible { outline: 3px solid #995600; outline-offset: 3px; }
-.school-room { position: relative; min-width: 780px; aspect-ratio: 2 / 1; background: url('/scenarios/school/school-room.webp') center / 100% 100% no-repeat; }
+.school-room { position: relative; min-width: 780px; aspect-ratio: 2 / 1; background: url('/scenarios/school/school-room-cct.webp') center / 100% 100% no-repeat; }
 .school-room canvas { display: block; width: 100%; height: 100%; }
 .school-zone { position: absolute; top: 3%; padding: 5px 12px; border: 1px solid #e6dfd1; border-radius: 999px; color: #504028; background: #fffcf5f2; font-size: .85rem; font-weight: 700; }
 .school-zone-classroom { left: 16%; }

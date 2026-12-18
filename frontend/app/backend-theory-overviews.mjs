@@ -1,4 +1,6 @@
+import { securityOverview } from './security-content.mjs';
 export const theoryOverviews = {
+  security: securityOverview,
   api: {
     panorama: 'APIs podem oferecer diferentes operações. Em HTTP, o método expressa a intenção do pedido; o contrato da API define a rota, os dados aceitos e os resultados. API não é sinônimo de GET nem de CRUD: também pode oferecer ações e outros tipos de comunicação.',
     variants: [
