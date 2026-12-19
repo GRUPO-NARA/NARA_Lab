@@ -1,6 +1,6 @@
 # Proposta de autenticação e infraestrutura do NARA Lab
 
-Status: definição para implementação. Este documento não indica que login, PostgreSQL ou Docker já estejam implementados. As simulações existentes continuam didáticas e independentes das contas reais da plataforma.
+Status: proposta original, agora implementada na primeira versão de contas reais. Consulte [Implementação e operação](authentication-implementation.md) para o comportamento efetivo, comandos, endpoints e limites. A proposta abaixo é preservada como referência; a versão atual usa PBKDF2 do Spring em lugar da sugestão inicial Argon2id. As simulações continuam independentes das contas reais.
 
 ## Arquitetura proposta
 

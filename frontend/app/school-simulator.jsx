@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SchoolRoom from './school-room';
 import MotionReveal from './motion-reveal';
@@ -110,7 +112,7 @@ export default function SchoolSimulator() {
         : { id: Number(settings.id) };
     const request = { operation: settings.operation, inputs, ...session, failure: settings.failure };
     try {
-      const response = await fetch('/api/school/simulations', {
+      const response = await simulationFetch('/api/school/simulations', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request),
       });
       const data = await response.json().catch(() => null);

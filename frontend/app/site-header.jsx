@@ -17,6 +17,7 @@ export default function SiteHeader({ current }) {
         <Link href={home ? '#modulos' : '/#modulos'} className="modules-button">
           Módulos
         </Link>
+        <Link href="/conta">Minha conta</Link>
       </nav>
     </header>
   );

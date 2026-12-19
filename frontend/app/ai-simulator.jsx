@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import MotionReveal from './motion-reveal';
@@ -67,7 +69,7 @@ export default function AiSimulator({ id }) {
     setError('');
     setNotice('');
     try {
-      const response = await fetch('/api/ia/simulations', {
+      const response = await simulationFetch('/api/ia/simulations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(isLibrary ? { scenario: id, sourceAvailable: settings.sourceAvailable } : { scenario: id })

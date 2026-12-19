@@ -1,6 +1,2 @@
-const api = process.env.SPRING_API_URL || 'http://127.0.0.1:8080';
-export default {
-  async rewrites() {
-    return [{source: '/api/:path*', destination: api + '/api/:path*'}];
-  }
-};
+/** As APIs passam por handlers explícitos; nenhuma rota interna é publicada por rewrite. */
+export default { output: 'standalone', poweredByHeader: false };

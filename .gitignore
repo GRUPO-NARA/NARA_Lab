@@ -34,3 +34,8 @@ Thumbs.db
 *.tmp
 *.swp
 *.swo
+
+# Segredos de execução (fora dos contextos Docker)
+.secrets/
+*.pem
+*.key

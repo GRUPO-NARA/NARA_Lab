@@ -1,0 +1,74 @@
+name: nara-lab
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nara_lab
+      POSTGRES_USER: nara_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password, backend_db_password, bff_db_password]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-database.sh:/docker-entrypoint-initdb.d/10-nara.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U nara_owner -d nara_lab']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      NARA_AUTH_ENABLED: 'true'
+      DATABASE_URL: jdbc:postgresql://postgres:5432/nara_lab
+      DATABASE_USER: nara_backend
+      DATABASE_PASSWORD_FILE: /run/secrets/backend_db_password
+      BFF_INTERNAL_SECRET_FILE: /run/secrets/bff_internal_secret
+      EMAIL_CHALLENGE_SECRET_FILE: /run/secrets/email_challenge_secret
+      JWT_PRIVATE_KEY_FILE: /run/secrets/jwt_private_key
+      JWT_PUBLIC_KEY_FILE: /run/secrets/jwt_public_key
+      JWT_ISSUER: ${JWT_ISSUER:-nara-lab}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_ALLOW_INSECURE_LOCAL: ${SMTP_ALLOW_INSECURE_LOCAL:-true}
+      MAIL_FROM: ${MAIL_FROM:-noreply@nara.local}
+    secrets: [backend_db_password, bff_internal_secret, email_challenge_secret, jwt_private_key, jwt_public_key, smtp_password]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    environment:
+      NARA_AUTH_ENABLED: 'true'
+      SPRING_API_URL: http://backend:8080
+      BFF_DATABASE_URL_FILE: /run/secrets/bff_database_url
+      BFF_INTERNAL_SECRET_FILE: /run/secrets/bff_internal_secret
+      WEB_SESSION_KEY_FILE: /run/secrets/web_session_key
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_ALLOW_HTTP_LOCAL: ${AUTH_ALLOW_HTTP_LOCAL:-true}
+    secrets: [bff_database_url, bff_internal_secret, web_session_key]
+    ports: ['${FRONTEND_BIND:-127.0.0.1:3000}:3000']
+    depends_on:
+      backend: {condition: service_started}
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit:v1
+    profiles: [dev]
+    ports: ['127.0.0.1:8025:8025']
+secrets:
+  postgres_password: {file: ./.secrets/postgres-password}
+  backend_db_password: {file: ./.secrets/backend-db-password}
+  bff_db_password: {file: ./.secrets/bff-db-password}
+  bff_database_url: {file: ./.secrets/bff-database-url}
+  bff_internal_secret: {file: ./.secrets/bff-internal-secret}
+  email_challenge_secret: {file: ./.secrets/email-challenge-secret}
+  jwt_private_key: {file: ./.secrets/jwt-private.pem}
+  jwt_public_key: {file: ./.secrets/jwt-public.pem}
+  web_session_key: {file: ./.secrets/web-session-key}
+  smtp_password: {file: ./.secrets/smtp-password}
+volumes:
+  postgres_data:

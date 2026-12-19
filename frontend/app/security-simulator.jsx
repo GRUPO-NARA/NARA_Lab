@@ -1,4 +1,6 @@
 'use client';
+
+import { simulationFetch } from './lib/simulation-fetch.mjs';
 import { useEffect, useState } from 'react';
 import MotionReveal from './motion-reveal';
 import BackendSimulationHeading from './backend-simulation-heading';
@@ -53,7 +55,7 @@ export default function SecuritySimulator() {
     event.preventDefault(); if (busy) return; pause(); setBusy(true); setError(''); setNotice('');
     try {
       const { role, registration, password, target, professorLab, studentAuthorized, operation } = settings;
-      const response = await fetch('/api/security/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, registration, password, target, professorLab, studentAuthorized, operation }) });
+      const response = await simulationFetch('/api/security/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, registration, password, target, professorLab, studentAuthorized, operation }) });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(`A API do simulador recusou a configuração (HTTP ${response.status}). Não é a negativa didática de acesso ao CCT.`);
       if (!data?.steps?.length || !data.simulatedResponse) throw Error('Sequência inválida recebida do simulador.');

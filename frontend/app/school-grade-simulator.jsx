@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useCallback, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import SchoolRoom from './school-room';
@@ -100,7 +102,7 @@ export default function SchoolGradeSimulator({ scenario }) {
     const request = { inputs: { student: settings.student, subject: settings.subject,
       grade: settings.grade.trim() === '' ? null : Number(settings.grade) }, failure: settings.failure };
     try {
-      const response = await fetch(`/api/school/${scenario}/simulations`, {
+      const response = await simulationFetch(`/api/school/${scenario}/simulations`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request),
       });
       const data = await response.json().catch(() => null);

@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useEffect, useState } from 'react';
 import MotionReveal from './motion-reveal';
 import BackendSimulationHeading from './backend-simulation-heading';
@@ -45,7 +47,7 @@ export default function ApiBridgeSimulator() {
     event.preventDefault(); if (busy) return;
     pause(); setBusy(true); setError(''); setNotice('');
     try {
-      const response = await fetch('/api/http-bridge/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studentId: Number(settings.studentId), failure: settings.failure }) });
+      const response = await simulationFetch('/api/http-bridge/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studentId: Number(settings.studentId), failure: settings.failure }) });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(`A API do simulador recusou a configuração (HTTP ${response.status}). Esse erro não é a resposta do CCT ilustrado.`);
       if (!data?.steps?.length || !data.simulatedResponse) throw Error('O simulador retornou uma sequência inválida.');

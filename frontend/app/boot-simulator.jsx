@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useEffect, useRef, useState } from 'react';
 import MotionReveal from './motion-reveal';
 import BackendSimulationHeading from './backend-simulation-heading';
@@ -57,7 +59,7 @@ export default function BootSimulator() {
     pause(); setBusy(true); setError(''); setNotice('');
     const request = { profile: settings.profile, failure: settings.failure, food: { meatPoint: settings.meatPoint, salad: settings.salad === 'yes', accompaniment: settings.accompaniment, drink: settings.drink } };
     try {
-      const response = await fetch('/api/boot/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+      const response = await simulationFetch('/api/boot/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(`A API do simulador recusou a configuração (HTTP ${response.status}). Confira combo, pedido e falha.`);
       if (!data?.steps?.length || !data.finalState?.order || !data.startupResult) throw Error('A API retornou uma sequência inválida.');

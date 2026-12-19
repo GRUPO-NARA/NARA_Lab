@@ -339,6 +339,8 @@ Cada execução sorteia **Codex ou Claude Code** e os integrantes da equipe que 
 
 ## Executar localmente
 
+**Acesso:** os comandos abaixo iniciam os processos e o catálogo. Para abrir e executar simulações, é obrigatório habilitar as contas e configurar PostgreSQL/SMTP nos dois serviços. O fluxo completo com Docker está em [Contas reais e autenticação](#contas-reais-e-autenticação); as regras estão em [Permissões e acesso](docs/access-control.md). Desabilitar contas não libera as aulas.
+
 Em um terminal, com JDK 21 e Maven:
 
 ~~~sh
@@ -354,7 +356,7 @@ npm ci
 npm run dev
 ~~~
 
-O comando `npm run dev` usa Webpack explicitamente. Essa é uma alternativa ao compilador padrão para investigar a demora observada neste ambiente, cujo log apresentou `Slow filesystem detected` e ficou em `Compiling /…`. Se o servidor já estava aberto ao alterar o comando, encerre-o com `Ctrl+C` e execute `npm run dev` novamente. O backend deve rodar separadamente para executar simulações.
+O comando `npm run dev` usa Webpack explicitamente. Essa é uma alternativa ao compilador padrão para investigar a demora observada neste ambiente, cujo log apresentou `Slow filesystem detected` e ficou em `Compiling /…`. Se o servidor já estava aberto ao alterar o comando, encerre-o com `Ctrl+C` e execute `npm run dev` novamente. O backend deve rodar separadamente e a infraestrutura de contas precisa estar configurada para executar simulações.
 
 Acesse [NARA Lab em localhost:3000](http://localhost:3000), abra **Acessar módulos** e escolha **Backend** para ver as dez simulações ou **Inteligência Artificial** para os cenários de IA. O Next.js encaminha as chamadas da API para o Spring em `http://127.0.0.1:8080` por padrão. Para outro endereço, defina a variável `SPRING_API_URL` no frontend.
 
@@ -375,7 +377,7 @@ O Swagger é servido diretamente pelo Spring Boot. Basta iniciar o backend para 
 - `GET /api/scenarios` lista os cenários disponíveis e seus identificadores.
 - `POST /api/simulations` recebe o identificador, os dados do produto e a opção de falha (`none` para nenhuma). Retorna as etapas ordenadas e o resultado didático.
 
-No Swagger, abra `POST /api/simulations`, clique em **Try it out**, escolha um exemplo e clique em **Execute**. Os três exemplos retornam HTTP `200` na API e exibem `201`, `400` ou `503` dentro de `simulatedResponse.status`. Se você enviar uma configuração inválida, a própria API retorna HTTP `400`.
+A execução das simulações agora exige Bearer de conta real autorizada no backend. Sem credencial, **Try it out** retorna 401. O fluxo habitual de execução autenticada é pela interface após entrar em `/conta`; o JWT permanece no servidor. Quando autenticados, os três exemplos retornam HTTP `200` na API e exibem `201`, `400` ou `503` dentro de `simulatedResponse.status`. Se você enviar uma configuração inválida, a própria API retorna HTTP `400`.
 
 - `GET /api/ia/scenarios` lista os cenários `biblioteca` e `hamburgueria`.
 - `POST /api/ia/simulations` recebe `scenario` e retorna o assistente sorteado, as etapas e o resultado. Na biblioteca, use `sourceAvailable: false` para simular falha de acesso à documentação. O Swagger oferece exemplos para os dois cenários.
@@ -392,9 +394,51 @@ O endpoint `POST /api/school/validation/simulations` recebe `operation` (`create
 
 O carrossel de módulos é uma adaptação de **Skiper 49 / Carousel_003**, de [Skiper UI](https://skiper-ui.com/v1/skiper49), criado por [Gurvinder Singh](https://gxuri.me), utilizando Swiper.js. O crédito é mantido para o uso da versão gratuita do componente.
 
-## Passos futuros
+## Contas reais e autenticação
 
-A proposta de autenticação real, JWT no servidor via BFF, confirmação de e-mail, PostgreSQL, endpoints e infraestrutura Docker está em [Arquitetura de autenticação](docs/authentication-architecture.md). Esse documento define o trabalho planejado; a simulação de Spring Security continua sendo uma aula independente das contas reais da plataforma.
+A primeira versão de **contas reais, JWT e sessões persistentes** está implementada. Veja [Autenticação: funcionamento, endpoints e execução](docs/authentication-implementation.md) e a [proposta original](docs/authentication-architecture.md). A simulação de Spring Security continua sendo uma aula independente das contas reais.
+
+
+A página `/conta`, acessível por **Minha conta**, oferece cadastro, confirmação por código de e-mail, login, recuperação/troca de senha e saída da sessão atual ou de todos os dispositivos. Os catálogos permanecem públicos, mas as aulas e suas APIs exigem conta confirmada com papel `LEARNER` ou `ADMIN`. Notas, quizzes e mapa ainda não foram integrados às contas. Consulte [Permissões e acesso](docs/access-control.md).
+
+- Spring Security valida JWT RS256, emissor, audiência, datas e sessão ativa no PostgreSQL. JWT dura até dez minutos; sessão tem limite absoluto de sete dias. Logout e recuperação/troca de senha revogam sessões imediatamente.
+- O navegador recebe apenas cookie opaco HttpOnly/SameSite, Secure em produção. JWT e refresh ficam cifrados no banco do BFF; não chegam a URL, localStorage, props ou respostas públicas. Renovação automática usa refresh rotativo de uso único e bloqueio transacional para concorrência.
+- Senhas usam PBKDF2-HMAC-SHA256 do Spring com 600.000 iterações, salt aleatório e identificação da versão do encoder. Regra: 8–128 caracteres, letras, números e símbolo. Contas precisam confirmar o e-mail antes de entrar.
+- PostgreSQL/Flyway mantém usuários, papéis, sessões, hashes de refresh, desafios de e-mail, sessões web cifradas e limites de tentativas. O BFF só acessa sua tabela. CSRF e origem são verificados em toda mutação pública de conta, inclusive login.
+- `/api/auth/*` é o contrato público documentado; `/internal/auth/*` é exclusivo da rede privada/BFF e está descrito no OpenAPI do backend quando contas estão habilitadas. O proxy genérico foi substituído por lista explícita de rotas de demonstração.
+
+Para testar o fluxo completo com Docker/Compose e OpenSSL:
+
+```bash
+./scripts/setup-local-auth.sh
+docker compose --profile dev up --build
+```
+
+Abra `http://localhost:3000/conta` e consulte o código na caixa local `http://localhost:8025`. Mailpit é exclusivo do desenvolvimento e não envia e-mails externos. O script preserva segredos existentes; `.env` e `.secrets/` ficam fora do Git e das imagens. Backend/banco não têm portas públicas. O Compose base é local; para VPS/Coolify, seguir a configuração HTTPS/SMTP e o override de produção descritos na documentação.
+
+Sem essa infraestrutura, `NARA_AUTH_ENABLED` é falso por padrão: os processos e o catálogo continuam funcionando, mas as simulações ficam bloqueadas. Não há login fictício nem confirmação automática. Os arquivos principais têm Javadocs/JSDoc explicando limites, transações e proteção de credenciais.
+
+Validação desta alteração: **50 testes gerais do backend e 12 testes de autenticação/permissões com PostgreSQL real passaram**, assim como 26 testes Node do frontend e o build de produção. O teste com Chromium verificou cadastro/SMTP/confirmação/login, cookie HttpOnly, retorno após recarregar, restrição do banco, CSRF/origem, refresh concorrente e automático, logout global, ausência de JWT nas respostas públicas e layout móvel. Também percorreu as 12 aulas como visitante, verificou o retorno seguro após login, execução autenticada, negativa administrativa para estudante, permissão real de ADMIN e sua remoção sem renovar o JWT, além da volta ao login após revogação da sessão. `npm audit` terminou sem vulnerabilidades reportadas após atualizar o Next.js para 16.5.3 e dependências transitivas. Os arquivos Compose foram validados; os contêineres não foram executados nesta sessão porque o ambiente não tem permissão de acesso ao daemon Docker. SMTP externo e deploy na VPS ainda precisam da configuração real do grupo.
+
+### Permissões e acesso — etapa 1 concluída
+
+- Visitantes veem apresentação e catálogos. Abrir uma das 12 aulas exige login confirmado; o destino é preservado e validado por lista de páginas internas.
+- Spring Security protege execução e estados das aulas, consultando papéis reais no banco a cada requisição. Estudantes não acessam a administração; mudanças de papel e revogação de sessão valem sem esperar outro login.
+- O BFF encaminha JWT somente no servidor e exige CSRF/origem nas execuções. Desabilitar contas ou perder conexão não libera a aula.
+- `/admin` e `/api/admin/access` formam a área restrita inicial. A primeira conta administrativa pode ser criada pelo comando local abaixo; dashboard e MFA ainda pertencem às etapas seguintes. Não há senha administrativa padrão nem promoção pelo cadastro.
+- A próxima entrega é persistir progresso e quizzes e oferecer “Meu aprendizado”. Regras, matriz de acesso e contratos estão em [access-control.md](docs/access-control.md).
+
+### Primeiro administrador — criação controlada
+
+Com o Docker acessível e o arquivo privado `.secrets/admin-bootstrap.json` preparado, execute na raiz:
+
+```bash
+./scripts/create-admin.sh
+```
+
+O comando reconstrói o backend e provisiona a conta com papel ADMIN, senha em hash e e-mail confirmado pela operação do responsável pelo servidor. Lê as credenciais por stdin, não as registra nem inclui nas imagens e remove o arquivo de entrada após sucesso. Não sobrescreve senhas, não promove contas comuns existentes e não cria outro administrador quando já há um provisionado. Veja [detalhes e limites](docs/access-control.md#provisionar-o-primeiro-administrador). Após sucesso, entre em `/conta` para acessar `/admin`. Dashboard e segundo fator ainda serão implementados.
+
+## Passos futuros
 
 O catálogo já exibe as áreas abaixo. Os conteúdos indicados são propostas iniciais para as próximas implementações.
 

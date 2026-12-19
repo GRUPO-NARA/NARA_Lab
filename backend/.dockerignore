@@ -1,0 +1,9 @@
+target
+sprites
+.env
+.env.*
+**/.env*
+**/*.pem
+**/*.key
+**/.secrets
+.git

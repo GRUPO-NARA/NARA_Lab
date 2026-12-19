@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MotionReveal from './motion-reveal';
 import BackendSimulationHeading from './backend-simulation-heading';
@@ -37,7 +39,7 @@ export default function SchoolRelationshipSimulator() {
   useEffect(() => {
     let alive = true;
     setError('');
-    fetch('/api/school/relationships/state').then(async response => {
+    simulationFetch('/api/school/relationships/state').then(async response => {
       if (!response.ok) throw Error(`Não foi possível carregar as turmas (HTTP ${response.status}). Reinicie o backend atualizado e tente novamente.`);
       const data = await response.json();
       if (!Array.isArray(data.students) || !Array.isArray(data.classes)) throw Error('O simulador retornou um estado inicial inválido.');
@@ -76,7 +78,7 @@ export default function SchoolRelationshipSimulator() {
     pause(); setBusy(true); setError(''); setNotice('');
     const request = { operation: settings.operation, studentId: Number(settings.studentId), classId: Number(settings.classId), students: session.students, failure: settings.failure };
     try {
-      const response = await fetch('/api/school/relationships/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+      const response = await simulationFetch('/api/school/relationships/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(`A API do simulador rejeitou a configuração (HTTP ${response.status}). Isso é diferente de um erro didático de turma inexistente.`);
       if (!data?.steps?.length || !Array.isArray(data?.finalState?.students)) throw Error('O simulador retornou uma sequência inválida.');

@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -50,7 +52,7 @@ export default function Simulator() {
   useEffect(() => {
     let alive = true;
     setCatalogError(false);
-    fetch('/api/scenarios').then(r => {
+    simulationFetch('/api/scenarios').then(r => {
       if (!r.ok) throw Error();
       return r.json();
     }).then(items => {
@@ -111,7 +113,7 @@ export default function Simulator() {
       price: Number(config.price)
     };
     try {
-      const r = await fetch('/api/simulations', {
+      const r = await simulationFetch('/api/simulations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

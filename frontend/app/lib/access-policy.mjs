@@ -1,0 +1,16 @@
+/** Política pública compartilhada: nenhuma decisão de permissão depende de dados do formulário. */
+export const learningPages = new Set([
+  '/modulos/backend/api-http', '/modulos/backend/inicializacao-spring', '/modulos/backend/transacoes',
+  '/modulos/backend/relacionamentos', '/modulos/backend/cadastro-de-produtos', '/modulos/backend/crud-escolar',
+  '/modulos/backend/dto-escolar', '/modulos/backend/validacao-e-erros', '/modulos/backend/persistencia-jpa',
+  '/modulos/backend/spring-security', '/modulos/inteligencia-artificial/biblioteca', '/modulos/inteligencia-artificial/hamburgueria'
+]);
+const destinations = new Set([...learningPages, '/modulos/backend', '/modulos/inteligencia-artificial', '/admin']);
+/** Lista exata bloqueia URLs externas, caminhos codificados e retorno para endpoints de API. */
+export function safeReturnPath(value) { return typeof value === 'string' && destinations.has(value) ? value : null; }
+export const canLearn = user => Array.isArray(user?.roles) && user.roles.some(role => role === 'LEARNER' || role === 'ADMIN');
+export const isAdmin = user => Array.isArray(user?.roles) && user.roles.includes('ADMIN');
+export const loginDestination = (user, next) => safeReturnPath(next) || (isAdmin(user) ? '/admin' : '/modulos/backend');
+export const publicCatalogPaths = new Set(['scenarios', 'ia/scenarios', 'school/scenarios', 'boot/scenarios', 'security/scenarios', 'http-bridge/scenarios']);
+export const protectedStatePaths = new Set(['school/relationships/state', 'school/transactions/state']);
+export const simulationPaths = new Set(['simulations', 'ia/simulations', 'school/simulations', 'school/dto/simulations', 'school/validation/simulations', 'school/jpa/simulations', 'school/relationships/simulations', 'school/transactions/simulations', 'boot/simulations', 'security/simulations', 'http-bridge/simulations']);

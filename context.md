@@ -130,3 +130,51 @@ A sala, os racks e o notebook ficam em [frontend/public/scenarios](frontend/publ
 - Ao adicionar um cenário, defina entradas, resultados, regras de negócio e estados de cada etapa. Mantenha alinhados o catálogo da API, a rota da demonstração e os papéis que a cena sabe renderizar.
 - Verifique o fluxo completo, incluindo as respostas HTTP, os dados nos ramos de falha, a inspeção, a pausa e o retrocesso.
 - Use a seção [Passos futuros](README.md#passos-futuros) do README para acompanhar os módulos pendentes.
+
+## Contas reais e sessões
+
+A implementação opt-in de JWT/sessão está em `backend/src/main/java/lab/auth`, migrations Flyway e handlers BFF em `frontend/app/api/auth`. `/conta` oferece fluxos de identidade reais, separados dos perfis didáticos das simulações. Tokens ficam cifrados em `web_sessions`, cookie opaco no browser, CSRF/origem no BFF e validação Bearer/sessão revogada no Spring. Ver `docs/authentication-implementation.md` para contratos, variáveis, scripts, Docker e limites. PBKDF2 v1 é o encoder atual. Progresso de quiz/mapa ainda não persiste por conta.
+
+## Permissões e acesso — etapa 1
+
+Catálogos públicos; as 12 páginas de aula validam sessão/papel no servidor e são dinâmicas. APIs de execução/estado exigem Bearer de LEARNER/ADMIN, com papéis atuais consultados no PostgreSQL por JwtAuthenticationConverter. BFF exige CSRF/origem em POST e encaminha somente JWT do servidor. `NARA_AUTH_ENABLED=false` não libera aulas. `/admin` e `/api/admin/access` exigem ADMIN e não contêm dashboard/gestão ainda; o bootstrap inicial foi posteriormente autorizado e está em `scripts/create-admin.sh`/`AdminBootstrap`, sem endpoint web. Retorno ao destino usa whitelist `access-policy.mjs`. `simulation-fetch.mjs` prepara CSRF e retorna ao login em 401. Ver `docs/access-control.md`. Progresso/quiz persistente é a próxima etapa.
+
+Provisionamento administrativo: CLI lê JSON privado via stdin e reutiliza o encoder PBKDF2. Cria somente o primeiro ADMIN, confirmado por ação explícita do operador, com transação/advisory lock; repetições equivalentes não alteram conta e conflitos não promovem nem sobrescrevem credenciais. Script reconstrói backend e remove o JSON após sucesso. Nenhuma senha real está nos arquivos versionados.
+
+## Registro de decisões da sessão — 19/12/2026
+
+### Estado confirmado e limites
+
+- Autenticação real implementada: cadastro, confirmação por código de e-mail, login, recuperação/troca de senha, sessão persistente e logout atual/global. JWT de até dez minutos e refresh rotativo ficam no servidor/BFF; cookie opaco HttpOnly identifica a sessão, cujo limite absoluto é sete dias. Senha de 8–128 caracteres com letras, números e símbolo; encoder atual PBKDF2 do Spring, não a sugestão preliminar de Argon2id.
+- Etapa 1 (permissões e acesso) concluída e validada. Apresentação e catálogos públicos; as 10 aulas Backend e 2 de IA, execução e estados exigem conta confirmada e papel LEARNER ou ADMIN. Negativas são verificadas no Spring e BFF, não apenas na interface. Papéis atuais são consultados no banco; alterar perfil da simulação do CCT não concede privilégio real. Login preserva somente um destino interno conhecido. Contas desabilitadas/serviço indisponível não liberam acesso.
+- Área `/admin` já é restrita e permite explorar as aulas. Ainda não contém dashboard, gestão de usuários ou segundo fator. Usuários públicos não podem escolher ADMIN.
+- A pedido do responsável, foi acrescentado o provisionamento local do primeiro administrador: `./scripts/create-admin.sh`. Lê entrada privada em `.secrets/` por stdin, aplica hash, confirma a conta por ação explícita do operador e remove a entrada após sucesso. Nunca registrar senha no contexto, README, código ou Git. Criação é uma vez por banco; reinício/rebuild preserva a conta. Não usar `docker compose down -v` para reiniciar uma instalação com dados que devam ser preservados.
+- A sessão do agente não tem acesso ao daemon Docker. O script de provisionamento foi preparado e testado em banco temporário, mas a criação no banco da instalação do usuário depende da execução local do script; não houve confirmação de sucesso do usuário. Não afirmar que a conta administrativa já existe nessa instalação.
+- Docker Compose encapsula PostgreSQL 16, Spring Boot e Next.js/BFF. Mailpit é exclusivo de desenvolvimento. Banco `nara_lab`, host interno `postgres:5432`, papéis distintos `nara_owner`, `nara_backend` e `nara_bff`, volume persistente `postgres_data`. Backend/banco não têm portas públicas no Compose. O Swagger `http://localhost:8080/swagger-ui/index.html` só é diretamente acessível quando a porta do Spring está acessível localmente; o Compose atual não publica 8080.
+- SMTP externo, HTTPS/Coolify e deploy real ainda precisam de configuração. Sem contas habilitadas nos dois serviços, só o catálogo fica utilizável. Não confundir testes locais/SMTP de teste com funcionamento validado na VPS.
+
+### Regras de aprendizagem e indicadores acordadas
+
+- Próxima entrega: persistência de progresso por conta e área “Meu aprendizado”, com “Continuar de onde parei”, para continuar em outro dispositivo. Ainda não implementada.
+- Estados planejados: não iniciada, em andamento e concluída; registrar visualização completa, tentativas, melhor nota/aprovação e datas. Backend deve corrigir quiz e validar desbloqueio; não confiar em pontuação ou conclusão declaradas pelo navegador.
+- Regra de conclusão acordada para simulações com quiz: visualização completa e pelo menos 75% de acertos. Módulo exige suas simulações obrigatórias; etapas concluídas continuam disponíveis para revisão. Antes de implementar, definir ordem/obrigatoriedade e efeito de novas aulas adicionadas a módulos já concluídos. IA ainda não tem o padrão de quiz do Backend: definir sua conclusão sem presumir que essa migração já ocorreu.
+- Dashboard administrativo planejado: estudantes cadastrados (pendentes e confirmados separados), estudantes distintos que iniciaram cada módulo, concluintes, em andamento e taxa de conclusão. Repetições de uma aula não multiplicam estudantes. Atividades de ADMIN devem ficar fora das estatísticas dos alunos. Começar com dados agregados.
+- Filtro aceito: ano e semestre de cadastro (janeiro–junho / julho–dezembro), com opção todos os períodos. É coorte de entrada na plataforma, não período acadêmico do aluno. Acompanhar a evolução desses cadastrados mesmo quando concluem depois do semestre. Filtro separado por período de atividade foi sugerido como melhoria posterior, não está implementado.
+
+### Cronograma de referência e forma de trabalho
+
+1. Permissões e acesso — concluído.
+2. Progresso por conta, quiz no servidor, pré-requisitos e “Meu aprendizado” — próximo trabalho.
+3. Administração protegida: MFA e recuperação, confirmação adicional em ações sensíveis e auditoria. O bootstrap inicial de ADMIN foi antecipado por solicitação explícita; o restante continua pendente.
+4. Dashboard por módulo e filtro de ano/semestre.
+5. Gestão de contas (pendente/ativa/suspensa, suspensão/reativação com motivo) e listagem/encerramento de sessões individuais.
+6. Homologação/publicação: SMTP real, HTTPS, Coolify, Docker, backup com restauração e teste em computador/celular.
+
+As seis semanas apresentadas são estimativa organizacional, sem datas comprometidas. Trabalhar uma funcionalidade por vez: definir regra, implementar, testar, documentar README/Javadocs/JSDoc e revisar. Não antecipar implementação das etapas seguintes só por constarem no planejamento. Preservar mudanças locais já existentes e não criar commit/push sem solicitação.
+
+### Referências e evidências para retomar
+
+- `docs/authentication-implementation.md`: sessão, endpoints, banco, Docker, variáveis e execução.
+- `docs/access-control.md`: matriz de acesso, guardas, retorno seguro e bootstrap inicial.
+- `README.md`: funcionamento e comandos atuais.
+- Etapa de acesso: 50 testes gerais Java + 12 PostgreSQL, 26 testes Node, build e fluxo Chromium passaram. Bootstrap: mais dois testes PostgreSQL passaram, incluindo CLI por stdin sem imprimir credenciais; carregamento da CLI pelo JAR também foi verificado. Esses resultados não comprovam execução dos contêineres nem provisionamento no banco do usuário.

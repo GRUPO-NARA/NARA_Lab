@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+import { requirePageAccess } from '../../../lib/page-access.mjs';
 import Simulator from '../../../simulator';
 
 export const metadata = {
@@ -6,6 +8,7 @@ export const metadata = {
 };
 
 /** Disponibiliza o cenário de Spring Boot na rota do módulo de Backend. */
-export default function ProductRegistrationPage() {
+export default async function ProductRegistrationPage() {
+  await requirePageAccess("/modulos/backend/cadastro-de-produtos");
   return <Simulator />;
 }
