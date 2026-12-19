@@ -1,0 +1,14 @@
+# Aplicar junto ao compose.yaml somente depois de configurar domínio HTTPS e SMTP real.
+services:
+  backend:
+    environment:
+      SMTP_HOST: ${SMTP_HOST:?Configure o servidor SMTP real}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_STARTTLS: 'true'
+      SMTP_ALLOW_INSECURE_LOCAL: 'false'
+      MAIL_FROM: ${MAIL_FROM:?Configure o remetente autorizado}
+  frontend:
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:?Configure a origem HTTPS exata}
+      AUTH_COOKIE_SECURE: 'true'
+      AUTH_ALLOW_HTTP_LOCAL: 'false'

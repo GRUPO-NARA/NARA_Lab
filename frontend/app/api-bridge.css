@@ -1,0 +1,13 @@
+.api-bridge-viewport { overflow-x: auto; overscroll-behavior-x: contain; background: #fff7e8; }
+.api-bridge-room { position: relative; min-width: 800px; aspect-ratio: 2 / 1; }
+.api-bridge-room canvas { display: block; width: 100%; height: 100%; }
+.api-bridge-speech { position: absolute; left: 8%; top: 22%; max-width: 260px; padding: 10px 13px; border: 1px solid #c99b55; border-radius: 12px; background: #fffdf7; box-shadow: 0 4px 14px #53391420; color: #44382a; font-size: .78rem; line-height: 1.5; }
+.api-bridge-speech strong, .api-bridge-speech span { display: block; }
+.api-bridge-speech strong { margin-bottom: 5px; color: #8b570a; font-size: .72rem; }
+.api-bridge-speech.actor-bridge { left: 34%; top: 32%; }
+.api-bridge-speech.actor-cct { left: auto; right: 4%; top: 14%; }
+.api-bridge-note { margin: 0; padding: 12px 18px; color: #796448; background: #fffcf5; font-size: .8rem; line-height: 1.6; }
+.api-bridge-contract { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; }
+.api-bridge-contract span { padding: 6px 10px; border: 1px solid #e6dfd1; border-radius: 8px; font-size: .8rem; color: #796448; }
+.api-bridge-contract .is-ready { color: #44632e; border-color: #b8c4a7; background: #f0f5e8; }
+@media (min-width: 1101px) { .api-bridge-room { min-width: 0; } }

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+import { requirePageAccess } from '../../../lib/page-access.mjs';
 import { notFound } from 'next/navigation';
 import AiSimulator from '../../../ai-simulator';
 import { aiScenarios } from '../../../ai-scenarios.mjs';
@@ -21,5 +23,6 @@ export async function generateMetadata({ params }) {
 export default async function AiScenarioPage({ params }) {
   const { scenario } = await params;
   if (!Object.hasOwn(aiScenarios, scenario)) notFound();
+  await requirePageAccess(`/modulos/inteligencia-artificial/${scenario}`);
   return <AiSimulator key={scenario} id={scenario} />;
 }

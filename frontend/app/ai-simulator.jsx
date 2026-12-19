@@ -1,5 +1,7 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import MotionReveal from './motion-reveal';
@@ -67,7 +69,7 @@ export default function AiSimulator({ id }) {
     setError('');
     setNotice('');
     try {
-      const response = await fetch('/api/ia/simulations', {
+      const response = await simulationFetch('/api/ia/simulations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(isLibrary ? { scenario: id, sourceAvailable: settings.sourceAvailable } : { scenario: id })
@@ -90,7 +92,7 @@ export default function AiSimulator({ id }) {
     <div className="simulator ai-simulator">
       <header className="sim-header">
         <Link href="/#modulos" className="sim-brand" aria-label="NARA Lab — voltar aos módulos">
-          <Image src="/brand/nara-lab.png" alt="NARA Lab" width={160} height={53} unoptimized />
+          <Image src="/brand/nara-lab-new.png" alt="NARA Lab" width={160} height={17} unoptimized />
         </Link>
         <nav aria-label="Simulações de Inteligência Artificial">
           {Object.entries(aiScenarios).map(([key, item]) => (

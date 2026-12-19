@@ -1,9 +1,12 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MotionReveal from './motion-reveal';
 import BackendSimulationHeading from './backend-simulation-heading';
 import BackendLearningContext from './backend-learning-context';
+import BackendTheory from './backend-theory';
 import useSimulationPlayback from './use-simulation-playback';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import SchoolTransactionInspector, { TransactionStatus } from './school-transaction-inspector';
@@ -36,7 +39,7 @@ export default function SchoolTransactionSimulator() {
   useEffect(() => {
     let alive = true;
     setError('');
-    fetch('/api/school/transactions/state').then(async response => {
+    simulationFetch('/api/school/transactions/state').then(async response => {
       if (!response.ok) throw Error(`Não foi possível carregar as turmas (HTTP ${response.status}). Reinicie o backend atualizado e tente novamente.`);
       const data = await response.json();
       if (!Array.isArray(data.students) || !Array.isArray(data.classes)) throw Error('O simulador retornou um estado inicial inválido.');
@@ -66,7 +69,7 @@ export default function SchoolTransactionSimulator() {
     pause(); setBusy(true); setError(''); setNotice('');
     const request = { studentId: Number(settings.studentId), failure: settings.failure };
     try {
-      const response = await fetch('/api/school/transactions/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+      const response = await simulationFetch('/api/school/transactions/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(`A API do simulador rejeitou a configuração (HTTP ${response.status}). Confira o ID do aluno e a condição escolhida.`);
       if (!data?.steps?.length || !Array.isArray(data?.finalState?.students)) throw Error('O simulador retornou uma sequência inválida.');
@@ -124,9 +127,9 @@ export default function SchoolTransactionSimulator() {
       </MotionReveal>
     </div>
     <MotionReveal as="section" className="school-inspector" aria-labelledby="transactions-inspector-title">
-      <div className="school-panel-bar school-inspector-bar"><h2 id="transactions-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['Transação', 'HTTP', 'Código', 'SQL', 'Estado', 'Histórico', 'Contexto/Objetivo'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
+      <div className="school-panel-bar school-inspector-bar"><h2 id="transactions-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['Transação', 'HTTP', 'Código', 'SQL', 'Estado', 'Histórico', 'Contexto/Objetivo', 'Teoria'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
       <div className="school-inspector-content">
-        {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="transactions" /> : detail === 'Transação' ? <SchoolTransactionInspector state={shown} /> : detail === 'HTTP' ? <>
+        {detail === 'Teoria' ? <BackendTheory scenario="transactions" /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="transactions" /> : detail === 'Transação' ? <SchoolTransactionInspector state={shown} /> : detail === 'HTTP' ? <>
           <p className="school-http-note">A API real calcula a sequência em <code>POST /api/school/transactions/simulations</code>. Os pedidos abaixo são representados na aula.</p><div className="school-http-grid"><div><small>REQUISIÇÃO DIDÁTICA</small><h3>POST {route}</h3><pre>{submitted ? pretty({ turmaId: 2 }) : 'Execute uma operação para observar o pedido.'}</pre></div><div><small>RESPOSTA DIDÁTICA</small><h3>{execution && last ? `HTTP ${execution.data.simulatedResponse.status}` : 'Aguardando resposta'}</h3><pre>{execution && last ? pretty(execution.data.simulatedResponse.body) : 'A resposta aparece ao final da sequência.'}</pre></div></div>
         </> : detail === 'SQL' ? <><p className="school-http-note">SQL ilustrativo. Cada interrogação recebe o parâmetro correspondente; o simulador não executa estes comandos.</p>{step?.sql ? <div className="school-http-grid"><div><h3>Comando</h3><pre>{step.sql.statement}</pre></div><div><h3>Parâmetros</h3><pre>{pretty(step.sql.parameters)}</pre></div></div> : <p>Confira Início, Primeira escrita, Registro de histórico, Commit ou Rollback no histórico da reprodução.</p>}</> : detail === 'Código' ? <><p className="school-http-note">Java didático: @Transactional coordena as duas escritas no Service. Os repositórios usam o mesmo banco e a exceção não é suprimida.</p>{step?.code ? <><h3>{step.code.file}</h3><pre className="school-code">{step.code.source.split('\n').map((line, index) => <span key={index} className={index + 1 === step.code.line ? 'school-code-current' : ''}><i>{String(index + 1).padStart(2, ' ')}</i>{line || ' '}{'\n'}</span>)}</pre></> : <p>Esta etapa mostra apenas o efeito visual, sem executar outro código.</p>}</> : detail === 'Estado' ? <><p className="school-http-note">Snapshot da etapa: students são vínculos confirmados; workingStudents mostra o trabalho da transação; historyRecords e pendingHistory separam transferências confirmadas e pendentes.</p><pre>{shown ? pretty(shown) : 'Carregando os vínculos iniciais…'}</pre></> : <>
           <p className="school-http-note">Cada etapa explica o acontecimento, o motivo e os efeitos. Voltar não repete a atualização.</p>{steps.length ? <ol className="school-history">{steps.slice(0, cursor.index + 1).map((item, index) => <li key={item.id} className={index === cursor.index ? 'is-current' : undefined}><button type="button" disabled={busy} aria-current={index === cursor.index ? 'step' : undefined} onClick={() => jump(index)}><span>Etapa {index + 1} · {roles[item.actor]}</span><strong>{item.dialogue}</strong></button><p>{item.history[settings.level]}</p><small>Turma A: {item.state.students.filter(s => s.classId === 1).length} · Turma B: {item.state.students.filter(s => s.classId === 2).length}</small></li>)}</ol> : <p>Execute um exemplo para observar as duas escritas e a decisão da transação.</p>}

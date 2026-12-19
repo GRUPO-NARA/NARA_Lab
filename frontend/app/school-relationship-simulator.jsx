@@ -1,9 +1,12 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MotionReveal from './motion-reveal';
 import BackendSimulationHeading from './backend-simulation-heading';
 import BackendLearningContext from './backend-learning-context';
+import BackendTheory from './backend-theory';
 import useSimulationPlayback from './use-simulation-playback';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import RelationshipRoom from './relationship-room';
@@ -36,7 +39,7 @@ export default function SchoolRelationshipSimulator() {
   useEffect(() => {
     let alive = true;
     setError('');
-    fetch('/api/school/relationships/state').then(async response => {
+    simulationFetch('/api/school/relationships/state').then(async response => {
       if (!response.ok) throw Error(`Não foi possível carregar as turmas (HTTP ${response.status}). Reinicie o backend atualizado e tente novamente.`);
       const data = await response.json();
       if (!Array.isArray(data.students) || !Array.isArray(data.classes)) throw Error('O simulador retornou um estado inicial inválido.');
@@ -75,7 +78,7 @@ export default function SchoolRelationshipSimulator() {
     pause(); setBusy(true); setError(''); setNotice('');
     const request = { operation: settings.operation, studentId: Number(settings.studentId), classId: Number(settings.classId), students: session.students, failure: settings.failure };
     try {
-      const response = await fetch('/api/school/relationships/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+      const response = await simulationFetch('/api/school/relationships/simulations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Error(`A API do simulador rejeitou a configuração (HTTP ${response.status}). Isso é diferente de um erro didático de turma inexistente.`);
       if (!data?.steps?.length || !Array.isArray(data?.finalState?.students)) throw Error('O simulador retornou uma sequência inválida.');
@@ -138,9 +141,9 @@ export default function SchoolRelationshipSimulator() {
       </MotionReveal>
     </div>
     <MotionReveal as="section" className="school-inspector" aria-labelledby="relationships-inspector-title">
-      <div className="school-panel-bar school-inspector-bar"><h2 id="relationships-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['Relações', 'HTTP', 'Código', 'SQL', 'Estado', 'Histórico', 'Contexto/Objetivo'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
+      <div className="school-panel-bar school-inspector-bar"><h2 id="relationships-inspector-title">Inspetor</h2><div className="school-tabs" aria-label="Dados da simulação">{['Relações', 'HTTP', 'Código', 'SQL', 'Estado', 'Histórico', 'Contexto/Objetivo', 'Teoria'].map(tab => <button type="button" key={tab} aria-pressed={detail === tab} onClick={() => setDetail(tab)}>{tab}</button>)}</div></div>
       <div className="school-inspector-content">
-        {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="relationships" /> : detail === 'Relações' ? <>
+        {detail === 'Teoria' ? <BackendTheory scenario="relationships" /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="relationships" /> : detail === 'Relações' ? <>
           <p className="school-http-note">Uma turma → vários alunos (<code>@OneToMany</code>). Vários alunos → uma turma (<code>@ManyToOne</code>). São duas perspectivas do mesmo vínculo. Abaixo, a ficha da secretaria na etapa atual.</p>
           <div className="school-http-grid"><div><h3>Turmas · cadastro de grupos</h3><ul className="relationship-class-list">{(shown?.classes || []).map(turma => <li key={turma.id}><strong>#{turma.id} · {turma.name}</strong><span>{shown.students.filter(s => s.classId === turma.id).length} aluno(s)</span></li>)}</ul></div><div><h3>Alunos · ficha de vínculos</h3><div className="school-table-scroll"><table className="school-records"><caption>turma_id referencia o ID da turma</caption><thead><tr><th scope="col">ID do aluno</th><th scope="col">Nome</th><th scope="col">turma_id</th></tr></thead><tbody>{(shown?.students || []).map(s => <tr key={s.id}><td>{s.id}</td><td>{s.name}</td><td>{s.classId}</td></tr>)}</tbody></table></div></div></div>
           <p className="school-session-note">Aluno ID 1 e turma ID 1 são registros diferentes. A posição na sala ilustra o vínculo confirmado; não é a posição que grava os dados.</p>

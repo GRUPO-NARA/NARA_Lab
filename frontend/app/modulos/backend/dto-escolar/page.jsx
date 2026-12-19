@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+import { requirePageAccess } from '../../../lib/page-access.mjs';
 import Link from 'next/link';
 import SiteHeader from '../../../site-header';
 import SchoolGradeSimulator from '../../../school-grade-simulator';
@@ -10,7 +12,8 @@ export const metadata = {
   description: 'Compare DTO de entrada, entidade e DTO de saída em uma simulação escolar com boletim, código e histórico detalhado.',
 };
 
-export default function SchoolDtoPage() {
+export default async function SchoolDtoPage() {
+  await requirePageAccess("/modulos/backend/dto-escolar");
   return <div className="landing">
     <SiteHeader />
     <main className="school-page">

@@ -1,0 +1,21 @@
+.account-page { display: grid; grid-template-columns: minmax(0,1fr) minmax(300px,440px); gap: clamp(30px,7vw,100px); max-width: 1220px; margin: 40px auto 90px; padding: 30px; align-items: start; }
+.account-intro { padding-top: 34px; }
+.account-intro > span, .account-kicker { font: 700 .72rem/1.5 monospace; letter-spacing: .12em; color: var(--muted); }
+.account-intro h1 { font-size: clamp(2.7rem,5vw,4.8rem); letter-spacing: -.06em; line-height: 1.04; margin: 22px 0; }
+.account-intro p { max-width: 440px; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
+.account-intro .account-note { font-size: .88rem; border-top: 1px solid var(--line); padding-top: 22px; margin-top: 36px; }
+.account-card { background: #fffcf6; border: 1px solid var(--line); border-radius: 24px; padding: clamp(24px,3vw,36px); box-shadow: 0 18px 60px #211b1407; min-width: 0; }
+.account-card h2 { font-size: 1.65rem; letter-spacing: -.04em; margin: 12px 0 24px; }
+.account-card p { color: var(--muted); overflow-wrap: anywhere; }
+.account-card fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.account-card label { display: grid; gap: 7px; margin: 18px 0; font-size: .9rem; font-weight: 600; }
+.account-card input { min-width: 0; width: 100%; background: white; border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 1rem; }
+.account-card small { display: block; color: var(--muted); line-height: 1.5; }
+.account-primary, .account-secondary { display: block; width: 100%; border-radius: 999px; padding: 13px 18px; margin-top: 20px; font-weight: 700; text-align: center; text-decoration: none; }
+.account-primary { border: 1px solid var(--ink); background: var(--ink); color: white; }
+.account-secondary { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.account-link, .account-actions button { background: none; border: 0; color: var(--muted); font-size: .84rem; text-decoration: underline; padding: 9px 0; }
+.account-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding-top: 14px; }
+.account-feedback { border: 1px solid #cad8c5; background: #f3f8ed; border-radius: 10px; padding: 12px; font-size: .9rem; }
+.account-feedback.is-error { border-color: #e7c6ba; background: #fff4ee; }
+@media(max-width:760px) { .account-page { grid-template-columns: 1fr; margin-top: 0; gap: 20px; padding: 20px; } .account-intro { padding-top: 0; } .account-intro h1 { font-size: 2.7rem; } .account-intro .account-note { margin-top: 16px; } }

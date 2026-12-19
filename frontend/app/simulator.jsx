@@ -1,10 +1,13 @@
 'use client';
 
+import { simulationFetch } from './lib/simulation-fetch.mjs';
+
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import MotionReveal from './motion-reveal';
 import BackendLearningContext from './backend-learning-context';
+import BackendTheory from './backend-theory';
 import BackendSimulationHeading from './backend-simulation-heading';
 import useBackendQuizAccess from './use-backend-quiz-access';
 import Room from './room';
@@ -49,7 +52,7 @@ export default function Simulator() {
   useEffect(() => {
     let alive = true;
     setCatalogError(false);
-    fetch('/api/scenarios').then(r => {
+    simulationFetch('/api/scenarios').then(r => {
       if (!r.ok) throw Error();
       return r.json();
     }).then(items => {
@@ -110,7 +113,7 @@ export default function Simulator() {
       price: Number(config.price)
     };
     try {
-      const r = await fetch('/api/simulations', {
+      const r = await simulationFetch('/api/simulations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -162,7 +165,7 @@ export default function Simulator() {
   return <div className="simulator">
   <header className="sim-header">
     <Link href="/#modulos" className="sim-brand" aria-label="NARA Lab — voltar aos módulos">
-      <Image src="/brand/nara-lab.png" alt="NARA Lab" width={160} height={53} unoptimized />
+      <Image src="/brand/nara-lab-new.png" alt="NARA Lab" width={160} height={17} unoptimized />
     </Link>
     <nav aria-label="Simulação">{['Sala', 'Cenários'].map(t => <button aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)} key={t}>{t}</button>)}</nav>
     <Link href="/#modulos" className="sim-back">Módulos</Link>
@@ -182,8 +185,8 @@ export default function Simulator() {
  {side === 'Entrada' ? <><label>Nome do produto<input value={config.name} onChange={e => update('name', e.target.value)} /></label><label>Preço (R$)<input type="number" step="any" required value={config.price} onChange={e => update('price', e.target.value)} /></label></> : <label>Falha simulada<select value={config.failure} onChange={e => update('failure', e.target.value)}><option value="none">Nenhuma</option><option value="database-unavailable">Banco indisponível</option></select></label>}
  <label>Nível da legenda<select value={config.level} onChange={e => update('level', e.target.value)}><option value="basic">Iniciante</option><option value="technical">Técnico</option></select></label>
  <button className="primary" disabled={busy}>{busy ? 'Iniciando…' : '▶  Executar exemplo'}</button><button className="save" type="button" onClick={save}>Salvar configuração</button>{(error || notice) && <p role="status" className="notice">{error || notice}</p>}</form></MotionReveal></div>
- <MotionReveal as="section" className="inspector" delay={0.08}><div className="bar"><h2>Inspetor</h2><div className="tabs">{['HTTP', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo'].map(t => <button key={t} aria-pressed={detail === t} onClick={() => setDetail(t)}>{t}</button>)}</div></div>
- {detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="products" /> : detail === 'HTTP' ? <div className="split"><div><small>REQUISIÇÃO</small><h3><b>POST</b> /produtos</h3><pre>{pretty(sent || {
+ <MotionReveal as="section" className="inspector" delay={0.08}><div className="bar"><h2>Inspetor</h2><div className="tabs">{['HTTP', 'Código', 'Estado', 'Histórico', 'Contexto/Objetivo', 'Teoria'].map(t => <button key={t} aria-pressed={detail === t} onClick={() => setDetail(t)}>{t}</button>)}</div></div>
+ {detail === 'Teoria' ? <BackendTheory scenario="products" /> : detail === 'Contexto/Objetivo' ? <BackendLearningContext scenario="products" /> : detail === 'HTTP' ? <div className="split"><div><small>REQUISIÇÃO</small><h3><b>POST</b> /produtos</h3><pre>{pretty(sent || {
                   name: config.name,
                   price: Number(config.price)
                 })}</pre></div><div><small>RESPOSTA SIMULADA</small><h3>{result && last ? 'HTTP ' + result.simulatedResponse.status : 'Aguardando resposta'}</h3><pre>{result && last ? pretty(result.simulatedResponse.body) : 'A resposta aparece ao final do fluxo.'}</pre></div></div> : detail === 'Código' ? <div className="readout"><small>{step?.code?.file || 'Código Java'}</small>{step?.code ? <pre>{step.code.source.split('\n').map((l, i) => <div className={step.code.line === i + 1 ? 'current' : ''} key={i}>{String(i + 1).padStart(2, ' ')}  {l || ' '}</div>)}</pre> : <p>Esta etapa não possui trecho Java associado.</p>}</div> : detail === 'Estado' ? <pre className="readout">{step ? pretty(step.state) : 'Execute o exemplo para inspecionar os dados.'}</pre> : <div className="readout">{steps.length ? <ol>{steps.slice(0, pos + 1).map((s, i) => <li key={i}><button onClick={() => jump(i)}>{stations[s.actor]?.[0] || s.actor} · {s.bubble}</button></li>)}</ol> : 'O histórico será preenchido durante a execução.'}</div>}</MotionReveal></>}</main></div>;

@@ -1,6 +1,6 @@
 export const relationshipScene = {
   width: 2172, height: 724,
-  background: '/scenarios/school/relationships-room.webp',
+  background: '/scenarios/school/relationships-room-cct.webp',
   students: '/scenarios/school/relationships-students.webp',
   staff: '/scenarios/school/seated-cast.webp',
   bruno: '/scenarios/people/bruno-raphael.webp',

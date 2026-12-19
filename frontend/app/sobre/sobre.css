@@ -1,0 +1,18 @@
+.nara-about { max-width: 1180px; margin: auto; padding: 48px clamp(22px,5vw,70px) 70px; }
+.nara-about span { font: 700 .7rem/1.6 monospace; letter-spacing: .1em; color: #79694e; }
+.nara-about-hero { max-width: 760px; padding: 25px 0 55px; }
+.nara-about h1 { font-size: clamp(3rem,7vw,5.8rem); line-height: 1.02; letter-spacing: -.065em; margin: 20px 0 28px; }
+.nara-about p { color: #605548; line-height: 1.8; }
+.nara-about-hero > p { max-width: 660px; font-size: 1.15rem; margin-bottom: 28px; }
+.nara-about-identity { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 26px 0; border-top: 1px solid #e1d8ca; border-bottom: 1px solid #e1d8ca; gap: 28px; }
+.nara-about-identity strong { display: block; font-size: 1.3rem; margin-top: 8px; letter-spacing: -.03em; }
+.nara-about-identity p { font-size: .86rem; margin: 6px 0; }
+.nara-about-work { display: grid; grid-template-columns: 1fr 1.1fr; gap: 50px; padding: 65px 0; }
+.nara-about h2 { font-size: clamp(1.7rem,3vw,2.6rem); line-height: 1.15; letter-spacing: -.045em; margin: 14px 0 20px; }
+.nara-about-work p:first-child { margin-top: 0; }
+.nara-about-lab { padding: clamp(26px,4vw,45px); border: 1px solid #e8d8b8; border-radius: 24px; background: #fff8e9; }
+.nara-about-lab p { max-width: 650px; }
+.nara-about-lab a { display: inline-block; color: #211b14; font-weight: 700; padding: 12px 0; }
+.nara-about-source { font-size: .78rem; margin-top: 30px; }
+.nara-about-source a { color: inherit; }
+@media(max-width:650px) { .nara-about { padding-top: 20px; } .nara-about-identity { grid-template-columns: 1fr; gap: 22px; } .nara-about-work { grid-template-columns: 1fr; gap: 10px; padding-block: 40px; } }

@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@org.springframework.security.test.context.support.WithMockUser(roles="LEARNER")
 @AutoConfigureMockMvc
 class ApiDocumentationTest {
     @Autowired
@@ -48,6 +49,10 @@ class ApiDocumentationTest {
             .andExpect(jsonPath("$.paths['/api/school/relationships/state'].get.tags[0]").value(module))
             .andExpect(jsonPath("$.paths['/api/school/transactions/state'].get.tags[0]").value(module))
             .andExpect(jsonPath("$.paths['/api/boot/scenarios'].get.tags[0]").value(module))
+            .andExpect(jsonPath("$.paths['/api/security/scenarios'].get.tags[0]").value(module))
+            .andExpect(jsonPath("$.paths['/api/security/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
+            .andExpect(jsonPath("$.paths['/api/http-bridge/scenarios'].get.tags[0]").value(module))
+            .andExpect(jsonPath("$.paths['/api/http-bridge/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
             .andExpect(jsonPath("$.paths['/api/boot/simulations'].post.tags[0]").value(module))
             .andExpect(jsonPath("$.paths['/api/boot/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
             .andExpect(jsonPath("$.paths['/api/school/transactions/simulations'].post.tags[0]").value(module))

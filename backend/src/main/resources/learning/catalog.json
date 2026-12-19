@@ -1,0 +1,1307 @@
+{
+  "modules": [
+    {
+      "id": "backend",
+      "title": "Backend",
+      "status": "tracked",
+      "currentVersion": 1
+    },
+    {
+      "id": "ia",
+      "title": "Inteligência Artificial",
+      "status": "preview",
+      "path": "/modulos/inteligencia-artificial"
+    },
+    {
+      "id": "logic",
+      "title": "Lógica de Programação",
+      "status": "planned"
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend",
+      "status": "planned"
+    },
+    {
+      "id": "database",
+      "title": "Banco de Dados",
+      "status": "planned"
+    },
+    {
+      "id": "architecture",
+      "title": "Arquitetura",
+      "status": "planned"
+    },
+    {
+      "id": "devops",
+      "title": "DevOps",
+      "status": "planned"
+    },
+    {
+      "id": "agile",
+      "title": "Metodologias Ágeis",
+      "status": "planned"
+    }
+  ],
+  "courses": [
+    {
+      "moduleId": "backend",
+      "version": 1,
+      "title": "Backend",
+      "lessons": [
+        {
+          "id": "backend-api",
+          "scenario": "api",
+          "title": "API e comunicação HTTP",
+          "slug": "api-http",
+          "endpoint": "/api/http-bridge/simulations",
+          "path": "/modulos/backend/api-http",
+          "position": 1,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "O que a ponte representa nesta aula?",
+              "options": [
+                "A interface de comunicação disponibilizada pelo backend.",
+                "Uma tabela do banco.",
+                "O computador do aluno.",
+                "Uma senha."
+              ],
+              "answer": 0,
+              "topic": "API e contrato",
+              "study": "Revise o significado da ponte em Contexto/Objetivo e sua preparação em Teoria.",
+              "explanation": "A ponte é uma analogia para a interface, com rota, operação e formatos combinados."
+            },
+            {
+              "id": "q2",
+              "question": "Quem atravessa a ponte durante o atendimento?",
+              "options": [
+                "A pessoa entra no servidor.",
+                "A casa inteira.",
+                "As mensagens de requisição e resposta.",
+                "Somente o banco."
+              ],
+              "answer": 2,
+              "topic": "Cliente e mensagens",
+              "study": "Observe os envelopes de ida e volta e a posição do estudante.",
+              "explanation": "A pessoa usa uma aplicação cliente; os dados são trocados entre programas."
+            },
+            {
+              "id": "q3",
+              "question": "Em GET /api/horarios?alunoId=3, o que GET indica?",
+              "options": [
+                "Excluir o aluno.",
+                "Consultar o recurso.",
+                "Criar uma turma.",
+                "Definir o formato JSON."
+              ],
+              "answer": 1,
+              "topic": "Métodos HTTP",
+              "study": "Revise Método e rota na aba Teoria.",
+              "explanation": "GET solicita uma consulta e não altera os registros desta aula."
+            },
+            {
+              "id": "q4",
+              "question": "Onde está o ID nesta consulta?",
+              "options": [
+                "Na cor do sprite.",
+                "No corpo JSON obrigatório do GET.",
+                "No status HTTP.",
+                "No parâmetro alunoId da URL."
+              ],
+              "answer": 3,
+              "topic": "Parâmetros",
+              "study": "Compare a URL e os campos da requisição na aba HTTP.",
+              "explanation": "O trecho ?alunoId=3 transporta o parâmetro usado na consulta."
+            },
+            {
+              "id": "q5",
+              "question": "Qual é o papel do JSON neste exemplo?",
+              "options": [
+                "Definir uma senha.",
+                "Representar os campos do corpo da resposta.",
+                "Construir a ponte física.",
+                "Substituir o método HTTP."
+              ],
+              "answer": 1,
+              "topic": "Formatos e cabeçalhos",
+              "study": "Revise JSON e Content-Type em Teoria e na resposta HTTP.",
+              "explanation": "JSON é um formato de dados; o cabeçalho Content-Type identifica esse formato na resposta."
+            },
+            {
+              "id": "q6",
+              "question": "O ID 99 usa a rota correta, mas não tem horário cadastrado. O que acontece?",
+              "options": [
+                "O aluno é criado automaticamente.",
+                "A ponte é apagada.",
+                "O CCT responde 404 explicando a ausência do horário.",
+                "O cliente sempre recebe 200."
+              ],
+              "answer": 2,
+              "topic": "Resultados e erros",
+              "study": "Compare ID 99 e rota incorreta nas abas HTTP e Histórico.",
+              "explanation": "Um recurso ausente pode gerar 404 mesmo quando a rota foi reconhecida."
+            },
+            {
+              "id": "q7",
+              "question": "O serviço respondeu 503. Qual interpretação corresponde à aula?",
+              "options": [
+                "Há uma resposta de indisponibilidade, e a ponte permanece pronta.",
+                "Nunca existiu resposta HTTP.",
+                "A consulta alterou a nota.",
+                "O aluno recebeu seu horário normalmente."
+              ],
+              "answer": 0,
+              "topic": "Indisponibilidade",
+              "study": "Execute serviço de horários indisponível e observe o envelope de retorno.",
+              "explanation": "Este cenário ilustra o serviço respondendo 503; ausência total de conexão é uma situação diferente."
+            },
+            {
+              "id": "q8",
+              "question": "Por que a ponte é construída novamente ao executar outro exemplo?",
+              "options": [
+                "Toda requisição precisa criar outra API.",
+                "GET sempre altera a API.",
+                "JSON destrói a ponte.",
+                "Para revisar didaticamente a preparação do contrato."
+              ],
+              "answer": 3,
+              "topic": "Preparação e atendimento",
+              "study": "Diferencie a preparação do contrato do atendimento de consultas na aba Teoria.",
+              "explanation": "Na aplicação real, um contrato disponível atende várias consultas sem ser reconstruído a cada pedido."
+            }
+          ]
+        },
+        {
+          "id": "backend-boot",
+          "scenario": "boot",
+          "title": "Inicialização e injeção de dependência",
+          "slug": "inicializacao-spring",
+          "endpoint": "/api/boot/simulations",
+          "path": "/modulos/backend/inicializacao-spring",
+          "position": 2,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "O cliente está escolhendo o combo antes do preparo. O que ele representa nessa fase?",
+              "options": [
+                "Quem desenvolve o projeto e escolhe recursos e configurações.",
+                "Uma requisição HTTP já atendida pelo servidor.",
+                "Uma tabela do H2.",
+                "Um Controller que já terminou de iniciar."
+              ],
+              "answer": 0,
+              "topic": "Configuração e atendimento",
+              "study": "Revise o papel do cliente antes do preparo e depois da inicialização em Contexto/Objetivo.",
+              "explanation": "Antes da abertura, o cliente representa o desenvolvedor configurando o projeto. O atendimento HTTP só é demonstrado depois de a aplicação ficar pronta."
+            },
+            {
+              "id": "q2",
+              "question": "Adicionar o starter Web ao projeto cria automaticamente uma página Pedidos e suas regras de negócio?",
+              "options": [
+                "Sim, basta escrever o nome do lanche.",
+                "Sim, toda biblioteca gera páginas HTML.",
+                "Não. Ele oferece infraestrutura; página, rota e regras precisam ser programadas.",
+                "Não, porque Spring não atende HTTP."
+              ],
+              "answer": 2,
+              "topic": "Bibliotecas e código da aplicação",
+              "study": "Compare Bibliotecas do projeto com Componentes escritos pelo desenvolvedor na comanda.",
+              "explanation": "Bibliotecas oferecem recursos. Não escrevem o Controller, o Service nem a página da aplicação por conta própria."
+            },
+            {
+              "id": "q3",
+              "question": "Quem o garçom organizador representa?",
+              "options": [
+                "Uma classe obrigatória chamada Dependencies.",
+                "O contêiner Spring, que gerencia beans e conecta seus colaboradores.",
+                "O banco PostgreSQL.",
+                "O CSS que desenha a página."
+              ],
+              "answer": 1,
+              "topic": "Contêiner e beans",
+              "study": "Revise ApplicationContext, classe, objeto e bean. Observe os objetos disponíveis em cada etapa.",
+              "explanation": "O garçom é uma analogia do organizador Spring. Beans são objetos gerenciados pelo contêiner."
+            },
+            {
+              "id": "q4",
+              "question": "Como o PedidoService recebe o acesso ao armazenamento no exemplo?",
+              "options": [
+                "O cliente entrega um arquivo de banco no prato.",
+                "O Service lê diretamente o CSS.",
+                "O Repository é copiado do starter Web.",
+                "O Spring fornece um PedidoRepository pelo construtor do Service."
+              ],
+              "answer": 3,
+              "topic": "Injeção pelo construtor",
+              "study": "Leia o construtor de PedidoService e o quadro de beans na etapa Service.",
+              "explanation": "O construtor declara o colaborador exigido. O contêiner fornece uma referência ao bean correspondente."
+            },
+            {
+              "id": "q5",
+              "question": "O Service precisa de PedidoRepository, mas nenhuma implementação foi registrada. Qual é o resultado desta aula?",
+              "options": [
+                "A inicialização falha; não há entrega nem atendimento HTTP de teste.",
+                "A API responde 200 com os pedidos normalmente.",
+                "O Spring inventa uma implementação com as regras corretas.",
+                "O garçom troca sozinho para outro projeto."
+              ],
+              "answer": 0,
+              "topic": "Falhas de inicialização",
+              "study": "Execute Repository não registrado e confira diagnóstico, beans e ausência da ficha de entrega.",
+              "explanation": "Uma dependência obrigatória ausente impede montar o componente. A aplicação representada não termina de inicializar."
+            },
+            {
+              "id": "q6",
+              "question": "Na configuração completa, o que JPA e H2 representam?",
+              "options": [
+                "Duas páginas HTML geradas pelo Controller.",
+                "Dois nomes para o mesmo starter Web.",
+                "Uma forma de acesso a dados e um banco de demonstração em memória, respectivamente.",
+                "Um banco permanente que nunca perde dados ao encerrar."
+              ],
+              "answer": 2,
+              "topic": "Persistência e configuração",
+              "study": "Revise a configuração do banco no papel da mesa 2. Diferencie JPA, driver H2 e URL.",
+              "explanation": "JPA não é um banco. H2 é o banco escolhido, e nesta configuração em memória os dados não sobrevivem ao encerramento."
+            },
+            {
+              "id": "q7",
+              "question": "Qual é a relação entre a página /pedidos e GET /api/pedidos?",
+              "options": [
+                "São obrigatoriamente a mesma página gerada por @RestController.",
+                "A página é um frontend ilustrativo que pode consultar a API e apresentar seus dados.",
+                "A rota da API é o nome de uma tabela.",
+                "A página deve iniciar antes de todos os objetos para injetá-los."
+              ],
+              "answer": 1,
+              "topic": "Frontend e API",
+              "study": "Compare a prévia da página Pedidos com o quadro HTTP depois da inicialização.",
+              "explanation": "A API fornece dados. O frontend é responsável por apresentar a tela; @RestController não gera automaticamente esse HTML."
+            },
+            {
+              "id": "q8",
+              "question": "Quando ocorre a consulta HTTP demonstrativa e o que a ficha de entrega mostra?",
+              "options": [
+                "Antes de iniciar, com recursos inventados pelo navegador.",
+                "Mesmo após falha de inicialização, com sucesso garantido.",
+                "Durante o download de bibliotecas, sem componentes.",
+                "Depois de a aplicação ficar pronta; a entrega resume os recursos e objetos conectados."
+              ],
+              "answer": 3,
+              "topic": "Inicialização e entrega",
+              "study": "Revise a sequência Pronta → Consulta → Resposta → Entrega e compare os dois papéis do cliente.",
+              "explanation": "Inicialização prepara os componentes; atendimento usa esses componentes. A ficha final só aparece no caminho concluído com sucesso."
+            }
+          ]
+        },
+        {
+          "id": "backend-products",
+          "scenario": "products",
+          "title": "Cadastro de produtos",
+          "slug": "cadastro-de-produtos",
+          "endpoint": "/api/simulations",
+          "path": "/modulos/backend/cadastro-de-produtos",
+          "position": 3,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Qual é a principal função do backend neste cadastro?",
+              "options": [
+                "Escolher a cor do botão.",
+                "Receber o pedido, aplicar regras e trabalhar com os dados.",
+                "Desenhar os personagens.",
+                "Substituir o navegador do usuário."
+              ],
+              "answer": 1,
+              "topic": "Papel do backend",
+              "study": "Revise a introdução de Contexto/Objetivo e diferencie interface, backend e armazenamento.",
+              "explanation": "O backend realiza o trabalho do cadastro: recebe a solicitação, confere as regras e solicita a persistência."
+            },
+            {
+              "id": "q2",
+              "question": "Quem recebe a requisição externa e a encaminha para a aplicação?",
+              "options": [
+                "O banco de dados.",
+                "A Entity.",
+                "O Controller.",
+                "O Repository."
+              ],
+              "answer": 2,
+              "topic": "Responsabilidades das camadas",
+              "study": "Revise os papéis de Controller, Service, Entity e Repository em Contexto/Objetivo.",
+              "explanation": "O Controller é o ponto de entrada da API. Ele encaminha o trabalho e prepara a resposta."
+            },
+            {
+              "id": "q3",
+              "question": "O preço informado é negativo. Onde a regra interrompe o cadastro?",
+              "options": [
+                "No Service, antes de salvar.",
+                "No banco, depois de cadastrar.",
+                "No cliente, depois da resposta de sucesso.",
+                "Na Entity, depois de salvar."
+              ],
+              "answer": 0,
+              "topic": "Validação de negócio",
+              "study": "Execute o exemplo com preço negativo e observe o Service e o estado dos produtos.",
+              "explanation": "O Service valida o preço. Como ele deve ser positivo, o fluxo para antes da persistência."
+            },
+            {
+              "id": "q4",
+              "question": "Criar o objeto Entity significa que o produto já está salvo?",
+              "options": [
+                "Sim, todo objeto é gravado automaticamente.",
+                "Sim, se o objeto tiver nome.",
+                "Sim, porque Entity é outro nome para banco.",
+                "Não. Criar o objeto e persistir seus dados são etapas diferentes."
+              ],
+              "answer": 3,
+              "topic": "Objeto e persistência",
+              "study": "Compare as etapas de criação da Entity e de gravação no banco usando a aba Estado.",
+              "explanation": "Um objeto pode existir na memória da aplicação sem que seus dados tenham sido guardados no banco."
+            },
+            {
+              "id": "q5",
+              "question": "Qual é o papel do Repository?",
+              "options": [
+                "Sortear os sprites.",
+                "Oferecer operações de acesso ao armazenamento.",
+                "Determinar a cor da interface.",
+                "Enviar formulários pelo usuário."
+              ],
+              "answer": 1,
+              "topic": "Responsabilidades das camadas",
+              "study": "Revise os papéis de Controller, Service, Entity e Repository em Contexto/Objetivo.",
+              "explanation": "O Repository conecta a lógica da aplicação às operações de armazenamento, como salvar e buscar."
+            },
+            {
+              "id": "q6",
+              "question": "O que POST /produtos representa neste exemplo?",
+              "options": [
+                "Uma consulta ao histórico de animação.",
+                "A exclusão de todos os produtos.",
+                "Um pedido de criação de produto na API.",
+                "Uma ordem para reiniciar o banco."
+              ],
+              "answer": 2,
+              "topic": "Requisição HTTP",
+              "study": "Revise HTTP, POST, endereço da operação e JSON em Contexto/Objetivo; compare com a aba HTTP.",
+              "explanation": "POST indica a criação neste exemplo, e /produtos é o endereço da operação na API."
+            },
+            {
+              "id": "q7",
+              "question": "Os dados são válidos, mas o banco está indisponível. Qual é o resultado didático?",
+              "options": [
+                "503, sem cadastrar o produto.",
+                "201, com cadastro garantido.",
+                "400, porque todo erro é dado inválido.",
+                "200, porque a animação terminou."
+              ],
+              "answer": 0,
+              "topic": "Falhas e respostas",
+              "study": "Compare os exemplos de preço inválido e banco indisponível e seus resultados na aba HTTP.",
+              "explanation": "A indisponibilidade impede salvar e produz 503 na demonstração. É diferente de recusar uma entrada inválida."
+            },
+            {
+              "id": "q8",
+              "question": "Ao voltar uma etapa na reprodução, o que acontece?",
+              "options": [
+                "Um novo produto é criado.",
+                "A API repete o cadastro.",
+                "O banco real é apagado.",
+                "Um snapshot anterior é mostrado sem repetir a operação."
+              ],
+              "answer": 3,
+              "topic": "Snapshots e revisão",
+              "study": "Alterne entre Histórico e Estado e revise uma execução usando os controles.",
+              "explanation": "O simulador guarda os estados de cada etapa para revisão. Retroceder não repete o pedido de cadastro."
+            }
+          ]
+        },
+        {
+          "id": "backend-crud",
+          "scenario": "crud",
+          "title": "CRUD na escola",
+          "slug": "crud-escolar",
+          "endpoint": "/api/school/simulations",
+          "path": "/modulos/backend/crud-escolar",
+          "position": 4,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Quais operações formam o CRUD?",
+              "options": [
+                "Copiar, renomear, unir e dividir.",
+                "Criar, consultar, atualizar e excluir.",
+                "Compilar, executar, testar e publicar.",
+                "Entrar, pausar, avançar e voltar."
+              ],
+              "answer": 1,
+              "topic": "Operações CRUD",
+              "study": "Revise as quatro operações em Contexto/Objetivo e escolha um exemplo de uso para cada uma.",
+              "explanation": "CRUD vem de Create, Read, Update e Delete: criar, consultar, atualizar e excluir registros."
+            },
+            {
+              "id": "q2",
+              "question": "Uma nota ainda não foi registrada. Qual operação é adequada?",
+              "options": [
+                "Read.",
+                "Delete.",
+                "Create.",
+                "Update."
+              ],
+              "answer": 2,
+              "topic": "Operações CRUD",
+              "study": "Revise as quatro operações em Contexto/Objetivo e escolha um exemplo de uso para cada uma.",
+              "explanation": "Create cria um registro novo e atribui um identificador. Update é usado para um registro que já existe."
+            },
+            {
+              "id": "q3",
+              "question": "O ID utilizado nesta simulação identifica o quê?",
+              "options": [
+                "O registro específico de uma nota.",
+                "O aluno em todas as disciplinas.",
+                "A posição permanente do aluno na turma.",
+                "Todos os registros da secretaria ao mesmo tempo."
+              ],
+              "answer": 0,
+              "topic": "Identificadores",
+              "study": "Revise o significado do ID e compare os registros na aba Estado.",
+              "explanation": "O ID identifica uma nota. O mesmo aluno pode ter várias notas com identificadores diferentes."
+            },
+            {
+              "id": "q4",
+              "question": "O que deve acontecer ao consultar uma nota existente com Read?",
+              "options": [
+                "A nota é excluída depois da leitura.",
+                "É criado outro registro igual.",
+                "O ID é trocado.",
+                "Os dados são retornados sem alterar o registro."
+              ],
+              "answer": 3,
+              "topic": "Consulta e estado",
+              "study": "Execute uma consulta e compare o estado antes e depois: Read não altera os dados.",
+              "explanation": "Consultar busca e retorna informações. Não deve criar, corrigir nem remover a nota."
+            },
+            {
+              "id": "q5",
+              "question": "O professor precisa corrigir uma nota já cadastrada. Como funciona o Update deste exemplo?",
+              "options": [
+                "Cria outro ID e mantém a nota antiga.",
+                "Mantém o ID e recebe aluno, disciplina e nota em um PUT completo.",
+                "Exclui todas as notas e começa novamente.",
+                "Altera apenas a legenda da cena."
+              ],
+              "answer": 1,
+              "topic": "Atualização e PUT",
+              "study": "Execute Atualizar e observe o mesmo ID com os novos dados. Revise o significado de PUT completo.",
+              "explanation": "O Update substitui os dados do recurso existente. Nesta simulação, o PUT recebe todos os campos da nota."
+            },
+            {
+              "id": "q6",
+              "question": "O que Delete remove no cenário da escola?",
+              "options": [
+                "O aluno e suas matrículas.",
+                "Toda a secretaria.",
+                "Somente o registro de nota selecionado pelo ID.",
+                "A disciplina de todos os alunos."
+              ],
+              "answer": 2,
+              "topic": "Exclusão de registros",
+              "study": "Revise Delete em Contexto/Objetivo e observe qual linha deixa de aparecer na aba Estado.",
+              "explanation": "O recurso demonstrado é a nota. Excluir esse registro não significa excluir o aluno."
+            },
+            {
+              "id": "q7",
+              "question": "Uma consulta usa um ID positivo, mas não existe uma nota com esse ID. Qual resultado a demonstração apresenta?",
+              "options": [
+                "404, preservando os registros.",
+                "201, criando a nota automaticamente.",
+                "204, excluindo a nota mais próxima.",
+                "503, pois ausência de registro é sempre indisponibilidade."
+              ],
+              "answer": 0,
+              "topic": "Erros e preservação dos dados",
+              "study": "Compare ID inexistente, nota inválida e secretaria indisponível nas abas HTTP e Estado.",
+              "explanation": "404 indica que o recurso procurado não foi encontrado. Isso não altera os dados e não significa que o banco está indisponível."
+            },
+            {
+              "id": "q8",
+              "question": "O professor tenta cadastrar nota 11. O que acontece neste exemplo?",
+              "options": [
+                "A secretaria ajusta a nota para 10 e salva.",
+                "A nota é salva e depois excluída.",
+                "O cadastro recebe sucesso porque o campo é numérico.",
+                "A validação interrompe o fluxo antes da secretaria."
+              ],
+              "answer": 3,
+              "topic": "Erros e preservação dos dados",
+              "study": "Compare ID inexistente, nota inválida e secretaria indisponível nas abas HTTP e Estado.",
+              "explanation": "A regra aceita notas de 0 a 10. Um número fora desse intervalo é recusado sem modificar os registros."
+            }
+          ]
+        },
+        {
+          "id": "backend-dto",
+          "scenario": "dto",
+          "title": "DTO e boletim escolar",
+          "slug": "dto-escolar",
+          "endpoint": "/api/school/dto/simulations",
+          "path": "/modulos/backend/dto-escolar",
+          "position": 5,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Para que serve um DTO?",
+              "options": [
+                "Guardar automaticamente qualquer objeto no banco.",
+                "Transportar um conjunto definido de dados entre partes de uma aplicação.",
+                "Substituir todas as regras de validação.",
+                "Desenhar o papel do boletim."
+              ],
+              "answer": 1,
+              "topic": "Conceito de DTO",
+              "study": "Revise a definição de DTO e a diferença entre objeto de dados e apresentação visual em Contexto/Objetivo.",
+              "explanation": "DTO define os dados transportados em uma entrada ou saída. O boletim é uma representação visual do DTO de saída."
+            },
+            {
+              "id": "q2",
+              "question": "Quais campos fazem parte do DTO de entrada deste exemplo?",
+              "options": [
+                "ID, autoria e observação interna.",
+                "Somente o ID.",
+                "Aluno, disciplina e nota.",
+                "Todos os campos da entidade, sem distinção."
+              ],
+              "answer": 2,
+              "topic": "Contrato de entrada",
+              "study": "Compare o formulário e o DTO de entrada na aba Dados. Observe os campos definidos pela aplicação.",
+              "explanation": "O cliente fornece student, subject e grade. ID e informações internas não pertencem ao contrato de entrada."
+            },
+            {
+              "id": "q3",
+              "question": "Por que a entidade contém autoria e observação interna?",
+              "options": [
+                "Porque o modelo interno pode precisar de informações que não pertencem à resposta pública.",
+                "Porque todo DTO deve ter exatamente seis campos.",
+                "Porque o aluno precisa editar esses campos.",
+                "Porque o boletim precisa mostrar todos os detalhes do banco."
+              ],
+              "answer": 0,
+              "topic": "Entidade e contrato público",
+              "study": "Compare os campos da entidade e do DTO de saída na aba Dados.",
+              "explanation": "A entidade atende às necessidades internas da aplicação. O contrato de saída pode expor apenas uma seleção de seus campos."
+            },
+            {
+              "id": "q4",
+              "question": "O que é mapeamento neste fluxo?",
+              "options": [
+                "Movimentar o professor pela sala.",
+                "Salvar o mesmo objeto duas vezes.",
+                "Trocar o nome de todos os campos no banco.",
+                "Converter representações copiando ou selecionando os campos necessários."
+              ],
+              "answer": 3,
+              "topic": "Mapeamento de dados",
+              "study": "Revise a seção Da cena para a programação e o código do NotaMapper.",
+              "explanation": "O mapeamento cria a entidade a partir da entrada e monta um objeto de saída a partir dos campos escolhidos da entidade."
+            },
+            {
+              "id": "q5",
+              "question": "Criar um DTO de entrada já garante que a nota está válida?",
+              "options": [
+                "Sim, desde que o DTO tenha um nome.",
+                "Não. A aplicação ainda precisa validar os valores recebidos.",
+                "Sim, porque JSON só aceita notas de 0 a 10.",
+                "Não é necessário validar nenhum dado recebido."
+              ],
+              "answer": 1,
+              "topic": "Validação e DTO",
+              "study": "Execute o exemplo com nota 11 e observe que receber um DTO e validar seus campos são tarefas distintas.",
+              "explanation": "DTO descreve a estrutura dos dados. A validação aplica regras sobre seus valores, como o intervalo permitido para uma nota."
+            },
+            {
+              "id": "q6",
+              "question": "Por que o ID aparece no DTO de saída, embora não esteja na entrada?",
+              "options": [
+                "Porque o navegador adivinha o ID.",
+                "Porque o aluno escolhe o ID depois de receber o boletim.",
+                "Porque ele é atribuído na persistência e incluído no mapeamento da saída.",
+                "Porque DTO de entrada e saída são sempre o mesmo objeto."
+              ],
+              "answer": 2,
+              "topic": "Persistência e ID",
+              "study": "Compare a entidade preparada, a entidade salva e o DTO de saída na aba Dados.",
+              "explanation": "Neste exemplo, salvar atribui o ID 1. O mapeamento posterior inclui esse identificador no objeto devolvido ao cliente."
+            },
+            {
+              "id": "q7",
+              "question": "A secretaria fica indisponível depois de a entidade ser preparada. Qual é a consequência?",
+              "options": [
+                "A entidade não é persistida e nenhum boletim de sucesso é emitido.",
+                "O boletim é emitido mesmo sem salvar.",
+                "O DTO salva a entidade automaticamente.",
+                "A nota é considerada inválida por falta de internet."
+              ],
+              "answer": 0,
+              "topic": "Persistência e falhas",
+              "study": "Ative a indisponibilidade e observe a entidade preparada sem persistência e sem DTO de saída.",
+              "explanation": "Um objeto pode estar preparado em memória e ainda assim não ser salvo. A falha interrompe o fluxo antes da geração da saída de sucesso."
+            },
+            {
+              "id": "q8",
+              "question": "O que impede createdBy e internalNote de aparecerem no boletim?",
+              "options": [
+                "A cor do boletim.",
+                "O fato de serem nomes em inglês.",
+                "Usar DTO sempre esconde todos os campos automaticamente.",
+                "O contrato de saída e o mapeamento explícito que seleciona os campos."
+              ],
+              "answer": 3,
+              "topic": "Seleção dos campos de saída",
+              "study": "Revise o NotaMapper e confira quais campos entram no DTO de saída. DTO não oculta informações automaticamente.",
+              "explanation": "A aplicação monta a saída com id, student, subject e grade. A entidade mantém os campos internos, que não são copiados para a resposta."
+            }
+          ]
+        },
+        {
+          "id": "backend-validation",
+          "scenario": "validation",
+          "title": "Validação e tratamento de erros",
+          "slug": "validacao-e-erros",
+          "endpoint": "/api/school/validation/simulations",
+          "path": "/modulos/backend/validacao-e-erros",
+          "position": 6,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Qual é a diferença entre validar dados e tratar um erro?",
+              "options": [
+                "São dois nomes para salvar no banco.",
+                "Validar confere regras; tratar traduz um problema em uma resposta compreensível.",
+                "Validar sempre apaga os dados; tratar os recria.",
+                "Tratar um erro significa responder sucesso."
+              ],
+              "answer": 1,
+              "topic": "Validação e tratamento",
+              "study": "Revise a definição inicial e a seção Da cena para a programação em Contexto/Objetivo.",
+              "explanation": "A validação confere os valores recebidos. O tratamento prepara uma resposta adequada ao problema identificado."
+            },
+            {
+              "id": "q2",
+              "question": "O que @NotBlank representa no nome do aluno?",
+              "options": [
+                "O texto precisa ter exatamente 120 caracteres.",
+                "O aluno precisa ter uma nota cadastrada.",
+                "O texto não pode ser nulo, vazio ou formado apenas por espaços.",
+                "Qualquer texto será convertido em um número."
+              ],
+              "answer": 2,
+              "topic": "Regras dos campos",
+              "study": "Execute Campos vazios e relacione as mensagens com @NotBlank, @NotNull e os limites da nota.",
+              "explanation": "@NotBlank exige texto com conteúdo. Um campo contendo apenas espaços não atende à regra."
+            },
+            {
+              "id": "q3",
+              "question": "Aluno e disciplina estão vazios, e a nota é 11. O que o cadastro deve fazer neste exemplo?",
+              "options": [
+                "Informar os problemas e parar antes de acessar a secretaria.",
+                "Salvar a nota e responder 201.",
+                "Corrigir os campos automaticamente sem avisar.",
+                "Procurar outro aluno para usar no cadastro."
+              ],
+              "answer": 0,
+              "topic": "Validação antes da persistência",
+              "study": "Revise o exemplo Campos vazios e observe que nenhum envelope chega à secretaria.",
+              "explanation": "O exemplo reúne as violações para orientar a correção e impede a tentativa de salvar dados inválidos."
+            },
+            {
+              "id": "q4",
+              "question": "A consulta usa ID 99, mas só há um registro de ID 1. Qual resposta é adequada?",
+              "options": [
+                "201, pois o ID é positivo.",
+                "503, pois toda ausência significa banco indisponível.",
+                "200, com uma nota inventada.",
+                "404, porque a nota não foi encontrada."
+              ],
+              "answer": 3,
+              "topic": "Existência do recurso",
+              "study": "Compare Consulta válida e Nota inexistente. Um ID válido não garante que o registro exista.",
+              "explanation": "Um ID pode ter o formato correto e ainda não corresponder a nenhum registro. Esse caso produz 404."
+            },
+            {
+              "id": "q5",
+              "question": "Qual é o papel de @RestControllerAdvice no exemplo?",
+              "options": [
+                "Desenhar a secretaria.",
+                "Reunir o tratamento de exceções da API em um lugar.",
+                "Cadastrar uma nota mesmo quando a validação falha.",
+                "Transformar todas as respostas em 200."
+              ],
+              "answer": 1,
+              "topic": "Tratamento centralizado",
+              "study": "Revise a etapa de tratamento e o código ApiExceptionHandler.java na aba Código.",
+              "explanation": "O exemplo centraliza a tradução de exceções em respostas. @ExceptionHandler associa um tipo de exceção ao método que o trata."
+            },
+            {
+              "id": "q6",
+              "question": "O que fieldErrors informa na resposta de erro?",
+              "options": [
+                "As senhas de acesso à secretaria.",
+                "Uma lista de todos os alunos da escola.",
+                "Quais campos precisam ser corrigidos e o motivo.",
+                "O código completo da conexão com o banco."
+              ],
+              "answer": 2,
+              "topic": "Corpo padronizado de erro",
+              "study": "Observe a ficha de retorno e os campos status, code, message, path e fieldErrors.",
+              "explanation": "fieldErrors orienta a correção dos dados. A resposta não deve expor detalhes internos de infraestrutura."
+            },
+            {
+              "id": "q7",
+              "question": "Os campos são válidos, mas o armazenamento está indisponível. O que acontece?",
+              "options": [
+                "A operação responde 503 e preserva os registros.",
+                "Os dados são considerados inválidos e respondem 400.",
+                "A operação responde sucesso sem salvar.",
+                "A nota existente é apagada para liberar espaço."
+              ],
+              "answer": 0,
+              "topic": "Indisponibilidade",
+              "study": "Ative Secretaria indisponível e compare a falha no armazenamento com os erros de campos.",
+              "explanation": "Indisponibilidade é diferente de entrada inválida. Neste modelo, o acesso falha antes de qualquer alteração."
+            },
+            {
+              "id": "q8",
+              "question": "A API do simulador retorna 200, mas a resposta representada na cena é 400. Isso é uma contradição?",
+              "options": [
+                "Sim, toda simulação precisa retornar o mesmo status da cena.",
+                "Sim, significa que os dados foram salvos.",
+                "Sim, significa que o quiz encontrou um erro.",
+                "Não. O simulador calculou a sequência; a operação didática recusou os dados."
+              ],
+              "answer": 3,
+              "topic": "API real e operação didática",
+              "study": "Leia a observação na aba HTTP e diferencie o cálculo da sequência do pedido representado.",
+              "explanation": "São duas operações diferentes: calcular a demonstração pode ter sucesso mesmo quando ela ensina um cadastro que falha."
+            }
+          ]
+        },
+        {
+          "id": "backend-jpa",
+          "scenario": "jpa",
+          "title": "Persistência com Spring Data JPA",
+          "slug": "persistencia-jpa",
+          "endpoint": "/api/school/jpa/simulations",
+          "path": "/modulos/backend/persistencia-jpa",
+          "position": 7,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "O professor acabou de criar a entidade Nota. O que o inspetor mostra antes da gravação?",
+              "options": [
+                "Uma linha definitiva na tabela.",
+                "Uma entidade com ID nulo e a tabela vazia.",
+                "Uma resposta GET com a nota.",
+                "Um cadastro confirmado com HTTP 201."
+              ],
+              "answer": 1,
+              "topic": "Entidade e linha",
+              "study": "Compare a entidade preparada e a tabela na aba Estado.",
+              "explanation": "A entidade existe como objeto da aplicação. A linha aparece na ficha depois da confirmação da gravação."
+            },
+            {
+              "id": "q2",
+              "question": "Qual é a função do mapeamento JPA neste exemplo?",
+              "options": [
+                "Enviar a nota por HTTP.",
+                "Decidir a nota de cada aluno.",
+                "Substituir o banco de dados.",
+                "Associar a entidade à tabela e seus campos às colunas."
+              ],
+              "answer": 3,
+              "topic": "Mapeamento JPA",
+              "study": "Revise o trecho Nota.java e localize @Table, @Column e @Id.",
+              "explanation": "O mapeamento informa ao provedor JPA como representar os dados do objeto no banco."
+            },
+            {
+              "id": "q3",
+              "question": "Qual método do repositório inicia a gravação da entidade nova?",
+              "options": [
+                "save",
+                "findById",
+                "deleteById",
+                "count"
+              ],
+              "answer": 0,
+              "topic": "Repositório",
+              "study": "Abra Código na etapa em que a secretaria recebe o pedido de gravação.",
+              "explanation": "O serviço chama save para salvar a entidade. No exemplo, ela é nova e o Spring Data JPA usa persist."
+            },
+            {
+              "id": "q4",
+              "question": "Para que serve o ID 1 na ficha da secretaria?",
+              "options": [
+                "Definir a nota do aluno.",
+                "Informar quantas vezes o cadastro foi executado.",
+                "Identificar de forma única a linha consultada.",
+                "Identificar a disciplina de todas as notas."
+              ],
+              "answer": 2,
+              "topic": "Chave primária",
+              "study": "Compare o ID na ficha com o parâmetro do SELECT.",
+              "explanation": "O ID é a chave primária da linha e permite recuperar o mesmo registro."
+            },
+            {
+              "id": "q5",
+              "question": "Em qual momento a nova sessão pode recuperar a nota neste fluxo?",
+              "options": [
+                "Ao digitar a nota no formulário.",
+                "Após a confirmação da transação de escrita.",
+                "Quando o professor valida os campos.",
+                "Assim que a entidade é criada em memória."
+              ],
+              "answer": 1,
+              "topic": "Confirmação da escrita",
+              "study": "Volte à abertura da ficha e compare a etapa do commit com a etapa anterior.",
+              "explanation": "A sequência só inicia a leitura depois que a gravação está confirmada e a linha está disponível na tabela."
+            },
+            {
+              "id": "q6",
+              "question": "O que a nova sessão usa para obter a nota quando começa sem a entidade anterior?",
+              "options": [
+                "O texto do balão do professor.",
+                "Um novo INSERT com a mesma nota.",
+                "O número de linhas em memória.",
+                "findById, com o ID do registro salvo."
+              ],
+              "answer": 3,
+              "topic": "Consulta em nova sessão",
+              "study": "Acompanhe a abertura da sessão de leitura e a etapa do SELECT na aba SQL.",
+              "explanation": "A aplicação usa o ID para localizar a linha existente e carregar a entidade. A consulta preserva a tabela."
+            },
+            {
+              "id": "q7",
+              "question": "Qual comando SQL representa a consulta à tabela neste exemplo?",
+              "options": [
+                "SELECT com o ID como parâmetro.",
+                "INSERT com os dados da nota.",
+                "DELETE com o ID como parâmetro.",
+                "UPDATE com os campos da entidade."
+              ],
+              "answer": 0,
+              "topic": "SQL de leitura e escrita",
+              "study": "Compare o INSERT da gravação e o SELECT da leitura na aba SQL.",
+              "explanation": "O SELECT busca dados. O INSERT da etapa anterior representa a inclusão da linha."
+            },
+            {
+              "id": "q8",
+              "question": "O que acontece quando o banco está indisponível durante a gravação?",
+              "options": [
+                "A consulta devolve a nota preparada em memória.",
+                "O POST confirma 201 e o banco salva depois.",
+                "O POST didático retorna 503, a tabela fica vazia e a leitura não começa.",
+                "O cadastro usa o campo nota como ID."
+              ],
+              "answer": 2,
+              "topic": "Falha na persistência",
+              "study": "Ative Banco de dados indisponível e compare a ficha vazia com a resposta HTTP.",
+              "explanation": "A indisponibilidade impede a confirmação da gravação. A entidade preparada continua visível na etapa de falha, com a tabela vazia."
+            }
+          ]
+        },
+        {
+          "id": "backend-relationships",
+          "scenario": "relationships",
+          "title": "Relacionamentos entre entidades",
+          "slug": "relacionamentos",
+          "endpoint": "/api/school/relationships/simulations",
+          "stateEndpoint": "/api/school/relationships/state",
+          "path": "/modulos/backend/relacionamentos",
+          "position": 8,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Uma turma reúne três alunos, e cada aluno pertence a uma só turma neste exemplo. Qual é a relação da turma para os alunos?",
+              "options": [
+                "Um para muitos.",
+                "Um para um.",
+                "Muitos para muitos.",
+                "Nenhuma, pois são pessoas diferentes."
+              ],
+              "answer": 0,
+              "topic": "Cardinalidade",
+              "study": "Revise Um para muitos e Muitos para um em Contexto/Objetivo e compare as duas perspectivas no inspetor.",
+              "explanation": "Uma turma pode estar ligada a vários alunos. Na direção inversa, cada aluno aponta para uma turma."
+            },
+            {
+              "id": "q2",
+              "question": "O que turma_id representa no registro de Carlos?",
+              "options": [
+                "A nota do aluno.",
+                "Uma cópia de toda a turma.",
+                "A referência ao ID da turma à qual ele pertence.",
+                "O número de vezes que Carlos caminhou."
+              ],
+              "answer": 2,
+              "topic": "Chave estrangeira",
+              "study": "Compare id e turma_id na ficha da secretaria. Um identifica o aluno; o outro aponta para a turma.",
+              "explanation": "turma_id é a chave estrangeira: ela conecta o aluno a um registro da tabela turmas."
+            },
+            {
+              "id": "q3",
+              "question": "Carlos, de ID 3, muda da turma 1 para a turma 2. Qual informação muda neste exemplo?",
+              "options": [
+                "Seu ID passa a ser 2.",
+                "Somente sua referência à turma muda de 1 para 2.",
+                "Bruno e Júlio também passam para a turma 2.",
+                "Seu registro é excluído e outro aluno é criado."
+              ],
+              "answer": 1,
+              "topic": "Transferência",
+              "study": "Transfira Carlos e compare os snapshots antes e depois do UPDATE na aba Estado.",
+              "explanation": "O aluno continua com ID 3 e o mesmo nome. A transferência altera sua chave estrangeira, preservando os demais alunos."
+            },
+            {
+              "id": "q4",
+              "question": "Qual campo é o lado proprietário do relacionamento JPA ilustrado?",
+              "options": [
+                "A cor da sala B.",
+                "A coleção marcada com mappedBy, sozinha.",
+                "O nome do professor.",
+                "Aluno.turma, com @ManyToOne e @JoinColumn."
+              ],
+              "answer": 3,
+              "topic": "Mapeamento JPA",
+              "study": "Revise o código Mapeamento.java. mappedBy aponta para o atributo Java turma, que controla a chave estrangeira.",
+              "explanation": "A referência no aluno controla a coluna turma_id. A coleção em Turma é o lado inverso; as duas perspectivas devem ficar coerentes."
+            },
+            {
+              "id": "q5",
+              "question": "O estudante caminha para a sala B em qual momento?",
+              "options": [
+                "Depois de a secretaria confirmar a atualização do vínculo.",
+                "Antes de conferir se a turma existe.",
+                "Mesmo quando o banco está indisponível.",
+                "Assim que o usuário muda a seleção do formulário."
+              ],
+              "answer": 0,
+              "topic": "Cena e dados",
+              "study": "Compare a etapa de confirmação com a caminhada. A animação ilustra um vínculo já atualizado.",
+              "explanation": "A cena acompanha os dados confirmados. O deslocamento não é a ação que grava o vínculo no banco."
+            },
+            {
+              "id": "q6",
+              "question": "A turma B existe e ainda não tem alunos. O que deve ocorrer ao consultá-la?",
+              "options": [
+                "Erro 404, pois não há alunos.",
+                "Os três alunos são transferidos automaticamente.",
+                "HTTP 200 com lista vazia.",
+                "A turma é excluída."
+              ],
+              "answer": 2,
+              "topic": "Consultas",
+              "study": "Consulte a turma B antes de transferir alguém e observe que vazio é diferente de inexistente.",
+              "explanation": "A turma pode ter zero alunos. Consultar não modifica dados; uma lista vazia é um resultado válido."
+            },
+            {
+              "id": "q7",
+              "question": "O professor tenta transferir um aluno para a turma inexistente de ID 99. Qual é o resultado?",
+              "options": [
+                "Cria a turma 99 automaticamente.",
+                "HTTP 404 e o vínculo anterior é preservado.",
+                "Exclui o aluno da turma A.",
+                "HTTP 200 e o sprite fica no corredor."
+              ],
+              "answer": 1,
+              "topic": "Falhas e integridade",
+              "study": "Experimente Turma inexistente e Secretaria indisponível; confira a ficha e as posições antes e depois.",
+              "explanation": "O destino precisa existir. Sem um destino válido, a transferência não altera o registro nem a posição do estudante."
+            },
+            {
+              "id": "q8",
+              "question": "Aluno ID 1 e turma ID 1 têm o mesmo número. Isso significa que são o mesmo registro?",
+              "options": [
+                "Sim, todo ID é único no sistema inteiro.",
+                "Sim, turma e aluno são a mesma entidade.",
+                "Sim, a turma pertence ao aluno 1.",
+                "Não. São identificadores em cadastros diferentes."
+              ],
+              "answer": 3,
+              "topic": "Identificadores",
+              "study": "Revise entidade, registro e ID em Contexto/Objetivo. Compare as tabelas turmas e alunos.",
+              "explanation": "Cada cadastro tem seus próprios identificadores. O vínculo vem da referência turma_id, não da coincidência numérica dos IDs."
+            }
+          ]
+        },
+        {
+          "id": "backend-transactions",
+          "scenario": "transactions",
+          "title": "Transações",
+          "slug": "transacoes",
+          "endpoint": "/api/school/transactions/simulations",
+          "stateEndpoint": "/api/school/transactions/state",
+          "path": "/modulos/backend/transacoes",
+          "position": 9,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Por que usar uma transação nesta transferência?",
+              "options": [
+                "Para confirmar a nova turma e o histórico juntos, evitando uma atualização parcial.",
+                "Para criar uma nova pessoa ao trocar de sala.",
+                "Para acelerar a animação.",
+                "Para trocar o nome do professor."
+              ],
+              "answer": 0,
+              "topic": "Unidade de trabalho",
+              "study": "Revise Por que aprender isso? e compare as duas fichas no inspetor Transação.",
+              "explanation": "A transferência exige duas alterações coerentes. A transação reúne as duas em uma unidade de trabalho."
+            },
+            {
+              "id": "q2",
+              "question": "O UPDATE foi enviado com saveAndFlush. A transferência já está definitivamente confirmada?",
+              "options": [
+                "Sim, qualquer SQL significa commit.",
+                "Sim, porque o aluno tem ID.",
+                "Não. Flush pode enviar a escrita enquanto ela ainda está sujeita a commit ou rollback.",
+                "Não, porque UPDATE sempre exclui o aluno."
+              ],
+              "answer": 2,
+              "topic": "Flush e confirmação",
+              "study": "Compare Primeira escrita pendente com Commit. Observe a área de trabalho e a ficha confirmada.",
+              "explanation": "Enviar alterações ao banco e confirmar a transação são momentos diferentes. A transação externa ainda pode ser desfeita."
+            },
+            {
+              "id": "q3",
+              "question": "A segunda escrita falha com RuntimeException não suprimida, sob a regra padrão desta aula. O que ocorre?",
+              "options": [
+                "Só o histórico é ignorado e a nova turma é confirmada.",
+                "Rollback: o vínculo anterior é preservado e não há histórico novo confirmado.",
+                "O aluno fica sem turma.",
+                "A turma A é apagada."
+              ],
+              "answer": 1,
+              "topic": "Rollback",
+              "study": "Execute Falha ao registrar histórico e revise Exceção → Rollback → Resposta.",
+              "explanation": "As duas escritas participam da mesma transação. A falha impede confirmar o pacote e o UPDATE também é desfeito."
+            },
+            {
+              "id": "q4",
+              "question": "Quando o estudante caminha para a sala B?",
+              "options": [
+                "Assim que você seleciona o aluno.",
+                "Ao iniciar a transação.",
+                "Logo após o primeiro UPDATE, mesmo se houver falha.",
+                "Depois que turma e histórico são confirmados pelo commit."
+              ],
+              "answer": 3,
+              "topic": "Cena e confirmação",
+              "study": "Observe que a caminhada só existe no caminho de sucesso e vem depois de Commit.",
+              "explanation": "A posição visual ilustra o resultado confirmado. Alterações pendentes não movimentam o aluno."
+            },
+            {
+              "id": "q5",
+              "question": "Onde fica @Transactional no código didático e por quê?",
+              "options": [
+                "No método do Service que coordena as duas escritas na mesma transação.",
+                "Somente no botão do navegador.",
+                "No CSS que desenha o estudante.",
+                "Apenas no DTO de saída."
+              ],
+              "answer": 0,
+              "topic": "Fronteira transacional",
+              "study": "Leia o código do Service e a ligação entre Controller, proxy e repositórios em Contexto/Objetivo.",
+              "explanation": "A fronteira envolve a operação completa. O exemplo pressupõe um bean Spring chamado pelo proxy e infraestrutura transacional configurada."
+            },
+            {
+              "id": "q6",
+              "question": "O que o rollback desta operação desfaz?",
+              "options": [
+                "Qualquer e-mail já enviado e qualquer ação externa.",
+                "Todos os dados antigos do sistema.",
+                "As alterações da transação no banco participante, preservando os dados anteriores.",
+                "As respostas de quizzes anteriores."
+              ],
+              "answer": 2,
+              "topic": "Limites da transação",
+              "study": "Revise o limite do mesmo banco em Contexto/Objetivo. Ações externas não são desfeitas automaticamente.",
+              "explanation": "Rollback não é uma máquina do tempo universal. Ele desfaz as alterações da transação no recurso participante."
+            },
+            {
+              "id": "q7",
+              "question": "No caminho de sucesso, como ficam as duas fichas ao final?",
+              "options": [
+                "Aluno em B e histórico vazio.",
+                "Aluno em B e um registro de transferência de A para B.",
+                "Aluno em A e dois alunos novos em B.",
+                "Aluno excluído e histórico apagado."
+              ],
+              "answer": 1,
+              "topic": "Commit e integridade",
+              "study": "Execute Funcionamento normal e compare as fichas antes e depois do Commit.",
+              "explanation": "O commit confirma as duas alterações juntas. O ID do aluno permanece e apenas o estudante escolhido muda de turma."
+            },
+            {
+              "id": "q8",
+              "question": "Qual afirmação sobre exceções e respostas HTTP está correta?",
+              "options": [
+                "Toda checked exception sempre provoca rollback por padrão.",
+                "Devolver HTTP 500 sozinho sempre desfaz o banco.",
+                "Capturar e ignorar a exceção garante rollback.",
+                "O cancelamento depende das regras transacionais; nesta aula a RuntimeException sai do método antes da resposta HTTP."
+              ],
+              "answer": 3,
+              "topic": "Exceções e resposta",
+              "study": "Revise a etapa Exceção e a explicação de RuntimeException, checked exception e tratamento HTTP.",
+              "explanation": "A regra aplicada à exceção determina o rollback. Na configuração padrão usada na aula, RuntimeException causa rollback; outras regras podem ser configuradas."
+            }
+          ]
+        },
+        {
+          "id": "backend-security",
+          "scenario": "security",
+          "title": "Spring Security",
+          "slug": "spring-security",
+          "endpoint": "/api/security/simulations",
+          "path": "/modulos/backend/spring-security",
+          "position": 10,
+          "required": true,
+          "assessment": "quiz",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "O que autenticação verifica?",
+              "options": [
+                "Quem está fazendo o pedido.",
+                "A cor da porta.",
+                "O tamanho do laboratório.",
+                "Se toda pessoa pode administrar o CCT."
+              ],
+              "answer": 0,
+              "topic": "Autenticação",
+              "study": "Revise a conferência de matrícula e senha na portaria.",
+              "explanation": "Autenticação verifica a identidade. As permissões ainda precisam ser avaliadas."
+            },
+            {
+              "id": "q2",
+              "question": "Um aluno informou senha correta. Isso permite entrar em todos os laboratórios?",
+              "options": [
+                "Sim, senha correta libera tudo.",
+                "Não; laboratórios específicos exigem autorização pertinente.",
+                "Sim, se o sprite mudar.",
+                "Não, porque aluno nunca acessa o laboratório geral."
+              ],
+              "answer": 1,
+              "topic": "Autorização",
+              "study": "Compare aluno no laboratório geral e no NARA sem autorização.",
+              "explanation": "Identificação válida não substitui a regra de acesso ao recurso."
+            },
+            {
+              "id": "q3",
+              "question": "O professor é responsável pelo NARA e tenta entrar em Cibersegurança. Qual resultado a aula apresenta?",
+              "options": [
+                "200, porque todo professor é dono de todos os laboratórios.",
+                "401, porque sua identidade deixa de existir.",
+                "403, pois está identificado sem a permissão exigida.",
+                "Um novo cadastro automático."
+              ],
+              "answer": 2,
+              "topic": "Vínculo com o recurso",
+              "study": "Revise o laboratório do professor e o ambiente solicitado.",
+              "explanation": "O perfil de professor é insuficiente: a regra também confere a responsabilidade pelo laboratório."
+            },
+            {
+              "id": "q4",
+              "question": "Um visitante sem matrícula pede acesso a uma sala. O que ocorre?",
+              "options": [
+                "Entra para assistir aula.",
+                "Recebe autorização automática.",
+                "Vai ao laboratório geral.",
+                "Permanece na portaria, com 401 didático."
+              ],
+              "answer": 3,
+              "topic": "Visitantes e credenciais",
+              "study": "Execute o perfil Visitante e acompanhe a catraca.",
+              "explanation": "Sem identificação válida, o acesso protegido termina antes da circulação interna."
+            },
+            {
+              "id": "q5",
+              "question": "O que permite ao aluno entrar no NARA nesta demonstração?",
+              "options": [
+                "Autorização do responsável para aquele laboratório, além da identificação válida.",
+                "Marcar professor na tela de um sistema real.",
+                "Usar o ID de qualquer colega.",
+                "Ter visitado outro laboratório."
+              ],
+              "answer": 0,
+              "topic": "Autorização específica",
+              "study": "Compare a condição de autorização prévia para o destino selecionado.",
+              "explanation": "A autorização pertence a um aluno e a um laboratório. O formulário configura a história; não concede permissão real."
+            },
+            {
+              "id": "q6",
+              "question": "Qual é a diferença entre 401 e 403 no contrato desta aula?",
+              "options": [
+                "Nenhuma; ambos sempre significam banco fora do ar.",
+                "401: identidade não confirmada; 403: identidade confirmada sem permissão.",
+                "401: sucesso; 403: cadastro criado.",
+                "403: senha correta com acesso garantido."
+              ],
+              "answer": 1,
+              "topic": "Respostas HTTP",
+              "study": "Compare senha errada com aluno sem autorização em um laboratório específico.",
+              "explanation": "O contrato distingue falha de identificação de negativa de autorização."
+            },
+            {
+              "id": "q7",
+              "question": "Qual professor pode emitir a autorização ilustrada para A001?",
+              "options": [
+                "Qualquer visitante.",
+                "Qualquer professor em qualquer ambiente.",
+                "O professor identificado responsável pelo laboratório solicitado.",
+                "Um aluno identificado."
+              ],
+              "answer": 2,
+              "topic": "Emissão de autorização",
+              "study": "Execute Autorizar aluno no laboratório próprio e depois no laboratório de outro responsável.",
+              "explanation": "O ato de autorizar também é uma operação protegida, limitada ao responsável."
+            },
+            {
+              "id": "q8",
+              "question": "Em uma aplicação real, o servidor pode confiar em um campo do cliente dizendo “sou professor”?",
+              "options": [
+                "Sim, pois JSON é seguro por definição.",
+                "Sim, se houver um botão de login.",
+                "Sim, porque JWT dispensa todas as verificações.",
+                "Não; identidade, perfil e vínculos precisam ser verificados com dados confiáveis."
+              ],
+              "answer": 3,
+              "topic": "Limites da simulação",
+              "study": "Leia o recorte da Teoria e a nota sobre condições fictícias da aula.",
+              "explanation": "Campos configuráveis ensinam o conceito no simulador; não implementam autenticação ou autorização de produção."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

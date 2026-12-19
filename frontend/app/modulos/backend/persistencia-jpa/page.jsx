@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+import { requirePageAccess } from '../../../lib/page-access.mjs';
 import Link from 'next/link';
 import SiteHeader from '../../../site-header';
 import SchoolGradeSimulator from '../../../school-grade-simulator';
@@ -11,7 +13,8 @@ export const metadata = {
 };
 
 /** Disponibiliza a aula de persistência no catálogo de Backend. */
-export default function SchoolJpaPage() {
+export default async function SchoolJpaPage() {
+  await requirePageAccess("/modulos/backend/persistencia-jpa");
   return <div className="landing">
     <SiteHeader />
     <main className="school-page">
