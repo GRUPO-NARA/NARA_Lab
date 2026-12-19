@@ -1,6 +1,6 @@
 # Contas reais, JWT e sessão
 
-Esta implementação é independente da simulação didática de Spring Security. Contas reais usam e-mail confirmado, senha e papel `LEARNER` atribuído no servidor. Nenhum formulário permite escolher administrador. Os catálogos permanecem públicos; abrir/executar aulas exige conta confirmada e papel LEARNER ou ADMIN. Veja [Permissões e acesso](access-control.md). Quizzes, notas e desbloqueio do mapa ainda não estão vinculados à conta.
+Esta implementação é independente da simulação didática de Spring Security. Contas reais usam e-mail confirmado, senha e papel `LEARNER` atribuído no servidor. Nenhum formulário permite escolher administrador. Os catálogos permanecem públicos; abrir/executar aulas exige conta confirmada e papel LEARNER ou ADMIN. Veja [Permissões e acesso](access-control.md). A trilha do Backend já vincula visualização, quiz, notas e conclusão à conta, conforme [Aprendizado](learning.md). O mapa visual ainda é uma entrega futura.
 
 ## Como a sessão funciona
 

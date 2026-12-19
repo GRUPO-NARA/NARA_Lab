@@ -92,7 +92,7 @@ export default function AiSimulator({ id }) {
     <div className="simulator ai-simulator">
       <header className="sim-header">
         <Link href="/#modulos" className="sim-brand" aria-label="NARA Lab — voltar aos módulos">
-          <Image src="/brand/nara-lab.png" alt="NARA Lab" width={160} height={53} unoptimized />
+          <Image src="/brand/nara-lab-new.png" alt="NARA Lab" width={160} height={17} unoptimized />
         </Link>
         <nav aria-label="Simulações de Inteligência Artificial">
           {Object.entries(aiScenarios).map(([key, item]) => (

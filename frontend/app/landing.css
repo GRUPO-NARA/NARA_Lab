@@ -5,7 +5,7 @@
 
 .landing-header {
   position: relative;
-  z-index: 2;
+  z-index: 200;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -723,14 +723,16 @@
 
 @media (max-width: 480px) {
   .landing-header {
-    flex-wrap: wrap;
-    column-gap: 9px;
-    row-gap: 0;
-    padding-bottom: 8px;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 0 16px;
+    min-height: 80px;
   }
   .landing-nav {
-    flex: 1 0 100%;
-    justify-content: space-between;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    gap: 10px;
+    justify-content: flex-end;
   }
 }
 
@@ -757,4 +759,18 @@
   .technology-scene[data-animated='true'] .technology-item { animation: none; }
   .motion-toggle { display: none; }
   .modules-button, .scenario-card { transition: none; }
+}
+
+/* A navegação inclui a área privada e continua quebrando linha em telas pequenas. */
+@media (max-width: 850px) { .landing-nav { flex-wrap: wrap; gap: 10px 18px; } }
+
+@media (max-width: 480px) {
+  .landing-brand img { width: 112px; }
+  .landing-nav > a:not(.modules-button) { font-size: .8125rem; }
+  .landing-nav .modules-button { padding-inline: 12px; font-size: .8125rem; min-height: 44px; }
+  .site-profile-trigger { width: 44px; height: 44px; }
+}
+@media (max-width: 359px) {
+  .landing-header { flex-wrap: wrap; row-gap: 2px; padding-block: 8px; }
+  .landing-header .landing-nav { flex-basis: 100%; justify-content: space-between; }
 }

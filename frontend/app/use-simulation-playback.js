@@ -33,6 +33,7 @@ export default function useSimulationPlayback(steps, speed, onStepChange, durati
       clock.elapsed = duration;
       clock.started = null;
       viewed.current.add(pos);
+      window.dispatchEvent(new CustomEvent('nara:learning-step', { detail: { index: pos, stepId: String(step.id) } }));
       if (hasCompletedPlayback(viewed.current, steps.length)) setCompleted(true);
       if (last) {
         setPlaying(false);

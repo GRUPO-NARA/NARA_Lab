@@ -14,5 +14,9 @@ export async function simulationFetch(url, init = {}) {
     const next = safeReturnPath(window.location.pathname) || '/modulos/backend';
     window.location.assign(`/conta?next=${encodeURIComponent(next)}`);
   }
+  if (response.ok && method === 'POST') {
+    const data = await response.clone().json().catch(() => null);
+    if (data?.learning) window.dispatchEvent(new CustomEvent('nara:learning-run', { detail: data.learning }));
+  }
   return response;
 }

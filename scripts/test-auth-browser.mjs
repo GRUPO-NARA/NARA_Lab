@@ -128,9 +128,47 @@ try {
   await page.getByLabel('E-mail', { exact: true }).fill(email); await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await page.waitForURL(url => url.pathname === '/modulos/backend/api-http');
+  await page.clock.install();
   const executed = page.waitForResponse(r => r.url().endsWith('/api/http-bridge/simulations') && r.request().method() === 'POST');
   await page.getByRole('button', { name: '▶ Executar simulação', exact: true }).click();
-  assert.equal((await executed).status(), 200, 'Interface executa com CSRF e JWT somente no servidor.');
+  const executionResponse = await executed;
+  assert.equal(executionResponse.status(), 200, 'Interface executa com CSRF e JWT somente no servidor.');
+  const execution = await executionResponse.json();
+  assert.ok(execution.learning.runId);
+  const { bridgeDuration } = await import('../frontend/app/api-bridge-scene.mjs');
+  for (let i = 0; i < execution.steps.length; i++) {
+    await page.clock.fastForward(bridgeDuration(execution.steps[i]) + 2);
+    let persisted = false;
+    for (let wait = 0; wait < 70; wait++) {
+      const row = (await db.query('SELECT next_step FROM learning_runs WHERE id=$1', [execution.learning.runId])).rows[0];
+      if (row.next_step >= i + 1) { persisted = true; break; }
+      await page.clock.fastForward(150); await new Promise(r => setTimeout(r, 60));
+    }
+    assert.ok(persisted, 'Fim da etapa é salvo pelo protocolo de reprodução.');
+  }
+  console.log('Verificado: execução e recibos completos no servidor.');
+  const quizButton = page.getByRole('button', { name: 'Quiz · 8 questões', exact: true });
+  await quizButton.waitFor(); await quizButton.click();
+  const curriculum = JSON.parse(await readFile('backend/src/main/resources/learning/catalog.json', 'utf8'));
+  const firstLesson = curriculum.courses[0].lessons[0];
+  for (let i = 0; i < firstLesson.questions.length; i++) await page.locator('.backend-quiz-question').nth(i).getByRole('radio').nth(firstLesson.questions[i].answer).check();
+  await page.getByRole('button', { name: 'Corrigir minhas respostas', exact: true }).click();
+  await page.getByRole('heading', { name: 'Parabéns! Você atingiu o objetivo.', exact: true }).waitFor();
+  await page.reload(); await page.getByText('Simulação concluída · revisão liberada', { exact: true }).waitFor();
+  const learningData = await (await context.request.get(`${origin}/api/learning`)).json();
+  assert.equal(learningData.modules[0].percentage, 10);
+  assert.equal(learningData.modules[0].lessons[1].locked, false);
+  assert.equal(learningData.modules[0].lessons[2].locked, true);
+  assert.equal(learningData.continueLesson.id, 'backend-boot');
+  await page.goto(`${origin}/modulos/backend/cadastro-de-produtos`); await page.waitForURL(url => url.pathname === '/meu-aprendizado');
+  await page.getByRole('heading', { name: 'Meu aprendizado', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'Continuar de onde parei →' }).waitFor();
+  const secondDevice = await browser.newContext();
+  const secondCsrf = await (await secondDevice.request.get(`${origin}/api/auth/csrf`)).json();
+  const secondLogin = await secondDevice.request.post(`${origin}/api/auth/login`, { data: { email, password }, headers: { Origin: origin, 'X-CSRF-Token': secondCsrf.csrfToken } });
+  assert.equal(secondLogin.status(), 200);
+  assert.equal((await (await secondDevice.request.get(`${origin}/api/learning`)).json()).modules[0].percentage, 10);
+  await secondDevice.close();
   await page.goto(`${origin}/conta`);
   await page.getByRole('heading', { name: 'Olá, Bruno teste.' }).waitFor();
   let browserCookies = await context.cookies();
@@ -195,7 +233,7 @@ try {
   await page.goto(`${origin}/conta?next=https%3A%2F%2Fexample.com`);
   await page.getByLabel('E-mail', { exact: true }).fill(email); await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await page.waitForURL(url => url.pathname === '/modulos/backend');
+  await page.waitForURL(url => url.pathname === '/meu-aprendizado');
   assert.equal(new URL(page.url()).origin, origin);
   await page.goto(`${origin}/modulos/backend/api-http`);
   await db.query('UPDATE auth_sessions SET revoked_at=now() WHERE user_id=$1', [uid]);
@@ -212,7 +250,7 @@ try {
   await page.getByRole('heading', { name: 'Entrar na plataforma' }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(pageErrors, []);
-  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
+  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, avanço sequencial/quiz no servidor/progresso em outro dispositivo, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
 } catch (error) {
   // Erros do teste são asserções; não imprimir respostas de autenticação ou ambientes completos.
   console.error('Teste HTTP/navegador falhou:', error.message);

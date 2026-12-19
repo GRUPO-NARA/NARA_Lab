@@ -57,6 +57,7 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(a->a
                 .requestMatchers(HttpMethod.GET,"/api/scenarios","/api/*/scenarios","/swagger-ui/**","/v3/api-docs/**","/health").permitAll()
                 .requestMatchers("/internal/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/learning", "/api/learning/**").hasAnyRole("LEARNER","ADMIN")
                 .requestMatchers(HttpMethod.GET,"/api/school/relationships/state","/api/school/transactions/state").hasAnyRole("LEARNER","ADMIN")
                 .requestMatchers(HttpMethod.POST,"/api/simulations","/api/*/simulations","/api/school/*/simulations").hasAnyRole("LEARNER","ADMIN")
                 .anyRequest().denyAll())

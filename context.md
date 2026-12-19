@@ -118,7 +118,7 @@ A sala, os racks e o notebook ficam em [frontend/public/scenarios](frontend/publ
 ## Módulo Inteligência Artificial
 
 - `GET /api/ia/scenarios` lista os cenários. `POST /api/ia/simulations` calcula a sequência e sorteia `codex` ou `claude-code`. A resposta contém `schemaVersion`, `agent`, `steps` e `outcome`. O navegador sorteia os integrantes humanos sem reposição quando recebe a resposta. Pausar, revisar ou reiniciar a reprodução usa a execução já recebida.
-- Na biblioteca, `sourceAvailable: false` simula a falha da consulta. A evidência exibida é a linha da tabela de cadastro no README que registra o resultado `503`. A consulta é encenada e a ausência da fonte faz a resposta declarar que o status segue sem confirmação.
+- Na biblioteca, `sourceAvailable: false` simula a falha da consulta. A evidência exibida é a linha da tabela de cadastro em docs/simulations.md que registra o resultado `503`. A consulta é encenada e a ausência da fonte faz a resposta declarar que o status segue sem confirmação.
 - Na hamburgueria, os dois clientes e as três estações de cozinha recebem cinco integrantes distintos. Os dois pedidos chegam à mesma comanda. O resultado registra `clarificationTurns` por cliente e os campos da comanda para comparação.
 - Cada etapa tem um papel, um identificador de movimento, um diálogo, duas legendas e observações para o inspetor. As posições são reconstruídas até a etapa escolhida, inclusive ao saltar pelo histórico. A reprodução compartilha o relógio do módulo Backend.
 - Os PNGs originais dos ícones estão em `backend/sprites/ia/`. As cópias WebP e os cenários de proporção 2:1 estão em `frontend/public/scenarios/ia/`. Os movimentos e as âncoras dos cenários ficam em `frontend/app/ai-scenarios.mjs`.
@@ -133,11 +133,11 @@ A sala, os racks e o notebook ficam em [frontend/public/scenarios](frontend/publ
 
 ## Contas reais e sessões
 
-A implementação opt-in de JWT/sessão está em `backend/src/main/java/lab/auth`, migrations Flyway e handlers BFF em `frontend/app/api/auth`. `/conta` oferece fluxos de identidade reais, separados dos perfis didáticos das simulações. Tokens ficam cifrados em `web_sessions`, cookie opaco no browser, CSRF/origem no BFF e validação Bearer/sessão revogada no Spring. Ver `docs/authentication-implementation.md` para contratos, variáveis, scripts, Docker e limites. PBKDF2 v1 é o encoder atual. Progresso de quiz/mapa ainda não persiste por conta.
+A implementação opt-in de JWT/sessão está em `backend/src/main/java/lab/auth`, migrations Flyway e handlers BFF em `frontend/app/api/auth`. `/conta` oferece fluxos de identidade reais, separados dos perfis didáticos das simulações. Tokens ficam cifrados em `web_sessions`, cookie opaco no browser, CSRF/origem no BFF e validação Bearer/sessão revogada no Spring. Ver `docs/authentication-implementation.md` para contratos, variáveis, scripts, Docker e limites. PBKDF2 v1 é o encoder atual. Progresso de visualização e quizzes do Backend já persiste por conta; mapa visual é futuro.
 
 ## Permissões e acesso — etapa 1
 
-Catálogos públicos; as 12 páginas de aula validam sessão/papel no servidor e são dinâmicas. APIs de execução/estado exigem Bearer de LEARNER/ADMIN, com papéis atuais consultados no PostgreSQL por JwtAuthenticationConverter. BFF exige CSRF/origem em POST e encaminha somente JWT do servidor. `NARA_AUTH_ENABLED=false` não libera aulas. `/admin` e `/api/admin/access` exigem ADMIN e não contêm dashboard/gestão ainda; o bootstrap inicial foi posteriormente autorizado e está em `scripts/create-admin.sh`/`AdminBootstrap`, sem endpoint web. Retorno ao destino usa whitelist `access-policy.mjs`. `simulation-fetch.mjs` prepara CSRF e retorna ao login em 401. Ver `docs/access-control.md`. Progresso/quiz persistente é a próxima etapa.
+Catálogos públicos; as 12 páginas de aula validam sessão/papel no servidor e são dinâmicas. APIs de execução/estado exigem Bearer de LEARNER/ADMIN, com papéis atuais consultados no PostgreSQL por JwtAuthenticationConverter. BFF exige CSRF/origem em POST e encaminha somente JWT do servidor. `NARA_AUTH_ENABLED=false` não libera aulas. `/admin` e `/api/admin/access` exigem ADMIN e não contêm dashboard/gestão ainda; o bootstrap inicial foi posteriormente autorizado e está em `scripts/create-admin.sh`/`AdminBootstrap`, sem endpoint web. Retorno ao destino usa whitelist `access-policy.mjs`. `simulation-fetch.mjs` prepara CSRF e retorna ao login em 401. Ver `docs/access-control.md`. A etapa de aprendizado já entrega progresso e quiz persistentes; ver docs/learning.md.
 
 Provisionamento administrativo: CLI lê JSON privado via stdin e reutiliza o encoder PBKDF2. Cria somente o primeiro ADMIN, confirmado por ação explícita do operador, com transação/advisory lock; repetições equivalentes não alteram conta e conflitos não promovem nem sobrescrevem credenciais. Script reconstrói backend e remove o JSON após sucesso. Nenhuma senha real está nos arquivos versionados.
 
@@ -178,3 +178,27 @@ As seis semanas apresentadas são estimativa organizacional, sem datas compromet
 - `docs/access-control.md`: matriz de acesso, guardas, retorno seguro e bootstrap inicial.
 - `README.md`: funcionamento e comandos atuais.
 - Etapa de acesso: 50 testes gerais Java + 12 PostgreSQL, 26 testes Node, build e fluxo Chromium passaram. Bootstrap: mais dois testes PostgreSQL passaram, incluindo CLI por stdin sem imprimir credenciais; carregamento da CLI pelo JAR também foi verificado. Esses resultados não comprovam execução dos contêineres nem provisionamento no banco do usuário.
+
+## Atualização — Meu aprendizado e trilha versionada (19/12/2026)
+
+Esta seção atualiza o estado histórico acima: progresso e quizzes do Backend agora persistem por conta. A área `/meu-aprendizado` é o destino padrão de LEARNER; ADMIN continua em `/admin`. Os dez passos obrigatórios são API/HTTP, inicialização/DI, cadastro de produtos, CRUD, DTO, validação, JPA, relacionamentos, transações e Security. A próxima etapa exige anteriores obrigatórias aprovadas (visualização e nota >=75%); revisão não desfaz conquista ou melhor nota.
+
+V2 acrescenta cursos/snapshots, matrículas, progresso, runs e tentativas. Uma matrícula ativa por conta é garantida por transação/linha de usuário e índice parcial. Troca pede confirmação com matrícula esperada, pausa a anterior e preserva histórico; IA é prévia sem matrícula/percentual. Outros módulos têm metadados planejados e guia de publicação compartilhada. Versão de matrícula é fixada; concluintes mantêm conclusão e recebem aulas novas como adicionais.
+
+Endpoints `/api/learning` e subrotas de ativação, aula, recibos e tentativas passam pelo BFF com sessão/CSRF. `LearningService` usa identidade do JWT; quizzes são corrigidos por snapshot no servidor e requestId evita duplicação de tentativa. `LearningExecutionConfiguration` valida acesso antes de simular e só registra run quando a API retorna passos calculados; falha didática também conta. Provider/player enviam recibos de etapas reproduzidas, com fila/retry. Isso valida protocolo de reprodução, não prova atenção humana. ADMIN explora sem matrícula/nota/run estatístico.
+
+README foi reduzido com fluxogramas; guia anterior preservado em `docs/simulations.md`. Regras/API em `docs/learning.md` e expansão em `docs/learning-extension.md`. A fonte ilustrativa da Biblioteca agora aponta para o guia de simulações. Build de produção usa Webpack, alinhado ao desenvolvimento, após espera excessiva de I/O com Turbopack neste ambiente. O projeto final permanece expressamente fora da implementação; regras e eventual protótipo de frontend serão definidos depois.
+
+Validação da entrega de aprendizado: 50 testes gerais Java, 21 testes únicos de autenticação/aprendizado PostgreSQL (19 em uma execução, dois de versão adicionais; concorrência e OpenAPI conferidos novamente), 27 testes Node, build Webpack e jornada Chromium passaram. A jornada verificou reprodução real pelo relógio do player, quiz corrigido no servidor, aprovação persistida após reload e em outro contexto de navegador, liberação da próxima aula e bloqueio da posterior. Não foi feito deploy nem aplicada a migração no banco do usuário nesta sessão; atualizar com Docker Compose preserva contas e aplica V2 no backend.
+
+## Header e Sobre — 19/12/2026
+
+Header simplificado: Como funciona, Módulos e ícone de perfil. Dropdown de navegação em `profile-menu.jsx` contém Início, Meu aprendizado, Minha conta e Sobre o NARA; fecha ao navegar, clicar fora, sair por foco ou Escape (retorna foco ao botão). Página pública `/sobre`, com identidade visual da plataforma, sintetiza site.nucleonara.tech: NARA vinculado ao LEA/UEMA e atuação em dados/software. Fonte oficial linkada, sem contagens voláteis nem exposição de credenciais. Detalhes em `docs/interface.md`.
+
+Validação do header/Sobre: build Webpack e teste Chromium passaram (teclado, Escape/foco, clique fora, navegação e larguras 1440/768/390/320 sem overflow). Header acima das camadas do cenário; nenhuma mudança na autenticação ou regras de progresso.
+
+## Mapa Backend e marca
+
+A rota `/modulos/backend` usa `backend-map.jsx` e o modelo derivado de `backendTrail` para apresentar dez checkpoints na arte horizontal creme/preto/âmbar. Placas e marca são HTML sobre WebP. O resumo autenticado de `/api/learning` determina acesso; mapa não altera matrícula ou progresso. Visitantes veem convite, falhas oferecem retry, administrador mantém preview. Lista alternativa, teclado, toque e rolagem interna no celular. A marca geométrica `nara-lab-new.png` substitui a marca anterior no header e nos simuladores. Detalhes em `docs/interface.md`.
+
+Refinamento visual do mapa: construções menores em `backend-map-small.webp`; marcadores compactos com apenas número/estado, nome sob hover/foco ou toque, sem caixa amarela; painel oculto antes da seleção e fade-in de 1 s respeitando movimento reduzido.

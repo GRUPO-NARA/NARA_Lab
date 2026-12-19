@@ -17,6 +17,7 @@ public class AuthCleanup {
     @Scheduled(fixedDelay=3600000,initialDelay=60000)
     @Transactional
     public void removeExpired() {
+        db.update("DELETE FROM learning_runs WHERE expires_at<now()");
         db.update("DELETE FROM web_sessions WHERE expires_at<now()");
         db.update("DELETE FROM auth_sessions WHERE expires_at<now()-interval '1 day'");
         db.update("DELETE FROM email_challenges WHERE expires_at<now()");

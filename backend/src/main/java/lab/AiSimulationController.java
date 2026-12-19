@@ -96,7 +96,7 @@ public class AiSimulationController {
 
     /** Demonstra a consulta e condiciona a resposta à disponibilidade da evidência. */
     private AiRun library(String agent, boolean available) {
-        var source = observation("Fonte", "README.md do NARA Lab · cadastro de produtos");
+        var source = observation("Fonte", "docs/simulations.md do NARA Lab · cadastro de produtos");
         var question = observation("Pergunta", QUESTION);
         var evidence = observation("Trecho consultado",
             "| Entrada válida e banco indisponível | `503 Service Unavailable` | Nenhum produto cadastrado |");

@@ -165,7 +165,7 @@ export default function Simulator() {
   return <div className="simulator">
   <header className="sim-header">
     <Link href="/#modulos" className="sim-brand" aria-label="NARA Lab — voltar aos módulos">
-      <Image src="/brand/nara-lab.png" alt="NARA Lab" width={160} height={53} unoptimized />
+      <Image src="/brand/nara-lab-new.png" alt="NARA Lab" width={160} height={17} unoptimized />
     </Link>
     <nav aria-label="Simulação">{['Sala', 'Cenários'].map(t => <button aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)} key={t}>{t}</button>)}</nav>
     <Link href="/#modulos" className="sim-back">Módulos</Link>

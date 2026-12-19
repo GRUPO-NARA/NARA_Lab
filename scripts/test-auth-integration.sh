@@ -7,7 +7,7 @@ chmod 700 "$NARA_TEST_TEMP"
 cleanup() { "$PG_BIN/pg_ctl" -D "$NARA_TEST_TEMP/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$NARA_TEST_TEMP"; }
 trap cleanup EXIT
 NARA_TEST_PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
-"$PG_BIN/initdb" -D "$NARA_TEST_TEMP/data" -U nara_test -A trust --no-locale >/dev/null
+"$PG_BIN/initdb" -D "$NARA_TEST_TEMP/data" -U nara_test -A trust --no-locale --no-sync >/dev/null
 "$PG_BIN/pg_ctl" -D "$NARA_TEST_TEMP/data" -l "$NARA_TEST_TEMP/postgres.log" -o "-p $NARA_TEST_PORT -h 127.0.0.1 -c unix_socket_directories='' -c dynamic_shared_memory_type=mmap" start >/dev/null || { cat "$NARA_TEST_TEMP/postgres.log"; exit 1; }
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$NARA_TEST_PORT" -U nara_test nara_auth_test
 export NARA_AUTH_TEST_DATABASE_URL="jdbc:postgresql://127.0.0.1:$NARA_TEST_PORT/nara_auth_test"

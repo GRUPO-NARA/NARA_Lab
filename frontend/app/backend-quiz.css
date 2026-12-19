@@ -41,3 +41,8 @@
 .simulator .backend-quiz-question label { display: flex; font-size: .9rem; }
 .simulator .backend-quiz-question input { padding: 0; width: 18px; min-width: 18px; }
 @media (max-width: 640px) { .backend-heading-row { gap: 8px; } .backend-quiz-access { max-width: 100%; margin-bottom: 14px; } .backend-quiz-dialog { max-height: calc(100dvh - 20px); } .backend-quiz-question { padding: 12px; } }
+
+.learning-lesson-status { margin-bottom: 18px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fffaf0; }
+.learning-lesson-status a { font-size: .85rem; color: var(--ink); }
+.learning-lesson-status p { margin: 7px 0 0; font-size: .85rem; }
+.learning-lesson-status button { margin-top: 8px; border: 1px solid var(--line); border-radius: 20px; padding: 6px 12px; background: white; }

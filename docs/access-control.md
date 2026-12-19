@@ -7,8 +7,8 @@ O catálogo permanece público. As dez simulações de Backend e as duas de Inte
 | Recurso | Visitante/conta pendente | LEARNER confirmado | ADMIN confirmado |
 | --- | --- | --- | --- |
 | Início, Como funciona e catálogos | Permitido | Permitido | Permitido |
-| Páginas das simulações | Login necessário | Permitido | Permitido |
-| Executar simulações e consultar estados iniciais | Negado | Permitido | Permitido |
+| Páginas das simulações | Login necessário | Conforme pré-requisitos da trilha | Permitido |
+| Executar simulações e consultar estados iniciais | Negado | Conforme pré-requisitos da trilha | Permitido |
 | `/admin` e `/api/admin/access` | Negado | Negado | Permitido |
 | Escolher papel administrativo no cadastro | Negado | Negado | Negado |
 
@@ -47,13 +47,13 @@ O OpenAPI do Spring anuncia Bearer nas execuções/estados e no acesso administr
 2. O servidor redireciona para `/conta?next=<caminho interno conhecido>`.
 3. Cadastro, confirmação e login conservam o destino enquanto o visitante permanece nessa página.
 4. Login bem-sucedido faz navegação completa para o destino, revalidando a sessão no servidor.
-5. Sem destino, estudante vai ao catálogo de Backend e administrador vai a `/admin`.
+5. Sem destino, estudante vai a `/meu-aprendizado` e administrador vai a `/admin`.
 6. Estudante tentando `/admin` é encaminhado à página de acesso negado; a API administrativa retorna 403.
 7. Serviço indisponível encaminha à página de indisponibilidade, sem renderizar a aula. Sessão vencida durante nova execução leva de volta ao login preservando a aula.
 
 `safeReturnPath` aceita somente uma lista de páginas existentes: não aceita domínios externos, `//host`, caminhos de API ou segmentos codificados/desconhecidos. Apenas o caminho da página aparece em `next`; nenhuma senha, código, JWT ou cookie vai para a URL. Query de configuração e posição exata da reprodução não são persistidas por esse mecanismo.
 
-Quando a sessão é encerrada em outro dispositivo, uma aula já carregada pode continuar visível até nova navegação/execução; isso não autoriza novas chamadas ao backend. Imagens e código didático distribuídos ao navegador não são considerados conteúdo confidencial. O progresso persistente e a correção do quiz no servidor são a etapa 2, ainda pendente.
+Quando a sessão é encerrada em outro dispositivo, uma aula já carregada pode continuar visível até nova navegação/execução; isso não autoriza novas chamadas ao backend. Imagens e código didático distribuídos ao navegador não são considerados conteúdo confidencial. O progresso persistente e a correção do quiz no servidor já estão implementados na [etapa de aprendizado](learning.md), com ordem, pré-requisitos e uma trilha ativa por estudante.
 
 ## Área administrativa inicial
 
