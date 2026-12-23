@@ -4,6 +4,36 @@
 
 O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvolvimento por meio de simulações interativas. Professores podem conduzir exemplos ao vivo e estudantes podem revisar cada etapa. A landing page apresenta o catálogo por áreas e a rota `/como-funciona` explica a proposta. O catálogo de Backend em `/modulos/backend` oferece dez simulações funcionais; o módulo de IA oferece Biblioteca e Hamburgueria.
 
+## Retomada rápida — 23/12/2026
+
+**Onde paramos:** a área administrativa está completa (segundo fator, dashboard e gestão de contas) e publicada na `develop` até o commit `b05447f`. No último `git fetch` do dia, a `main` remota ainda estava em `058c486`: o merge é feito pelo responsável.
+
+**Foco dos próximos dias:** continuar o desenvolvimento do NARA Lab. Homologação e publicação estão **adiadas por decisão do responsável**; não iniciar SMTP real, HTTPS ou Coolify sem novo pedido.
+
+**Ordem sugerida, com escopo ainda a aprovar antes de implementar:**
+
+1. Testes automáticos no GitHub (CI) a cada pull request. Hoje não há `.github` e tudo roda manualmente.
+2. Módulo de Inteligência Artificial no padrão do Backend: trilha, quiz corrigido no servidor e progresso. Hoje tem só Biblioteca e Hamburgueria, sem avaliação. Definir antes as aulas, as questões e a regra de conclusão; seguir `docs/learning-extension.md`.
+
+**Pendências conhecidas:**
+
+- `frontend/app/conta/page.jsx` ainda diz que o progresso “será integrado em uma próxima etapa”, mas ele já existe.
+- Prazo de retenção de `admin_actions` e exclusão de contas não foram definidos.
+- Os contêineres locais eram de 19/12/2026, anteriores a estas entregas. Reconstruir após o merge, com o comando em “Instalação local”.
+- E-mails só foram verificados em SMTP de teste.
+
+**Decisões de 23/12/2026:**
+
+| Tema | Decisão |
+| --- | --- |
+| Segundo fator | Código por e-mail, só para `ADMIN`; sem aplicativo autenticador |
+| Swagger | Fica como está, acessível apenas na rede interna do Docker; não criar `compose.dev.yaml` |
+| Suspensão | Motivo é interno e não vai no e-mail; progresso e notas são mantidos |
+| Contas `ADMIN` | Não podem ser alteradas em `/admin/contas` |
+| Senha de confirmação errada | Responder `403`, nunca `401`: o BFF interpreta `401` como sessão inválida e desconecta a pessoa |
+
+**Forma de trabalho:** apresentar proposta e aguardar aprovação nas etapas maiores; escrever os testes antes; enviar prints de telas novas; commit e push para a `develop` somente quando solicitados; merge na `main` é do responsável. Migrações V1 a V4 já foram publicadas: não editar, criar a V5.
+
 ## Estado verificado — 23/12/2026
 
 Esta é a referência mais recente; em caso de divergência, prevalece sobre os registros datados de 19/12/2026 abaixo.
@@ -12,7 +42,7 @@ Esta é a referência mais recente; em caso de divergência, prevalece sobre os 
 - **Implementado:** dez aulas de Backend em trilha sequencial, progresso e quiz no servidor, “Meu aprendizado”, mapa interativo, contas reais, permissões e provisionamento do primeiro administrador. IA tem duas prévias sem avaliação; os outros seis módulos ainda não têm trilha.
 - **Verificado nesta data:** 50 testes gerais Java, 57 PostgreSQL, 32 Node, build do frontend e jornada Chromium passaram. As questões de `catalog.json` coincidem com as fontes do frontend. E-mails verificados em SMTP de teste, não em provedor real.
 - **Instalação local:** o banco estava no schema V2; o backend novo aplica a V3 e a V4 ao iniciar; a V3 encerra as sessões de administrador abertas sem segundo fator e a V4 não muda a situação de nenhuma conta. Atualizar backend e frontend juntos. A imagem do frontend em execução era anterior ao mapa e à nova marca, e o Mailpit estava parado. `docker compose --profile dev up --build -d` atualiza os serviços e preserva o volume.
-- **Git:** a `main` local acompanha `origin/develop`; após o pull de `origin/main` em 23/12/2026, está no merge `058c486`, que inclui todo o trabalho da `develop`. Conferir o destino antes de cada push. `AGENTS.md` é ignorado pelo Git e existe apenas localmente.
+- **Git:** a `main` local acompanha `origin/develop`; ambas estavam em `b05447f` ao fim de 23/12/2026. Conferir o destino antes de cada push. `AGENTS.md` é ignorado pelo Git e existe apenas localmente.
 - **Configuração por `.env`:** `backend/.env` e `frontend/.env` (opcionais, execução manual) seguem os respectivos `.env.example`; o `.env` da raiz é só do Compose. CORS, porta e Swagger do Spring são configuráveis, e `SPRING_API_URL` é lida em tempo de execução. Detalhes em `docs/authentication-implementation.md`.
 - **Dívida técnica:** `LearningService.java` concentra regras e SQL; `LearningCatalog` relê os cursos do banco a cada identificação de endpoint; não há CI. Separar o acesso a dados e usar cache dos snapshots imutáveis são sugestões, ainda não aprovadas nem implementadas.
 
@@ -149,7 +179,7 @@ A implementação opt-in de JWT/sessão está em `backend/src/main/java/lab/auth
 
 ## Permissões e acesso — etapa 1
 
-Catálogos públicos; as 12 páginas de aula validam sessão/papel no servidor e são dinâmicas. APIs de execução/estado exigem Bearer de LEARNER/ADMIN, com papéis atuais consultados no PostgreSQL por JwtAuthenticationConverter. BFF exige CSRF/origem em POST e encaminha somente JWT do servidor. `NARA_AUTH_ENABLED=false` não libera aulas. `/admin` e `/api/admin/access` exigem ADMIN e não contêm dashboard/gestão ainda; o bootstrap inicial foi posteriormente autorizado e está em `scripts/create-admin.sh`/`AdminBootstrap`, sem endpoint web. Retorno ao destino usa whitelist `access-policy.mjs`. `simulation-fetch.mjs` prepara CSRF e retorna ao login em 401. Ver `docs/access-control.md`. A etapa de aprendizado já entrega progresso e quiz persistentes; ver docs/learning.md.
+Catálogos públicos; as 12 páginas de aula validam sessão/papel no servidor e são dinâmicas. APIs de execução/estado exigem Bearer de LEARNER/ADMIN, com papéis atuais consultados no PostgreSQL por JwtAuthenticationConverter. BFF exige CSRF/origem em POST e encaminha somente JWT do servidor. `NARA_AUTH_ENABLED=false` não libera aulas. `/admin` e `/api/admin/access` exigem ADMIN com segundo fator (dashboard e gestão de contas em “Cronograma de referência”); o bootstrap inicial foi posteriormente autorizado e está em `scripts/create-admin.sh`/`AdminBootstrap`, sem endpoint web. Retorno ao destino usa whitelist `access-policy.mjs`. `simulation-fetch.mjs` prepara CSRF e retorna ao login em 401. Ver `docs/access-control.md`. A etapa de aprendizado já entrega progresso e quiz persistentes; ver docs/learning.md.
 
 Provisionamento administrativo: CLI lê JSON privado via stdin e reutiliza o encoder PBKDF2. Cria somente o primeiro ADMIN, confirmado por ação explícita do operador, com transação/advisory lock; repetições equivalentes não alteram conta e conflitos não promovem nem sobrescrevem credenciais. Script reconstrói backend e remove o JSON após sucesso. Nenhuma senha real está nos arquivos versionados.
 
@@ -180,7 +210,8 @@ Provisionamento administrativo: CLI lê JSON privado via stdin e reutiliza o enc
 3. Administração protegida. Prontos: bootstrap inicial de ADMIN, segundo fator por e-mail e auditoria do login administrativo. Também prontas: confirmação por senha em ações sensíveis e auditoria (`admin_actions`). Decisão: código por e-mail em vez de TOTP, somente para ADMIN; estudantes continuam em uma etapa.
 4. Dashboard por módulo e filtro de ano/semestre — concluído (`AdminDashboardService`, `frontend/app/admin`). Sem migração nem biblioteca de gráficos.
 5. Gestão de contas (pendente/ativa/suspensa, suspensão/reativação com motivo) e encerramento de sessões — concluída (`AdminAccountService`, `frontend/app/admin/contas`). Fora por decisão: excluir contas, promover administradores, editar dados do estudante e ações em massa.
-6. **Próximo trabalho** — homologação/publicação: SMTP real, HTTPS, Coolify, Docker, backup com restauração e teste em computador/celular.
+6. **Próximo trabalho** — continuidade do desenvolvimento; ver “Retomada rápida”.
+7. **Adiada** — homologação/publicação: SMTP real, HTTPS, Coolify, Docker, backup com restauração e teste em computador/celular.
 
 As seis semanas apresentadas são estimativa organizacional, sem datas comprometidas. Trabalhar uma funcionalidade por vez: definir regra, implementar, testar, documentar README/Javadocs/JSDoc e revisar. Não antecipar implementação das etapas seguintes só por constarem no planejamento. Preservar mudanças locais já existentes e não criar commit/push sem solicitação.
 

@@ -110,7 +110,7 @@ A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional 
 
 ## Passos futuros
 
-Homologação com SMTP real, HTTPS, backup e Coolify. O projeto final será planejado separadamente, inicialmente como frontend.
+A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. O projeto final será planejado separadamente, inicialmente como frontend.
 
 ## Créditos
 
