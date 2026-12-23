@@ -74,7 +74,7 @@ abstract class AccountsIntegrationBase {
     }
     private void delivered(String title,String plain,String rich) {
         sent++; subject=title; text=plain; html=rich;
-        var matcher=Pattern.compile("\\b[0-9]{6}\\b").matcher(plain); assertTrue(matcher.find()); code=matcher.group();
+        var matcher=Pattern.compile("\\b[0-9]{6}\\b").matcher(plain); code=matcher.find() ? matcher.group() : null; // Avisos não têm código.
     }
     AuthService.Credentials registered(String email) {
         service.register("Pessoa teste",email,"Senha123!"); service.verify(email,code); return signIn(email,"Senha123!");

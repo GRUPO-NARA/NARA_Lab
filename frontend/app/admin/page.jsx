@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import SiteHeader from '../site-header';
 import { requirePageAccess } from '../lib/page-access.mjs';
-import { protectedBackend, WebAuthError } from '../lib/auth-server.mjs';
+import { readAdmin } from '../lib/admin-data.mjs';
+import AdminNav from './admin-nav';
 import { dashboardPath } from '../lib/access-policy.mjs';
 import '../landing.css';
 import './admin.css';
@@ -12,20 +12,12 @@ export const metadata = { title: 'Administração', robots: { index: false, foll
 
 const periodLabel = period => { const [year, semester] = period.split('-'); return `${year} · ${semester}º semestre`; };
 
-async function loadDashboard(period) {
-  try {
-    const response = await protectedBackend(dashboardPath(period));
-    return response.ok ? await response.json() : null;
-  } catch (error) {
-    if (error instanceof WebAuthError && error.status === 401) redirect('/conta?next=%2Fadmin');
-    return null;
-  }
-}
 /** Indicadores agregados, calculados no Spring; exige sessão administrativa com segundo fator. */
 export default async function AdminPage({ searchParams }) {
   await requirePageAccess('/admin', true);
-  const data = await loadDashboard((await searchParams).periodo);
+  const data = await readAdmin(dashboardPath((await searchParams).periodo), '/admin');
   return <div className="landing"><SiteHeader /><main className="admin-page">
+    <AdminNav current="/admin" />
     <header className="admin-intro">
       <div><h1>Administração</h1><p>Como os estudantes avançam nas trilhas. Somente totais, sem dados pessoais.</p></div>
       {data && <form className="admin-filter" action="/admin">

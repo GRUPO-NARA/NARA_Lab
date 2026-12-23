@@ -57,7 +57,7 @@ Quando a sessão é encerrada em outro dispositivo, uma aula já carregada pode 
 
 ## Dashboard administrativo
 
-`/admin` mostra totais de estudantes, sem nomes ou e-mails, e não permite gerir contas nesta etapa. A página é montada no servidor: o Next.js consulta `GET /internal/admin/dashboard?period=2026-1` no Spring, que exige `ADMIN` com segundo fator. Não há rota pública equivalente no BFF. `/api/admin/access` continua confirmando a permissão.
+`/admin` mostra totais de estudantes, sem nomes ou e-mails. A página é montada no servidor: o Next.js consulta `GET /internal/admin/dashboard?period=2026-1` no Spring, que exige `ADMIN` com segundo fator. Não há rota pública equivalente no BFF. `/api/admin/access` continua confirmando a permissão.
 
 | Indicador | Regra |
 | --- | --- |
@@ -70,13 +70,36 @@ Quando a sessão é encerrada em outro dispositivo, uma aula já carregada pode 
 
 Módulos sem trilha avaliativa, como Inteligência Artificial, aparecem como “sem acompanhamento”, sem zeros. Evolução por período de atividade ainda não existe. Um período com poucos estudantes pode permitir deduzir a situação de uma pessoa, mesmo sem nomes.
 
-O bootstrap controlado da primeira conta administrativa já está disponível por CLI local. O [segundo fator por e-mail](authentication-implementation.md#segundo-fator-do-administrador) e a auditoria do login administrativo também. A gestão de contas permanece nas próximas etapas. Não há endpoint público de promoção de papel. Os testes atribuem/removem `ADMIN` diretamente apenas em um banco temporário isolado para verificar as regras.
+## Gestão de contas
+
+`/admin/contas` lista contas com busca e filtro; `/admin/contas/<id>` mostra sessões abertas e histórico. Exige `ADMIN` com segundo fator.
+
+| Situação | Regra |
+| --- | --- |
+| Pendente | E-mail ainda não confirmado |
+| Ativa | E-mail confirmado e sem suspensão |
+| Suspensa | `users.suspended_at` preenchido; prevalece sobre as demais |
+
+- **Suspender** encerra as sessões na mesma transação e bloqueia login, renovação e qualquer JWT já emitido. Progresso e notas são mantidos, e a pessoa continua nos totais do dashboard.
+- **Reativar** libera novo login; sessões antigas continuam encerradas. Recuperar a senha não reativa a conta.
+- As duas ações exigem motivo e a senha do administrador, com limite de vinte confirmações por quinze minutos. Encerrar sessões exige apenas confirmação na tela.
+- **Contas `ADMIN` são protegidas:** aparecem na lista, mas não podem ser alteradas, inclusive a própria.
+- O login só informa a suspensão a quem acertou a senha (`403 ACCOUNT_SUSPENDED`).
+- O estudante recebe um aviso por e-mail **sem o motivo**. Falha de envio não desfaz a ação e é informada na tela. Endereços nunca confirmados não recebem aviso.
+- `admin_actions` registra administrador, conta, ação, motivo e data na mesma transação: sem registro, a ação é desfeita. A tela mostra as últimas cinquenta. Não há prazo de retenção definido, e contas com histórico não podem ser excluídas do banco sem antes decidir o destino desse registro.
+
+A busca usa o endereço da página (`?busca=`); um proxy que registre URLs completas gravará nomes ou e-mails pesquisados. As sessões mostram somente início e validade: aparelho, navegador e IP não são coletados. Excluir contas, promover administradores, editar dados do estudante e ações em massa ficaram fora desta etapa.
+
+## Provisionamento e testes
+
+O bootstrap controlado da primeira conta administrativa já está disponível por CLI local. O [segundo fator por e-mail](authentication-implementation.md#segundo-fator-do-administrador) e a auditoria do login administrativo também. Não há endpoint público de promoção de papel. Os testes atribuem/removem `ADMIN` diretamente apenas em um banco temporário isolado para verificar as regras.
 
 ## Verificação
 
 - Testes de contrato das simulações que usam Spring completo recebem identidade de teste `LEARNER` explicitamente. Isso não cria conta ou bypass em execução normal.
 - `AccessWithoutAccountsTest` comprova que desabilitar contas não abre simulações nem administração.
 - `AuthIntegrationTest` usa PostgreSQL real e testa as operações protegidas, conta pendente, estudante/admin, papel ausente/reservado, cabeçalho forjado, remoção de papel sem renovar JWT e sessão revogada, além dos fluxos de autenticação anteriores.
+- `AdminAccountsIntegrationTest` testa a gestão de contas: suspensão, reativação, proteção de administradores, sessões, auditoria, avisos, busca e paginação.
 - `AdminDashboardIntegrationTest` testa as regras da tabela acima, o acesso, a virada de semestre em Brasília e a ausência de dados pessoais.
 - `AdminMfaIntegrationTest` testa o segundo fator: ausência de sessão só com a senha, tentativas, expiração, reenvio, reuso, papel concedido a sessão sem código, migração e mensagens.
 - Testes Node de `access-policy` verificam retorno seguro e regras de papel.

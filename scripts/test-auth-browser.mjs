@@ -242,6 +242,43 @@ try {
   assert.equal(await stat('Totais de estudantes', 'Cadastrados').innerText(), '12');
   assert.equal(await page.getByLabel('Período de cadastro', { exact: true }).inputValue(), '2026-1');
   assert.equal((await page.content()).includes('ficticio1@'), false, 'Página não recebe dados pessoais.');
+  // Estudante isolado com a mesma senha do teste, conectado em dois dispositivos.
+  const studentEmail = 'aluna@example.com';
+  await db.query(`WITH person AS (INSERT INTO users(id,name,email,password_hash,email_verified) SELECT gen_random_uuid(),'Aluna Fictícia',$1,password_hash,true FROM users WHERE id=$2 RETURNING id)
+    INSERT INTO user_roles SELECT id,'LEARNER' FROM person`, [studentEmail, uid]);
+  async function studentDevice() {
+    const device = await browser.newContext(); const { csrfToken } = await (await device.request.get(`${origin}/api/auth/csrf`)).json();
+    return { device, response: await device.request.post(`${origin}/api/auth/login`, { data: { email: studentEmail, password }, headers: { Origin: origin, 'X-CSRF-Token': csrfToken } }) };
+  }
+  const signedIn = async device => (await device.request.get(`${origin}/api/auth/me`)).status();
+  const [laptop, phone] = [await studentDevice(), await studentDevice()]; assert.equal(laptop.response.status(), 200); assert.equal(phone.response.status(), 200);
+  await page.getByRole('link', { name: 'Contas', exact: true }).click();
+  await page.getByRole('heading', { name: 'Contas', exact: true }).waitFor(); await page.getByText('42 contas encontradas', { exact: true }).waitFor();
+  await page.getByLabel('Nome ou e-mail', { exact: true }).fill('aluna@'); await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await page.getByText('1 conta encontrada', { exact: true }).waitFor(); await page.getByRole('link', { name: 'Aluna Fictícia', exact: true }).click();
+  await page.getByRole('heading', { name: 'Aluna Fictícia', exact: true }).waitFor(); assert.equal(await page.locator('.admin-sessions li').count(), 2);
+  const accountUrl = page.url(); const accountId = accountUrl.split('/').at(-1);
+  assert.equal((await context.request.post(`${origin}/api/admin/accounts/${accountId}/suspend`, { data: { password, reason: 'x' }, headers: { Origin: origin } })).status(), 403, 'Ação exige CSRF.');
+  await page.locator('.admin-sessions li').first().getByRole('button').click(); await page.getByRole('dialog').getByRole('button', { name: 'Encerrar sessão', exact: true }).click();
+  await page.getByText('Sessão encerrada.', { exact: true }).waitFor(); await page.waitForFunction(() => document.querySelectorAll('.admin-sessions li').length === 1);
+  assert.deepEqual([await signedIn(laptop.device), await signedIn(phone.device)].sort(), [200, 401]);
+  const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Suspender conta', exact: true }).click(); await dialog.getByLabel('Motivo', { exact: true }).fill('Compartilhou a senha com outra pessoa.');
+  await dialog.getByLabel('Sua senha de administrador', { exact: true }).fill('Errada123!'); await dialog.getByRole('button', { name: 'Suspender conta', exact: true }).click();
+  await dialog.getByText('Senha incorreta. Nenhuma alteração foi feita.', { exact: true }).waitFor();
+  await dialog.getByLabel('Sua senha de administrador', { exact: true }).fill(password); await dialog.getByRole('button', { name: 'Suspender conta', exact: true }).click();
+  await page.getByText('Conta suspensa e sessões encerradas. O estudante foi avisado por e-mail.', { exact: true }).waitFor();
+  await page.getByText('Compartilhou a senha com outra pessoa.', { exact: true }).waitFor(); assert.ok(mailboxes.has(studentEmail));
+  assert.deepEqual([await signedIn(laptop.device), await signedIn(phone.device)], [401, 401]);
+  const refused = (await studentDevice()).response; assert.equal(refused.status(), 403); assert.equal((await refused.json()).code, 'ACCOUNT_SUSPENDED');
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const url of [accountUrl, `${origin}/admin/contas`]) { await page.goto(url); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Contas cabem no celular.'); }
+  await page.setViewportSize({ width: 1280, height: 720 }); await page.goto(accountUrl);
+  await page.getByRole('button', { name: 'Reativar conta', exact: true }).click(); await dialog.getByLabel('Motivo', { exact: true }).fill('Senha trocada.');
+  await dialog.getByLabel('Sua senha de administrador', { exact: true }).fill(password); await dialog.getByRole('button', { name: 'Reativar conta', exact: true }).click();
+  await page.getByText('Conta reativada. O estudante foi avisado por e-mail.', { exact: true }).waitFor(); assert.equal((await studentDevice()).response.status(), 200);
+  await page.goto(`${origin}/admin/contas/${uid}`); await page.getByText('Contas administrativas são apenas exibidas', { exact: false }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Suspender conta' }).count(), 0);
   await db.query("DELETE FROM users WHERE email LIKE 'ficticio%'");
   await db.query("DELETE FROM user_roles WHERE user_id=$1 AND role='ADMIN'", [uid]);
   assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 403);
@@ -268,6 +305,12 @@ try {
   assert.deepEqual(Object.keys(publicBody), ['user']);
   await page.goto(`${origin}/conta`);
   await page.getByRole('heading', { name: 'Olá, Bruno teste.' }).waitFor();
+  await page.getByRole('button', { name: 'Alterar senha', exact: true }).click();
+  await page.getByLabel('Senha atual', { exact: true }).fill('Errada123!'); await page.getByLabel('Nova senha', { exact: true }).fill('NovaSenha456!');
+  await page.getByRole('button', { name: 'Alterar senha e sair', exact: true }).click(); await page.getByRole('alert').filter({ hasText: /senha/i }).waitFor();
+  assert.equal((await context.request.get(`${origin}/api/auth/me`)).status(), 200, 'Errar a senha atual não encerra a sessão.');
+  await page.getByText('Senha atual incorreta. Nenhuma alteração foi feita.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Voltar à conta', exact: true }).click();
   await page.getByRole('button', { name: 'Sair de todos os dispositivos' }).click();
   await page.getByRole('heading', { name: 'Entrar na plataforma' }).waitFor();
   assert.equal((await context.request.get(`${origin}/api/auth/me`)).status(), 401);
@@ -308,7 +351,7 @@ try {
   await page.getByRole('heading', { name: 'Entrar na plataforma' }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(pageErrors, []);
-  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, segundo fator administrativo, dashboard com filtro de período, recuperação de senha, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, avanço sequencial/quiz no servidor/progresso em outro dispositivo, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
+  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, segundo fator administrativo, dashboard com filtro de período, gestão de contas, recuperação de senha, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, avanço sequencial/quiz no servidor/progresso em outro dispositivo, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
 } catch (error) {
   // Erros do teste são asserções; não imprimir respostas de autenticação ou ambientes completos.
   console.error('Teste HTTP/navegador falhou:', error.message);

@@ -42,7 +42,7 @@ Limitação: a recuperação de senha usa o mesmo e-mail. Quem controla a caixa 
 
 ## Mensagens de e-mail
 
-`AccountMail` envia confirmação, redefinição de senha e código administrativo em texto e HTML, sem links nem imagens remotas. O código nunca aparece no assunto. O nome é escapado no HTML e não é usado na confirmação de cadastro, pois foi digitado por alguém ainda não verificado. A data segue o horário de Brasília. A mensagem de redefinição informa que as sessões serão encerradas e o progresso, mantido.
+`AccountMail` envia confirmação, redefinição de senha e código administrativo em texto e HTML, sem links nem imagens remotas. O código nunca aparece no assunto. O nome é escapado no HTML e não é usado na confirmação de cadastro, pois foi digitado por alguém ainda não verificado. A data segue o horário de Brasília. A mensagem de redefinição informa que as sessões serão encerradas e o progresso, mantido. Os avisos de suspensão e reativação usam o mesmo modelo, sem código e sem o motivo.
 
 ## Endpoints públicos do BFF
 
@@ -57,15 +57,17 @@ Base: próprio domínio da aplicação. Todas as respostas usam `Cache-Control: 
 | POST `/api/auth/login` | `{email,password}` | Estudante: 200 `{user:{id,name,email,roles}}` e cookie opaco. Administrador: 200 `{mfaRequired:true}`, sem sessão |
 | POST `/api/auth/verify-admin-login` | `{code}` | 200 `{user:{id,name,email,roles}}` e cookie opaco |
 | POST `/api/auth/resend-admin-code` | `{}` | 202 `{message}`; o código anterior deixa de valer |
+| POST `/api/admin/accounts/<id>/suspend` e `/reactivate` | `{password,reason}` | 200 `{message,notice}`; ver [gestão de contas](access-control.md#gestão-de-contas) |
+| POST `/api/admin/accounts/<id>/sessions/<sid>/end` e `/sessions/end-all` | `{}` | 200 `{message}` |
 | POST `/api/auth/refresh` | `{}` | 200 `{message}`; renovação também é automática |
 | GET `/api/auth/me` | — | 200 `{user:{id,name,email,roles}}` |
 | POST `/api/auth/logout` | `{}` | 200 `{message}`; revoga e apaga cookies; aceita sessão já encerrada |
 | POST `/api/auth/logout-all` | `{}` | 200 `{message}`; revoga todas e apaga cookies atuais |
 | POST `/api/auth/forgot-password` | `{email}` | 202 `{message}` genérica |
 | POST `/api/auth/reset-password` | `{email,code,password}` | 200 `{message}`; revoga sessões |
-| POST `/api/auth/change-password` | `{currentPassword,password}` | 200 `{message}`; exige sessão e senha atual, revoga todas |
+| POST `/api/auth/change-password` | `{currentPassword,password}` | 200 `{message}`; exige sessão e senha atual, revoga todas. Senha atual errada: 403 `INVALID_PASSWORD`, sem encerrar a sessão |
 
-Erros têm `{code,message}`. Principais status: 400 entrada/código inválido; 401 credenciais, conta pendente ou sessão inválidas; 403 origem/CSRF; 404 operação inexistente; 413 corpo acima de 16 KiB; 415 conteúdo diferente de JSON; 429 excesso de tentativas; 503 serviço desabilitado/indisponível. O frontend não expõe stack trace nem encaminha o objeto interno de credenciais. A tela `/conta` oferece cadastro, confirmação, login, recuperação, troca de senha e logout atual/global.
+Erros têm `{code,message}`. Principais status: 400 entrada/código inválido; 401 credenciais, conta pendente ou sessão inválidas; 403 origem/CSRF, conta suspensa ou senha de confirmação incorreta; 404 operação inexistente; 413 corpo acima de 16 KiB; 415 conteúdo diferente de JSON; 429 excesso de tentativas; 503 serviço desabilitado/indisponível. O frontend não expõe stack trace nem encaminha o objeto interno de credenciais. A tela `/conta` oferece cadastro, confirmação, login, recuperação, troca de senha e logout atual/global.
 
 ## Endpoints internos e documentação OpenAPI
 
@@ -75,7 +77,7 @@ O Spring oferece as mesmas operações em `/internal/auth/<ação>`, exceto `csr
 
 ## Banco e isolamento
 
-Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. `V3__admin_email_second_factor.sql` acrescenta o segundo fator e `admin_auth_events`. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
+Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. `V3__admin_email_second_factor.sql` acrescenta o segundo fator e `admin_auth_events`; `V4__account_management.sql`, a suspensão e `admin_actions`. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
 
 O bootstrap Docker cria `nara_backend` e `nara_bff`, sem privilégios de superusuário. O backend possui as tabelas/migrações. O BFF recebe apenas SELECT/INSERT/UPDATE/DELETE em `web_sessions`. O papel do banco não representa aluno/professor/administrador da plataforma. Em PostgreSQL externo, criar os papéis/permissões equivalentes; o grant automático da migração considera o nome `nara_bff`. Não apontar testes para banco de produção.
 
@@ -154,7 +156,7 @@ Integração com PostgreSQL 16 instalado localmente, sem Docker (cria uma instâ
 ./scripts/test-auth-integration.sh
 ```
 
-Os testes `AuthIntegrationTest`, `AdminMfaIntegrationTest` e `AdminDashboardIntegrationTest` são executados apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usam SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
+Os testes `AuthIntegrationTest`, `AdminMfaIntegrationTest`, `AdminDashboardIntegrationTest` e `AdminAccountsIntegrationTest` são executados apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usam SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
 
 ```bash
 # Depois de instalar @playwright/test e seu Chromium no ambiente de desenvolvimento:

@@ -69,7 +69,7 @@ public class AuthConfiguration {
             try {
                 var sid=java.util.UUID.fromString(jwt.getClaimAsString("sid"));
                 var uid=java.util.UUID.fromString(jwt.getSubject());
-                boolean active=Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.user_id=? AND revoked_at IS NULL AND expires_at>now() AND u.email_verified)",Boolean.class,sid,uid));
+                boolean active=Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM auth_sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.user_id=? AND revoked_at IS NULL AND expires_at>now() AND u.email_verified AND u.suspended_at IS NULL)",Boolean.class,sid,uid));
                 return active ? OAuth2TokenValidatorResult.success() : invalid();
             } catch(IllegalArgumentException ex) { return invalid(); }
         };

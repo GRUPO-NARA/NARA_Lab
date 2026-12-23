@@ -88,7 +88,9 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         assertThrows(AuthFailure.class,()->service.resetPassword("reset@example.com",reset,"OutraSenha123!"));
         assertThrows(AuthFailure.class,()->service.login("reset@example.com","Senha123!"));
         var b=signIn("reset@example.com","OutraSenha123!");
-        assertThrows(AuthFailure.class,()->service.changePassword(b.user().id(),"errada","NovaSenha456!"));
+        // 403 e não 401: o BFF interpreta 401 como sessão inválida e desconectaria quem apenas errou a senha atual.
+        var wrong=assertThrows(AuthFailure.class,()->service.changePassword(b.user().id(),"errada","NovaSenha456!"));
+        assertEquals(403,wrong.status); assertEquals("INVALID_PASSWORD",wrong.code);
         decoder.decode(b.accessToken()); service.changePassword(b.user().id(),"OutraSenha123!","NovaSenha456!");
         assertThrows(JwtException.class,()->decoder.decode(b.accessToken())); service.login("reset@example.com","NovaSenha456!");
     }

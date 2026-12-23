@@ -5,7 +5,7 @@ export const learningPages = new Set([
   '/modulos/backend/dto-escolar', '/modulos/backend/validacao-e-erros', '/modulos/backend/persistencia-jpa',
   '/modulos/backend/spring-security', '/modulos/inteligencia-artificial/biblioteca', '/modulos/inteligencia-artificial/hamburgueria'
 ]);
-const destinations = new Set([...learningPages, '/modulos/backend', '/modulos/inteligencia-artificial', '/admin', '/meu-aprendizado']);
+const destinations = new Set([...learningPages, '/modulos/backend', '/modulos/inteligencia-artificial', '/admin', '/admin/contas', '/meu-aprendizado']);
 /** Lista exata bloqueia URLs externas, caminhos codificados e retorno para endpoints de API. */
 export function safeReturnPath(value) { return typeof value === 'string' && destinations.has(value) ? value : null; }
 export const canLearn = user => Array.isArray(user?.roles) && user.roles.some(role => role === 'LEARNER' || role === 'ADMIN');
@@ -25,6 +25,18 @@ export function learningRouteAllowed(path, method) {
 export function dashboardPath(period) {
   return `/internal/admin/dashboard${typeof period === 'string' && /^\d{4}-[12]$/.test(period) ? `?period=${period}` : ''}`;
 }
+const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+const adminReads = new RegExp(`^/internal/admin/(access|dashboard(\\?period=\\d{4}-[12])?|accounts(\\?[A-Za-z0-9=&%+._*-]+|/${uuid})?)$`);
+const adminActions = new RegExp(`^/internal/admin/accounts/${uuid}/(suspend|reactivate|sessions/end-all|sessions/${uuid}/end)$`);
 export function adminRouteAllowed(path, method) {
-  return method === 'GET' && /^\/internal\/admin\/(access|dashboard(\?period=\d{4}-[12])?)$/.test(path);
+  return (method === 'GET' && adminReads.test(path)) || (method === 'POST' && adminActions.test(path));
 }
+/** Converte os filtros da página; valores desconhecidos são ignorados e o texto é sempre codificado. */
+export function accountsPath({ busca, situacao, pagina } = {}) {
+  const query = new URLSearchParams();
+  if (typeof busca === 'string' && busca.trim()) query.set('search', busca.trim().slice(0, 254));
+  if (['PENDING', 'ACTIVE', 'SUSPENDED'].includes(situacao)) query.set('status', situacao);
+  if (typeof pagina === 'string' && /^[1-9]\d{0,4}$/.test(pagina)) query.set('page', pagina);
+  return `/internal/admin/accounts${query.size ? `?${query}` : ''}`;
+}
+export const accountPath = id => `/internal/admin/accounts/${id}`;

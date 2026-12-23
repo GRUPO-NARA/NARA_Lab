@@ -39,7 +39,7 @@ public class AuthService {
     public record Credentials(String accessToken,String refreshToken,Instant accessExpiresAt,Instant expiresAt,PublicUser user) implements LoginResult {
         @Override public String toString() { return "Credentials[REDACTED]"; }
     }
-    private record Account(UUID id,String name,String email,String passwordHash,boolean verified) {}
+    private record Account(UUID id,String name,String email,String passwordHash,boolean verified,boolean suspended) {}
     private final JdbcTemplate db;
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
@@ -55,7 +55,7 @@ public class AuthService {
         dummyHash=passwords.encode(UUID.randomUUID().toString());
     }
     private Account map(ResultSet r,int index) throws SQLException {
-        return new Account(r.getObject("id",UUID.class),r.getString("name"),r.getString("email"),r.getString("password_hash"),r.getBoolean("email_verified"));
+        return new Account(r.getObject("id",UUID.class),r.getString("name"),r.getString("email"),r.getString("password_hash"),r.getBoolean("email_verified"),r.getTimestamp("suspended_at")!=null);
     }
     private Account account(String email) {
         return db.query("SELECT * FROM users WHERE email=? FOR UPDATE",this::map,normalize(email)).stream().findFirst().orElse(null);
@@ -103,7 +103,8 @@ public class AuthService {
     }
     public void changePassword(UUID uid,String current,String replacement) {
         validatePassword(replacement); var user=account(uid); limit("change",user.email(),5);
-        if(!passwords.matches(current,user.passwordHash())) throw AuthFailure.denied();
+        // 403: a sessão continua válida; 401 faria o BFF desconectar quem apenas digitou errado.
+        if(!passwords.matches(current,user.passwordHash())) throw new AuthFailure(403,"INVALID_PASSWORD","Senha atual incorreta. Nenhuma alteração foi feita.");
         replacePassword(user,replacement);
     }
     private void replacePassword(Account user,String password) {
@@ -111,11 +112,12 @@ public class AuthService {
         db.update("DELETE FROM email_challenges WHERE user_id=?",user.id());
         revokeAll(user.id());
     }
-    /** Não distingue conta ausente, senha incorreta ou cadastro ainda não confirmado. */
+    /** Não distingue conta ausente, senha incorreta ou cadastro ainda não confirmado. A suspensão só é informada a quem acertou a senha. */
     public LoginResult login(String email,String password) {
         limit("login",email,10); var user=account(email);
         boolean matches=passwords.matches(password,user==null ? dummyHash : user.passwordHash());
         if(user==null || !matches || !user.verified()) throw AuthFailure.denied();
+        requireNotSuspended(user);
         if(!isAdmin(user.id())) return openSession(user,false);
         String ticket=opaque(); sendAdminCode(user,ticket);
         return new AdminChallenge(true,ticket,clock.instant().plus(Duration.ofMinutes(10)));
@@ -125,7 +127,7 @@ public class AuthService {
         var user=ticketOwner(ticket); limit("admin-verify",user.email(),10);
         if(!consumeChallenge(user,"ADMIN_LOGIN",code)) { audit(user,"CODE_REJECTED"); throw invalidCode(); }
         if(!user.verified() || !isAdmin(user.id())) throw AuthFailure.denied();
-        audit(user,"LOGIN_SUCCEEDED");
+        requireNotSuspended(user); audit(user,"LOGIN_SUCCEEDED");
         return openSession(user,true);
     }
     /** Mantém o pedido e substitui o código anterior, inclusive a contagem de tentativas. */
@@ -140,6 +142,9 @@ public class AuthService {
         var user=account(found.getFirst());
         if(db.queryForList(owner,UUID.class,hash(ticket)).isEmpty()) throw invalidCode();
         return user;
+    }
+    private static void requireNotSuspended(Account user) {
+        if(user.suspended()) throw new AuthFailure(403,"ACCOUNT_SUSPENDED","Sua conta está suspensa. Fale com a equipe responsável pelo NARA Lab.");
     }
     private boolean isAdmin(UUID id) { return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM user_roles WHERE user_id=? AND role='ADMIN')",Boolean.class,id)); }
     private void audit(Account user,String event) { db.update("INSERT INTO admin_auth_events(user_id,event) VALUES (?,?)",user.id(),event); }
@@ -160,7 +165,7 @@ public class AuthService {
         var row=rows.getFirst(); UUID sid=(UUID)row.get("session_id");
         Instant expiry=((java.sql.Timestamp)row.get("expires_at")).toInstant();
         if(row.get("used_at")!=null) { revoke(sid); throw AuthFailure.denied(); }
-        if(row.get("revoked_at")!=null || !expiry.isAfter(clock.instant()) || !((java.sql.Timestamp)row.get("session_expires_at")).toInstant().isAfter(clock.instant()) || !user.verified()) throw AuthFailure.denied();
+        if(row.get("revoked_at")!=null || !expiry.isAfter(clock.instant()) || !((java.sql.Timestamp)row.get("session_expires_at")).toInstant().isAfter(clock.instant()) || !user.verified() || user.suspended()) throw AuthFailure.denied();
         db.update("UPDATE refresh_tokens SET used_at=now() WHERE token_hash=?",digest);
         return issue(user,sid,expiry);
     }

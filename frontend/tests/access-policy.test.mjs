@@ -31,3 +31,16 @@ test('filtro do dashboard aceita somente ano e semestre e não monta outra rota 
   assert.equal(adminRouteAllowed(dashboardPath(), 'POST'), false);
   for (const path of ['/internal/admin/other', '/internal/admin/dashboard/../access', '/internal/admin/dashboard?period=x']) assert.equal(adminRouteAllowed(path, 'GET'), false);
 });
+
+test('gestão de contas aceita somente rotas e filtros conhecidos', async () => {
+  const { accountsPath, adminRouteAllowed } = await import('../app/lib/access-policy.mjs');
+  const base = '/internal/admin/accounts', id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  assert.equal(accountsPath({}), base);
+  assert.equal(accountsPath({ busca: ' ana&x=1 ', situacao: 'SUSPENDED', pagina: '2' }), `${base}?search=ana%26x%3D1&status=SUSPENDED&page=2`);
+  assert.equal(accountsPath({ busca: ['a'], situacao: 'OUTRA', pagina: '-1' }), base);
+  for (const path of [base, accountsPath({ busca: 'ana' }), `${base}/${id}`]) assert.equal(adminRouteAllowed(path, 'GET'), true);
+  for (const action of ['suspend', 'reactivate', 'sessions/end-all', `sessions/${id}/end`]) {
+    assert.equal(adminRouteAllowed(`${base}/${id}/${action}`, 'POST'), true); assert.equal(adminRouteAllowed(`${base}/${id}/${action}`, 'GET'), false);
+  }
+  for (const path of [base, `${base}/${id}`, `${base}/${id}/delete`, `${base}/${id}/suspend/x`, `${base}/../auth/login`, `${base}/${id}/sessions/../suspend`]) assert.equal(adminRouteAllowed(path, 'POST'), false);
+});
