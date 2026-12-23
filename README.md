@@ -63,7 +63,7 @@ docker compose --profile dev up --build -d
 
 Crie a conta, confirme o código recebido no Mailpit e entre. O Compose executa frontend, backend e PostgreSQL; backend e banco ficam na rede interna. Atualizações usam o mesmo comando `up --build`, preservando o volume. **Não use `down -v` para reiniciar uma instalação com dados que deseja manter.**
 
-Sem configuração de contas (`NARA_AUTH_ENABLED=false`), os processos e o catálogo podem iniciar, mas aulas e progresso permanecem bloqueados. Execução manual, SMTP real, HTTPS e Coolify estão no [guia de autenticação e operação](docs/authentication-implementation.md).
+Sem configuração de contas (`NARA_AUTH_ENABLED=false`), os processos e o catálogo podem iniciar, mas aulas e progresso permanecem bloqueados. Para execução manual, há modelos em `backend/.env.example` e `frontend/.env.example`. Variáveis, SMTP real, HTTPS e Coolify estão no [guia de autenticação e operação](docs/authentication-implementation.md).
 
 ## Contas e acesso
 
@@ -106,7 +106,7 @@ node --test frontend/tests/*.test.mjs
 ./scripts/test-auth-integration.sh
 ```
 
-A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. Nesta entrega passaram 50 testes gerais Java, 21 testes PostgreSQL, 27 testes Node, build e jornada no Chromium.
+A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. Em 23/12/2026 passaram 50 testes gerais Java, 21 testes PostgreSQL, 30 testes Node e o build do frontend. A jornada no Chromium passou em 19/12/2026 e não foi repetida nessa verificação.
 
 ## Passos futuros
 

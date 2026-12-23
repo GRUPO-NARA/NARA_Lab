@@ -1,6 +1,6 @@
 # Contas reais, JWT e sessão
 
-Esta implementação é independente da simulação didática de Spring Security. Contas reais usam e-mail confirmado, senha e papel `LEARNER` atribuído no servidor. Nenhum formulário permite escolher administrador. Os catálogos permanecem públicos; abrir/executar aulas exige conta confirmada e papel LEARNER ou ADMIN. Veja [Permissões e acesso](access-control.md). A trilha do Backend já vincula visualização, quiz, notas e conclusão à conta, conforme [Aprendizado](learning.md). O mapa visual ainda é uma entrega futura.
+Esta implementação é independente da simulação didática de Spring Security. Contas reais usam e-mail confirmado, senha e papel `LEARNER` atribuído no servidor. Nenhum formulário permite escolher administrador. Os catálogos permanecem públicos; abrir/executar aulas exige conta confirmada e papel LEARNER ou ADMIN. Veja [Permissões e acesso](access-control.md). A trilha do Backend já vincula visualização, quiz, notas e conclusão à conta, conforme [Aprendizado](learning.md). O mapa visual do Backend já está implementado, conforme [Interface](interface.md).
 
 ## Como a sessão funciona
 
@@ -93,7 +93,25 @@ As credenciais do bootstrap só são aplicadas ao criar volume vazio. Trocar um 
 | Next.js | `NARA_AUTH_ENABLED=true`, `SPRING_API_URL` interno, `BFF_DATABASE_URL` PostgreSQL ou `_FILE`, `BFF_INTERNAL_SECRET` ou `_FILE`, `WEB_SESSION_KEY` ou `_FILE` (32 bytes Base64), `APP_ORIGIN` exata |
 | SMTP | `SMTP_USER`, `SMTP_PASSWORD` ou `_FILE` se o provedor exigir; `SMTP_STARTTLS=true`. A implementação exige STARTTLS com verificação da identidade do servidor, não SMTPS implícito na porta 465. |
 
-Configurar o mesmo segredo BFF nos dois serviços. Chaves e conexões são lidas em runtime, nunca em `NEXT_PUBLIC_*` ou argumentos de build. `SPRING_API_URL` agora é lido em cada chamada; o rewrite genérico foi removido. O proxy das simulações aceita somente caminhos/métodos existentes. Catálogos são públicos; execução e estados exigem sessão, com JWT encaminhado pelo servidor e CSRF/origem verificados em POST. Não encaminha cookies ou Authorization arbitrário do browser. Em execução manual, o `.env` da raiz não é carregado automaticamente pelo Maven/Next: fornecer explicitamente as variáveis correspondentes a cada processo; Docker Compose já faz isso.
+Configurar o mesmo segredo BFF nos dois serviços. Chaves e conexões são lidas em runtime, nunca em `NEXT_PUBLIC_*` ou argumentos de build. `SPRING_API_URL` agora é lido em cada chamada; o rewrite genérico foi removido. O proxy das simulações aceita somente caminhos/métodos existentes. Catálogos são públicos; execução e estados exigem sessão, com JWT encaminhado pelo servidor e CSRF/origem verificados em POST. Não encaminha cookies ou Authorization arbitrário do browser.
+
+### Arquivos `.env`
+
+| Arquivo | Quem lê | Modelo |
+| --- | --- | --- |
+| `.env` na raiz | Somente o Docker Compose | `.env.example` |
+| `backend/.env` | Spring, quando o diretório de trabalho é `backend/` | `backend/.env.example` |
+| `frontend/.env` | Next.js, em execução manual | `frontend/.env.example` |
+
+Copiar o modelo e reiniciar o processo após alterar valores. Variáveis de ambiente do sistema têm prioridade sobre os arquivos. Os arquivos `.env` não são versionados nem entram nos contextos Docker; portanto, as opções abaixo só valem em um container se forem declaradas no serviço do Compose/Coolify.
+
+| Variável do Spring | Padrão | Uso |
+| --- | --- | --- |
+| `SERVER_ADDRESS` / `SERVER_PORT` | `0.0.0.0` / `8080` | Interface e porta. Na VPS sem Docker, preferir `127.0.0.1` para não expor o backend. |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Origens separadas por vírgula, aplicadas às rotas do `SimulationController`. O uso normal passa pelo BFF e não depende de CORS. |
+| `SWAGGER_ENABLED` / `API_DOCS_ENABLED` | `true` / `true` | Usar `false` em produção para esconder a interface e a especificação. |
+
+### Produção com Docker
 
 Para produção, configurar domínio HTTPS e SMTP real; atualizar `.env` e secrets antes de iniciar:
 
