@@ -20,3 +20,11 @@ export function learningRouteAllowed(path, method) {
   return (method === 'GET' && (path === '/api/learning' || /^\/api\/learning\/lessons\/[a-z0-9-]{1,64}$/.test(path)))
     || (method === 'POST' && /^\/api\/learning\/(modules\/[a-z0-9-]{1,64}\/activate|runs\/[0-9a-f-]{36}\/steps|lessons\/[a-z0-9-]{1,64}\/attempts)$/.test(path));
 }
+
+/** O período vem da URL da página: valor fora do formato ano-semestre equivale a todos os períodos. */
+export function dashboardPath(period) {
+  return `/internal/admin/dashboard${typeof period === 'string' && /^\d{4}-[12]$/.test(period) ? `?period=${period}` : ''}`;
+}
+export function adminRouteAllowed(path, method) {
+  return method === 'GET' && /^\/internal\/admin\/(access|dashboard(\?period=\d{4}-[12])?)$/.test(path);
+}

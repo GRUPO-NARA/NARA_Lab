@@ -81,7 +81,7 @@ O primeiro administrador é provisionado **uma vez por banco**, com entrada priv
 ./scripts/create-admin.sh
 ```
 
-Consulte o [procedimento de provisionamento](docs/access-control.md#provisionar-o-primeiro-administrador). O administrador entra com senha e um código de seis dígitos enviado ao seu e-mail; por isso, use um endereço ao qual tenha acesso e mantenha o SMTP funcionando. A página `/admin` ainda não é o dashboard de indicadores; a gestão administrativa é uma próxima entrega.
+Consulte o [procedimento de provisionamento](docs/access-control.md#provisionar-o-primeiro-administrador). O administrador entra com senha e um código de seis dígitos enviado ao seu e-mail; por isso, use um endereço ao qual tenha acesso e mantenha o SMTP funcionando. A página `/admin` mostra os [indicadores dos estudantes](docs/access-control.md#dashboard-administrativo) por semestre de cadastro; a gestão de contas é uma próxima entrega.
 
 ## Arquitetura e documentação
 
@@ -106,11 +106,11 @@ node --test frontend/tests/*.test.mjs
 ./scripts/test-auth-integration.sh
 ```
 
-A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. Em 23/12/2026 passaram 50 testes gerais Java, 35 testes PostgreSQL (21 de contas/aprendizado e 14 de segundo fator/e-mails), 30 testes Node, o build do frontend e a jornada no Chromium, que inclui o código administrativo e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
+A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. Em 23/12/2026 passaram 50 testes gerais Java, 43 testes PostgreSQL (21 de contas/aprendizado, 14 de segundo fator/e-mails e 8 do dashboard), 31 testes Node, o build do frontend e a jornada no Chromium, que inclui o código administrativo, o dashboard e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
 
 ## Passos futuros
 
-Gestão de contas/sessões; dashboard agregado com filtro por ano/semestre; homologação com SMTP real, HTTPS, backup e Coolify. O projeto final será planejado separadamente, inicialmente como frontend.
+Gestão de contas/sessões; homologação com SMTP real, HTTPS, backup e Coolify. O projeto final será planejado separadamente, inicialmente como frontend.
 
 ## Créditos
 

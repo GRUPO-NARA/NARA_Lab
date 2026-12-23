@@ -55,17 +55,29 @@ O OpenAPI do Spring anuncia Bearer nas execuções/estados e no acesso administr
 
 Quando a sessão é encerrada em outro dispositivo, uma aula já carregada pode continuar visível até nova navegação/execução; isso não autoriza novas chamadas ao backend. Imagens e código didático distribuídos ao navegador não são considerados conteúdo confidencial. O progresso persistente e a correção do quiz no servidor já estão implementados na [etapa de aprendizado](learning.md), com ordem, pré-requisitos e uma trilha ativa por estudante.
 
-## Área administrativa inicial
+## Dashboard administrativo
 
-`/admin` é uma página restrita de preparação, e `/api/admin/access` confirma a permissão com o backend. A resposta de sucesso informa `dashboardAvailable: false`. A página não exibe números fictícios nem permite gerir contas nesta etapa.
+`/admin` mostra totais de estudantes, sem nomes ou e-mails, e não permite gerir contas nesta etapa. A página é montada no servidor: o Next.js consulta `GET /internal/admin/dashboard?period=2026-1` no Spring, que exige `ADMIN` com segundo fator. Não há rota pública equivalente no BFF. `/api/admin/access` continua confirmando a permissão.
 
-O bootstrap controlado da primeira conta administrativa já está disponível por CLI local. O [segundo fator por e-mail](authentication-implementation.md#segundo-fator-do-administrador) e a auditoria do login administrativo também. Dashboard por ano/semestre e gestão de contas permanecem nas próximas etapas. Não há endpoint público de promoção de papel. Os testes atribuem/removem `ADMIN` diretamente apenas em um banco temporário isolado para verificar as regras.
+| Indicador | Regra |
+| --- | --- |
+| Estudante | Conta com `LEARNER` e sem `ADMIN` |
+| Período | Semestre de **cadastro** (jan–jun, jul–dez), no horário de Brasília. Conclusões posteriores contam no semestre de entrada |
+| Iniciaram | Executaram ao menos uma simulação; só escolher a trilha não conta |
+| Em andamento | Iniciaram e não concluíram, inclusive com trilha pausada |
+| Taxa de conclusão | Concluintes ÷ quem iniciou; vazia enquanto ninguém iniciou |
+| Por aula | Estudantes distintos que assistiram até o fim e que foram aprovados no quiz |
+
+Módulos sem trilha avaliativa, como Inteligência Artificial, aparecem como “sem acompanhamento”, sem zeros. Evolução por período de atividade ainda não existe. Um período com poucos estudantes pode permitir deduzir a situação de uma pessoa, mesmo sem nomes.
+
+O bootstrap controlado da primeira conta administrativa já está disponível por CLI local. O [segundo fator por e-mail](authentication-implementation.md#segundo-fator-do-administrador) e a auditoria do login administrativo também. A gestão de contas permanece nas próximas etapas. Não há endpoint público de promoção de papel. Os testes atribuem/removem `ADMIN` diretamente apenas em um banco temporário isolado para verificar as regras.
 
 ## Verificação
 
 - Testes de contrato das simulações que usam Spring completo recebem identidade de teste `LEARNER` explicitamente. Isso não cria conta ou bypass em execução normal.
 - `AccessWithoutAccountsTest` comprova que desabilitar contas não abre simulações nem administração.
 - `AuthIntegrationTest` usa PostgreSQL real e testa as operações protegidas, conta pendente, estudante/admin, papel ausente/reservado, cabeçalho forjado, remoção de papel sem renovar JWT e sessão revogada, além dos fluxos de autenticação anteriores.
+- `AdminDashboardIntegrationTest` testa as regras da tabela acima, o acesso, a virada de semestre em Brasília e a ausência de dados pessoais.
 - `AdminMfaIntegrationTest` testa o segundo fator: ausência de sessão só com a senha, tentativas, expiração, reenvio, reuso, papel concedido a sessão sem código, migração e mensagens.
 - Testes Node de `access-policy` verificam retorno seguro e regras de papel.
 - O teste Chromium visita as 12 aulas como visitante, verifica redirecionamento, rejeição das APIs, cadastro/confirmacão/login, retorno à aula e execução com CSRF, negativa administrativa para estudante, papel real de ADMIN, remoção de papel e destino externo rejeitado.
@@ -90,6 +102,6 @@ O administrador recebe somente o papel ADMIN (que também permite usar as aulas)
 
 Repetir com a mesma conta ADMIN confirmada e senha correta não modifica os dados. E-mail existente como conta comum, senha divergente ou outro administrador já provisionado fazem a operação falhar sem modificar contas. Um bloqueio transacional PostgreSQL serializa tentativas simultâneas de criar o primeiro administrador.
 
-Depois de provisionar, entre em `/conta`; sem destino pendente, informe a senha e o código recebido por e-mail; o login de ADMIN leva a `/admin`. O endereço provisionado precisa receber mensagens: sem SMTP, o administrador não entra. No ambiente local, o código aparece no Mailpit. Esta página ainda é a área restrita inicial, sem dashboard. O provisionamento não substitui as próximas entregas de segurança administrativa.
+Depois de provisionar, entre em `/conta`; sem destino pendente, informe a senha e o código recebido por e-mail; o login de ADMIN leva a `/admin`. O endereço provisionado precisa receber mensagens: sem SMTP, o administrador não entra. No ambiente local, o código aparece no Mailpit. O provisionamento não substitui as próximas entregas de segurança administrativa.
 
 Validação do bootstrap: dois novos testes PostgreSQL passaram (criação/idempotência/recusa de sobrescrita e CLI por stdin sem exposição de credenciais). O carregamento da CLI pelo JAR executável também foi verificado. A conta da instalação local ainda depende de executar o comando com acesso ao Docker; esta sessão não possui essa permissão.

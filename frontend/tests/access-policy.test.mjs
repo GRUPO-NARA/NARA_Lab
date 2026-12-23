@@ -22,3 +22,12 @@ test('contratos de aprendizado não aceitam caminho de outro serviço ou identif
   assert.equal(learningRouteAllowed('/api/learning/lessons/backend-api/attempts', 'POST'), true);
   for (const path of ['/api/learning/users/other', '/internal/auth/login', '/api/learning/lessons/../admin', '/api/learning/modules/backend/activate/extra']) assert.equal(learningRouteAllowed(path, 'POST'), false);
 });
+
+test('filtro do dashboard aceita somente ano e semestre e não monta outra rota interna', async () => {
+  const { dashboardPath, adminRouteAllowed } = await import('../app/lib/access-policy.mjs');
+  assert.equal(dashboardPath('2026-1'), '/internal/admin/dashboard?period=2026-1');
+  for (const value of [undefined, '', '2026-3', '2026-1&x=1', ['2026-1'], '../auth/me']) assert.equal(dashboardPath(value), '/internal/admin/dashboard');
+  for (const path of ['/internal/admin/access', dashboardPath(), dashboardPath('2026-2')]) assert.equal(adminRouteAllowed(path, 'GET'), true);
+  assert.equal(adminRouteAllowed(dashboardPath(), 'POST'), false);
+  for (const path of ['/internal/admin/other', '/internal/admin/dashboard/../access', '/internal/admin/dashboard?period=x']) assert.equal(adminRouteAllowed(path, 'GET'), false);
+});

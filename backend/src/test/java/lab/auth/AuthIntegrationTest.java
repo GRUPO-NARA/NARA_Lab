@@ -147,7 +147,7 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isForbidden());
         c=signInAdmin("permissions@example.com","Senha123!");
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken()))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.dashboardAvailable").value(false));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.dashboardAvailable").value(true));
         api.perform(get("/api/school/transactions/state").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isOk());
         db.update("DELETE FROM user_roles WHERE user_id=? AND role='ADMIN'",c.user().id());
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isForbidden());

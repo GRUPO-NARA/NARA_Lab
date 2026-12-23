@@ -154,7 +154,7 @@ Integração com PostgreSQL 16 instalado localmente, sem Docker (cria uma instâ
 ./scripts/test-auth-integration.sh
 ```
 
-Os testes `AuthIntegrationTest` e `AdminMfaIntegrationTest` são executados apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usam SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
+Os testes `AuthIntegrationTest`, `AdminMfaIntegrationTest` e `AdminDashboardIntegrationTest` são executados apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usam SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
 
 ```bash
 # Depois de instalar @playwright/test e seu Chromium no ambiente de desenvolvimento:
@@ -176,4 +176,4 @@ Os testes cobrem confirmação, hashes, limites e rajada de login, uso único/ex
 
 ## Primeiro administrador
 
-Provisionamento autorizado no servidor por `scripts/create-admin.sh` e CLI `AdminBootstrap`, sem endpoint público nem credenciais padrão. Detalhes de entrada privada, confirmação pelo operador, idempotência e recusa de sobrescrita estão em [Permissões e acesso](access-control.md#provisionar-o-primeiro-administrador). O dashboard permanece pendente.
+Provisionamento autorizado no servidor por `scripts/create-admin.sh` e CLI `AdminBootstrap`, sem endpoint público nem credenciais padrão. Detalhes de entrada privada, confirmação pelo operador, idempotência e recusa de sobrescrita estão em [Permissões e acesso](access-control.md#provisionar-o-primeiro-administrador).

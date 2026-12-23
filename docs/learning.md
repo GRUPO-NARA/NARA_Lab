@@ -90,7 +90,7 @@ Publicar nova versão não muda a matrícula já existente. Concluintes mantêm 
 
 Testes PostgreSQL verificam bloqueio, dono do run, recibos, correção/idempotência, melhor nota, conclusão das dez aulas, troca e modo ADMIN. Chromium cobre execução pelo player, quiz, persistência, retorno e outro contexto de navegador. Testes de animação/contratos continuam disponíveis.
 
-Ainda fora: dashboard administrativo, gestão de turmas, instituições, certificados, projeto final e publicação efetiva na VPS. Não há novo sistema de assinaturas ou cobrança nesta etapa.
+Ainda fora: gestão de turmas, instituições, certificados, projeto final e publicação efetiva na VPS. Não há novo sistema de assinaturas ou cobrança nesta etapa.
 
 O build de produção utiliza Webpack, assim como o desenvolvimento, para evitar a espera excessiva de I/O observada com Turbopack neste ambiente. O teste PostgreSQL usa `initdb --no-sync` apenas no diretório temporário que será removido; ele verifica transações/regras e não ensaia recuperação após queda da máquina. As configurações do banco de produção não são alteradas.
 

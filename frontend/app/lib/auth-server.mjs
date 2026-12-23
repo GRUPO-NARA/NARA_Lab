@@ -184,10 +184,10 @@ export async function anonymous(action, body) {
 
 /** Encaminha uma rota protegida fixa com JWT do servidor; autorização final pertence ao Spring. */
 export async function protectedBackend(path, { method = 'GET', body } = {}) {
-  const { simulationPaths, protectedStatePaths, learningRouteAllowed } = await import('./access-policy.mjs');
+  const { simulationPaths, protectedStatePaths, learningRouteAllowed, adminRouteAllowed } = await import('./access-policy.mjs');
   const allowed = (method === 'POST' && simulationPaths.has(path.replace(/^\/api\//, '')))
     || (method === 'GET' && protectedStatePaths.has(path.replace(/^\/api\//, '')))
-    || (method === 'GET' && path === '/internal/admin/access') || learningRouteAllowed(path, method);
+    || adminRouteAllowed(path, method) || learningRouteAllowed(path, method);
   if (!allowed) throw new WebAuthError(404, 'NOT_FOUND', 'Rota não encontrada.');
   return withSession(async c => {
     const response = await fetch(`${settings().backend}${path}`, {

@@ -216,6 +216,33 @@ try {
   await page.getByRole('heading', { name: 'Administração', exact: true }).waitFor();
   assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 200);
   assert.equal((await context.cookies()).some(c => c.name === 'nara_admin_login_dev'), false);
+  // Estudantes fictícios existem somente no banco isolado do teste: 12 cadastros em 2026-1 e 28 em 2026-2.
+  await db.query(`WITH people AS (INSERT INTO users(id,name,email,password_hash,email_verified,created_at)
+    SELECT gen_random_uuid(),'Fictício','ficticio'||n||'@example.com','x',n<=34,CASE WHEN n%10<3 THEN '2026-04-01'::timestamptz ELSE '2026-08-01'::timestamptz END FROM generate_series(1,40) n RETURNING id,email)
+    INSERT INTO user_roles SELECT id,'LEARNER' FROM people`);
+  await db.query(`INSERT INTO learning_enrollments(id,user_id,module_id,version,state,started_at,completed_at)
+    SELECT gen_random_uuid(),id,'backend',1,CASE WHEN n<=6 THEN 'COMPLETED' ELSE 'ACTIVE' END,now(),CASE WHEN n<=6 THEN now() END
+    FROM (SELECT id,substring(email from '[0-9]+')::int n FROM users WHERE email LIKE 'ficticio%') s WHERE n<=25`);
+  const reach = [[25, 22], [21, 19], [18, 17], [16, 14], [14, 9], [9, 8], [8, 8], [7, 7], [7, 6], [6, 6]];
+  const trail = JSON.parse(await readFile('backend/src/main/resources/learning/catalog.json', 'utf8')).courses[0].lessons;
+  for (const [i, [viewed, passed]] of reach.entries()) await db.query(`INSERT INTO learning_progress(user_id,module_id,version,lesson_id,viewed_at,completed_at)
+    SELECT id,'backend',1,$1,now(),CASE WHEN n<=$3 THEN now() END FROM (SELECT id,substring(email from '[0-9]+')::int n FROM users WHERE email LIKE 'ficticio%') s WHERE n<=$2`, [trail[i].id, viewed, passed]);
+  await page.reload();
+  const stat = (group, name) => page.getByLabel(group, { exact: true }).locator('div').filter({ has: page.getByText(name, { exact: true }) }).locator('dd');
+  for (const [name, value] of [['Cadastrados', '40'], ['Confirmados', '34'], ['Aguardando confirmação', '6'], ['Iniciaram um módulo', '25']]) assert.equal(await stat('Totais de estudantes', name).innerText(), value, name);
+  assert.match(await stat('Totais do módulo Backend', 'Taxa de conclusão').innerText(), /24%\s*6 de 25/);
+  await page.getByText('Avanço por aula', { exact: true }).click();
+  assert.deepEqual(await page.locator('.admin-lessons tbody tr').first().locator('td').allInnerTexts(), ['', '25', '22']);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Dashboard cabe no celular.');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByLabel('Período de cadastro', { exact: true }).selectOption('2026-1');
+  await page.getByRole('button', { name: 'Aplicar', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('periodo') === '2026-1');
+  assert.equal(await stat('Totais de estudantes', 'Cadastrados').innerText(), '12');
+  assert.equal(await page.getByLabel('Período de cadastro', { exact: true }).inputValue(), '2026-1');
+  assert.equal((await page.content()).includes('ficticio1@'), false, 'Página não recebe dados pessoais.');
+  await db.query("DELETE FROM users WHERE email LIKE 'ficticio%'");
   await db.query("DELETE FROM user_roles WHERE user_id=$1 AND role='ADMIN'", [uid]);
   assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 403);
   // Cookie mudou no segundo login, mas credenciais continuam restritas ao servidor.
@@ -251,7 +278,9 @@ try {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await page.waitForURL(url => url.pathname === '/meu-aprendizado');
   assert.equal(new URL(page.url()).origin, origin);
-  await page.goto(`${origin}/modulos/backend/api-http`);
+  // A aula consulta o progresso ao abrir; revogar antes disso já levaria ao login, sem exercitar o clique.
+  const lessonLoaded = page.waitForResponse(r => r.url().endsWith('/api/learning/lessons/backend-api') && r.ok());
+  await page.goto(`${origin}/modulos/backend/api-http`); await lessonLoaded;
   await db.query('UPDATE auth_sessions SET revoked_at=now() WHERE user_id=$1', [uid]);
   await page.getByRole('button', { name: '▶ Executar simulação', exact: true }).click();
   await page.waitForURL(url => url.pathname === '/conta');
@@ -279,7 +308,7 @@ try {
   await page.getByRole('heading', { name: 'Entrar na plataforma' }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(pageErrors, []);
-  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, segundo fator administrativo, recuperação de senha, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, avanço sequencial/quiz no servidor/progresso em outro dispositivo, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
+  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, segundo fator administrativo, dashboard com filtro de período, recuperação de senha, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, avanço sequencial/quiz no servidor/progresso em outro dispositivo, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
 } catch (error) {
   // Erros do teste são asserções; não imprimir respostas de autenticação ou ambientes completos.
   console.error('Teste HTTP/navegador falhou:', error.message);
