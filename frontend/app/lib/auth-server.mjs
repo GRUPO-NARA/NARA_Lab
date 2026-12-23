@@ -9,6 +9,7 @@ let pool;
 const production = () => process.env.NODE_ENV === 'production' && process.env.AUTH_COOKIE_SECURE !== 'false';
 const sessionName = () => production() ? '__Host-nara_session' : 'nara_session_dev';
 const csrfName = () => production() ? '__Host-nara_csrf' : 'nara_csrf_dev';
+const adminLoginName = () => production() ? '__Host-nara_admin_login' : 'nara_admin_login_dev';
 const options = () => ({ httpOnly: true, secure: production(), sameSite: 'lax', path: '/' });
 const validOpaque = v => typeof v === 'string' && /^[A-Za-z0-9_-]{43}$/.test(v);
 
@@ -94,8 +95,29 @@ async function internal(action, body, accessToken) {
   return data;
 }
 function publicUser(data) { return { id: data.id, name: data.name, email: data.email, roles: data.roles }; }
+/** Administrador recebe apenas um pedido temporário em cookie HttpOnly; a sessão depende do código por e-mail. */
 export async function login(body) {
-  const credentials = await internal('login', body);
+  const result = await internal('login', body);
+  if (!result.mfaRequired) return startSession(result);
+  await keepAdminTicket(result.ticket);
+  return { mfaRequired: true };
+}
+async function keepAdminTicket(ticket) { (await cookies()).set(adminLoginName(), ticket, { ...options(), maxAge: 600 }); }
+async function adminTicket() {
+  const ticket = (await cookies()).get(adminLoginName())?.value;
+  if (!validOpaque(ticket)) throw new WebAuthError(401, 'ADMIN_LOGIN_EXPIRED', 'O pedido de acesso expirou. Entre novamente.');
+  return ticket;
+}
+export async function verifyAdminLogin(body) {
+  return startSession(await internal('verify-admin-login', { ticket: await adminTicket(), code: body.code }));
+}
+export async function resendAdminCode() {
+  const ticket = await adminTicket();
+  const data = await internal('resend-admin-code', { ticket });
+  await keepAdminTicket(ticket); // O novo código renova o prazo do mesmo pedido.
+  return { message: data.message };
+}
+async function startSession(credentials) {
   const jar = await cookies();
   const id = randomToken(); const hash = digest(id);
   await database().query('INSERT INTO web_sessions(id_hash,credentials,expires_at) VALUES ($1,$2,$3)', [hash, seal(credentials, settings().key, hash), credentials.expiresAt]);
@@ -107,6 +129,7 @@ export async function login(body) {
   }
   jar.set(sessionName(), id, { ...options(), expires: new Date(credentials.expiresAt) });
   jar.set(csrfName(), randomToken(), { ...options(), maxAge: 3600 });
+  jar.set(adminLoginName(), '', { ...options(), maxAge: 0 });
   return { user: publicUser(credentials.user) };
 }
 /**

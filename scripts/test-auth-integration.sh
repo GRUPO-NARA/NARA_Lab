@@ -11,7 +11,7 @@ NARA_TEST_PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1"
 "$PG_BIN/pg_ctl" -D "$NARA_TEST_TEMP/data" -l "$NARA_TEST_TEMP/postgres.log" -o "-p $NARA_TEST_PORT -h 127.0.0.1 -c unix_socket_directories='' -c dynamic_shared_memory_type=mmap" start >/dev/null || { cat "$NARA_TEST_TEMP/postgres.log"; exit 1; }
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$NARA_TEST_PORT" -U nara_test nara_auth_test
 export NARA_AUTH_TEST_DATABASE_URL="jdbc:postgresql://127.0.0.1:$NARA_TEST_PORT/nara_auth_test"
-mvn -f backend/pom.xml -Dtest=AuthIntegrationTest "$@" test
+mvn -f backend/pom.xml -Dtest='AuthIntegrationTest,AdminMfaIntegrationTest' "$@" test
 # Opcional: teste HTTP do BFF e interface com as mesmas dependências, sem Docker.
 if [[ "${NARA_TEST_BROWSER:-false}" == true ]]; then
  export NARA_TEST_DATABASE_URL="postgresql://nara_test@127.0.0.1:$NARA_TEST_PORT/nara_auth_test"

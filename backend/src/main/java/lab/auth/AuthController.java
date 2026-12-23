@@ -50,6 +50,12 @@ public class AuthController {
     public record Refresh(@NotNull @Pattern(regexp="[A-Za-z0-9_-]{43}") String refreshToken) {
         @Override public String toString(){return "Refresh[REDACTED]";}
     }
+    public record AdminTicket(@NotNull @Pattern(regexp="[A-Za-z0-9_-]{43}") String ticket) {
+        @Override public String toString(){return "AdminTicket[REDACTED]";}
+    }
+    public record AdminCode(@NotNull @Pattern(regexp="[A-Za-z0-9_-]{43}") String ticket,@NotNull @Pattern(regexp="[0-9]{6}") String code) {
+        @Override public String toString(){return "AdminCode[REDACTED]";}
+    }
     private final AuthService service;
     public AuthController(AuthService service){this.service=service;}
     private Map<String,String> sent(){return Map.of("message","Se os dados permitirem, você receberá um código por e-mail.");}
@@ -61,13 +67,18 @@ public class AuthController {
     @ApiResponse(responseCode="202",description="Solicitação recebida; mensagem genérica, sem confirmar existência da conta.")
     @PostMapping("/resend-verification") @Operation(summary="Reenvia confirmação; no máximo três solicitações por quinze minutos por e-mail.")
     public ResponseEntity<?> resend(@Valid @RequestBody EmailRequest r){service.resend(r.email());return ResponseEntity.accepted().body(sent());}
-    @PostMapping("/login") @Operation(summary="Confere conta confirmada e senha; emite JWT de dez minutos e refresh de sete dias para o BFF.")
-    public AuthService.Credentials login(@Valid @RequestBody Login r){return service.login(r.email(),r.password());}
+    @PostMapping("/login") @Operation(summary="Confere conta confirmada e senha. Estudante recebe credenciais; administrador recebe mfaRequired e um ticket, sem sessão.")
+    public AuthService.LoginResult login(@Valid @RequestBody Login r){return service.login(r.email(),r.password());}
+    @PostMapping("/verify-admin-login") @Operation(summary="Conclui o login administrativo com o ticket e o código enviado por e-mail.")
+    public AuthService.Credentials verifyAdmin(@Valid @RequestBody AdminCode r){return service.verifyAdminLogin(r.ticket(),r.code());}
+    @ApiResponse(responseCode="202",description="Novo código enviado; o anterior deixa de valer.")
+    @PostMapping("/resend-admin-code") @Operation(summary="Reenvia o código administrativo; no máximo cinco envios por quinze minutos.")
+    public ResponseEntity<?> resendAdmin(@Valid @RequestBody AdminTicket r){service.resendAdminCode(r.ticket());return ResponseEntity.accepted().body(Map.of("message","Enviamos um novo código. O anterior deixou de valer."));}
     @PostMapping("/refresh") @Operation(summary="Consome refresh uma vez; reutilização revoga a sessão, inclusive JWTs ainda válidos.")
     public AuthService.Credentials refresh(@Valid @RequestBody Refresh r){return service.refresh(r.refreshToken());}
     @SecurityRequirement(name="account-jwt")
     @GetMapping("/me") @Operation(summary="Retorna somente identidade pública e papéis reais da conta autenticada.")
-    public AuthService.PublicUser me(@AuthenticationPrincipal Jwt jwt){return service.me(uid(jwt));}
+    public AuthService.PublicUser me(@AuthenticationPrincipal Jwt jwt){return service.me(uid(jwt),UUID.fromString(jwt.getClaimAsString("sid")));}
     @SecurityRequirement(name="account-jwt")
     @PostMapping("/logout") @Operation(summary="Revoga a sessão atual imediatamente.")
     public Map<String,String> logout(@AuthenticationPrincipal Jwt jwt){service.logout(uid(jwt),UUID.fromString(jwt.getClaimAsString("sid")));return Map.of("message","Sessão encerrada.");}

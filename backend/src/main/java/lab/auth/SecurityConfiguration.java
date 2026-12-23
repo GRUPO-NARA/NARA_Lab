@@ -39,7 +39,7 @@ public class SecurityConfiguration {
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a->a
                 .requestMatchers("/internal/auth/me","/internal/auth/logout","/internal/auth/logout-all","/internal/auth/change-password").authenticated()
-                .requestMatchers(HttpMethod.POST,"/internal/auth/register","/internal/auth/verify-email","/internal/auth/resend-verification","/internal/auth/login","/internal/auth/refresh","/internal/auth/forgot-password","/internal/auth/reset-password").permitAll()
+                .requestMatchers(HttpMethod.POST,"/internal/auth/register","/internal/auth/verify-email","/internal/auth/resend-verification","/internal/auth/login","/internal/auth/verify-admin-login","/internal/auth/resend-admin-code","/internal/auth/refresh","/internal/auth/forgot-password","/internal/auth/reset-password").permitAll()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o->o.jwt(j->j.decoder(decoder).jwtAuthenticationConverter(converter))
                 .authenticationEntryPoint((q,r,e)->json(r,401,"UNAUTHORIZED","Sessão inválida ou expirada.")))

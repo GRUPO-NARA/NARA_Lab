@@ -17,6 +17,8 @@ if (!temporary || !process.env.NARA_TEST_DATABASE_URL) throw new Error('Execute 
 const db = new Pool({ connectionString: process.env.NARA_TEST_DATABASE_URL });
 const children = [];
 const mailboxes = new Map();
+/** O código ocupa uma linha própria na versão em texto da mensagem. */
+const mailedCode = address => mailboxes.get(address)?.match(/^(\d{6})\s*$/m)?.[1];
 const smtp = net.createServer(socket => {
   socket.write('220 nara-test SMTP\r\n'); let buffer = ''; let data = false; let recipient; let message = '';
   socket.on('data', chunk => {
@@ -119,7 +121,7 @@ try {
   await page.getByRole('heading', { name: 'Confirmar e-mail', exact: true }).waitFor();
   assert.ok(mailboxes.has(email), 'Confirmação foi entregue ao SMTP de teste.');
   assert.equal((await mutate('login', { email, password })).status(), 401, 'Conta pendente não inicia sessão.');
-  let code = mailboxes.get(email).match(/é: (\d{6})/)?.[1] || mailboxes.get(email).match(/(\d{6})\nValidade/)?.[1];
+  const code = mailedCode(email);
   assert.ok(code, 'Mensagem contém um código, sem imprimi-lo no terminal.');
   await page.getByLabel('E-mail', { exact: true }).fill(email);
   await page.getByLabel('Código de confirmação', { exact: true }).fill(code);
@@ -194,12 +196,26 @@ try {
   const uid = (await db.query('SELECT id FROM users WHERE email=$1', [email])).rows[0].id;
   // Alterações diretas de papel existem somente no banco isolado do teste, não no cadastro público.
   await db.query("INSERT INTO user_roles(user_id,role) VALUES ($1,'ADMIN')", [uid]);
-  assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 200);
-  await page.goto(`${origin}/admin`); await page.getByRole('heading', { name: 'Administração', exact: true }).waitFor();
+  assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 403, 'Papel sem segundo fator não libera administração.');
   await mutate('logout'); await page.goto(`${origin}/conta`);
   await page.getByLabel('E-mail', { exact: true }).fill(email); await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await page.getByRole('heading', { name: 'Confirmar acesso administrativo', exact: true }).waitFor();
+  assert.equal((await context.request.get(`${origin}/api/auth/me`)).status(), 401, 'Senha sozinha não abre sessão administrativa.');
+  const pending = (await context.cookies()).find(c => c.name === 'nara_admin_login_dev');
+  assert.ok(pending?.httpOnly); assert.equal(await page.evaluate(() => document.cookie), '');
+  const firstCode = mailedCode(email);
+  await page.getByLabel('Código de confirmação', { exact: true }).fill(firstCode === '000000' ? '111111' : '000000');
+  await page.getByRole('button', { name: 'Confirmar acesso', exact: true }).click();
+  await page.getByRole('alert').filter({ hasText: 'Código inválido' }).waitFor();
+  await page.getByRole('button', { name: 'Reenviar código', exact: true }).click();
+  await page.getByText('Enviamos um novo código. O anterior deixou de valer.', { exact: true }).waitFor();
+  await page.getByLabel('Código de confirmação', { exact: true }).fill(mailedCode(email));
+  await page.getByRole('button', { name: 'Confirmar acesso', exact: true }).click();
   await page.waitForURL(url => url.pathname === '/admin');
+  await page.getByRole('heading', { name: 'Administração', exact: true }).waitFor();
+  assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 200);
+  assert.equal((await context.cookies()).some(c => c.name === 'nara_admin_login_dev'), false);
   await db.query("DELETE FROM user_roles WHERE user_id=$1 AND role='ADMIN'", [uid]);
   assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 403);
   // Cookie mudou no segundo login, mas credenciais continuam restritas ao servidor.
@@ -241,6 +257,19 @@ try {
   await page.waitForURL(url => url.pathname === '/conta');
   assert.equal(new URL(page.url()).searchParams.get('next'), '/modulos/backend/api-http');
   await page.getByRole('heading', { name: 'Entrar na plataforma' }).waitFor();
+  const newPassword = 'Recuperar456!';
+  await page.getByRole('button', { name: 'Esqueci minha senha', exact: true }).click();
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
+  await page.getByRole('button', { name: 'Enviar código', exact: true }).click();
+  await page.getByRole('heading', { name: 'Definir nova senha', exact: true }).waitFor();
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
+  await page.getByLabel('Código de confirmação', { exact: true }).fill(mailedCode(email));
+  await page.getByLabel('Nova senha', { exact: true }).fill(newPassword);
+  await page.getByRole('button', { name: 'Salvar nova senha', exact: true }).click();
+  await page.getByText('Senha redefinida. Entre novamente.', { exact: true }).waitFor();
+  assert.equal((await mutate('login', { email, password })).status(), 401);
+  assert.equal((await mutate('login', { email, password: newPassword })).status(), 200);
+  await mutate('logout');
   assert.ok(authResponses.length > 10);
   for (const captured of await Promise.all(authResponses)) {
     assert.equal(captured.error, undefined, 'Captura da resposta pública foi concluída antes da navegação.');
@@ -250,7 +279,7 @@ try {
   await page.getByRole('heading', { name: 'Entrar na plataforma' }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(pageErrors, []);
-  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, avanço sequencial/quiz no servidor/progresso em outro dispositivo, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
+  console.log('PASS: catálogos públicos, 12 aulas e APIs bloqueadas para visitantes, confirmação/login com retorno seguro, segundo fator administrativo, recuperação de senha, execução autenticada, separação LEARNER/ADMIN, atualização imediata de papéis, avanço sequencial/quiz no servidor/progresso em outro dispositivo, CSRF/origem, refresh concorrente/automático, logout, dados sem JWT e layout móvel.');
 } catch (error) {
   // Erros do teste são asserções; não imprimir respostas de autenticação ou ambientes completos.
   console.error('Teste HTTP/navegador falhou:', error.message);

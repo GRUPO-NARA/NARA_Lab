@@ -11,10 +11,9 @@ import java.time.Duration;
 import java.util.*;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
@@ -31,7 +30,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(noRollbackFor=AuthFailure.class)
 public class AuthService {
     public record PublicUser(UUID id,String name,String email,List<String> roles) {}
-    public record Credentials(String accessToken,String refreshToken,Instant accessExpiresAt,Instant expiresAt,PublicUser user) {
+    /** Senha correta de administrador não abre sessão: devolve um pedido temporário que exige o código. */
+    @Schema(oneOf={Credentials.class,AdminChallenge.class})
+    public sealed interface LoginResult permits Credentials,AdminChallenge {}
+    public record AdminChallenge(boolean mfaRequired,String ticket,Instant expiresAt) implements LoginResult {
+        @Override public String toString() { return "AdminChallenge[REDACTED]"; }
+    }
+    public record Credentials(String accessToken,String refreshToken,Instant accessExpiresAt,Instant expiresAt,PublicUser user) implements LoginResult {
         @Override public String toString() { return "Credentials[REDACTED]"; }
     }
     private record Account(UUID id,String name,String email,String passwordHash,boolean verified) {}
@@ -39,13 +44,13 @@ public class AuthService {
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
     private final AuthSettings settings;
-    private final JavaMailSender mail;
+    private final AccountMail mail;
     private final AuthRateLimiter limits;
     private final Clock clock;
     private final SecureRandom random=new SecureRandom();
     private final String dummyHash;
     public AuthService(JdbcTemplate db,PasswordEncoder passwords,JwtEncoder jwt,AuthSettings settings,
-                       JavaMailSender mail,AuthRateLimiter limits,Clock clock) {
+                       AccountMail mail,AuthRateLimiter limits,Clock clock) {
         this.db=db; this.passwords=passwords; this.jwt=jwt; this.settings=settings; this.mail=mail; this.limits=limits; this.clock=clock;
         dummyHash=passwords.encode(UUID.randomUUID().toString());
     }
@@ -76,11 +81,11 @@ public class AuthService {
         db.update("INSERT INTO users(id,name,email,password_hash) VALUES (?,?,?,?) ON CONFLICT(email) DO NOTHING",id,name.strip(),normalize(email),passwords.encode(password));
         if(!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM users WHERE id=?)",Boolean.class,id))) return;
         db.update("INSERT INTO user_roles(user_id,role) VALUES (?,'LEARNER')",id);
-        sendChallenge(account(id),"VERIFY");
+        sendChallenge(account(id),AccountMail.Kind.VERIFY,null);
     }
     public void resend(String email) {
         limit("resend",email,3); var user=account(email);
-        if(user!=null && !user.verified()) sendChallenge(user,"VERIFY");
+        if(user!=null && !user.verified()) sendChallenge(user,AccountMail.Kind.VERIFY,null);
     }
     public void verify(String email,String code) {
         limit("verify",email,10); var user=account(email);
@@ -89,7 +94,7 @@ public class AuthService {
     }
     public void forgot(String email) {
         limit("forgot",email,3); var user=account(email);
-        if(user!=null && user.verified()) sendChallenge(user,"RESET");
+        if(user!=null && user.verified()) sendChallenge(user,AccountMail.Kind.RESET,null);
     }
     public void resetPassword(String email,String code,String password) {
         validatePassword(password); limit("reset",email,10); var user=account(email);
@@ -107,14 +112,43 @@ public class AuthService {
         revokeAll(user.id());
     }
     /** Não distingue conta ausente, senha incorreta ou cadastro ainda não confirmado. */
-    public Credentials login(String email,String password) {
+    public LoginResult login(String email,String password) {
         limit("login",email,10); var user=account(email);
         boolean matches=passwords.matches(password,user==null ? dummyHash : user.passwordHash());
         if(user==null || !matches || !user.verified()) throw AuthFailure.denied();
+        if(!isAdmin(user.id())) return openSession(user,false);
+        String ticket=opaque(); sendAdminCode(user,ticket);
+        return new AdminChallenge(true,ticket,clock.instant().plus(Duration.ofMinutes(10)));
+    }
+    /** O código só vale junto do ticket emitido depois da senha; a sessão nasce marcada com o segundo fator. */
+    public Credentials verifyAdminLogin(String ticket,String code) {
+        var user=ticketOwner(ticket); limit("admin-verify",user.email(),10);
+        if(!consumeChallenge(user,"ADMIN_LOGIN",code)) { audit(user,"CODE_REJECTED"); throw invalidCode(); }
+        if(!user.verified() || !isAdmin(user.id())) throw AuthFailure.denied();
+        audit(user,"LOGIN_SUCCEEDED");
+        return openSession(user,true);
+    }
+    /** Mantém o pedido e substitui o código anterior, inclusive a contagem de tentativas. */
+    public void resendAdminCode(String ticket) { sendAdminCode(ticketOwner(ticket),ticket); }
+    private void sendAdminCode(Account user,String ticket) {
+        limit("admin-code",user.email(),5); sendChallenge(user,AccountMail.Kind.ADMIN_LOGIN,hash(ticket)); audit(user,"CODE_SENT");
+    }
+    /** Bloqueia a conta antes de reler o ticket: outro login pode tê-lo substituído nesse intervalo. */
+    private Account ticketOwner(String ticket) {
+        String owner="SELECT user_id FROM email_challenges WHERE purpose='ADMIN_LOGIN' AND ticket_hash=? AND expires_at>now()";
+        var found=db.queryForList(owner,UUID.class,hash(ticket)); if(found.isEmpty()) throw invalidCode();
+        var user=account(found.getFirst());
+        if(db.queryForList(owner,UUID.class,hash(ticket)).isEmpty()) throw invalidCode();
+        return user;
+    }
+    private boolean isAdmin(UUID id) { return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM user_roles WHERE user_id=? AND role='ADMIN')",Boolean.class,id)); }
+    private void audit(Account user,String event) { db.update("INSERT INTO admin_auth_events(user_id,event) VALUES (?,?)",user.id(),event); }
+    private Credentials openSession(Account user,boolean mfa) {
         UUID session=UUID.randomUUID(); Instant expires=clock.instant().plus(Duration.ofDays(7));
-        db.update("INSERT INTO auth_sessions(id,user_id,expires_at) VALUES (?,?,?)",session,user.id(),ts(expires));
+        db.update("INSERT INTO auth_sessions(id,user_id,expires_at,mfa_verified) VALUES (?,?,?,?)",session,user.id(),ts(expires),mfa);
         return issue(user,session,expires);
     }
+    private String opaque() { byte[] bytes=new byte[32]; random.nextBytes(bytes); return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }
     /** Rotação de uso único. Reutilizar um token antigo revoga toda a sessão correspondente. */
     public Credentials refresh(String token) {
         String digest=hash(token);
@@ -137,28 +171,29 @@ public class AuthService {
             .subject(user.id().toString()).id(UUID.randomUUID().toString()).issuedAt(now).notBefore(now)
             .expiresAt(accessExpiry).claim("sid",sid.toString()).build();
         String access=jwt.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).keyId("nara-auth-v1").build(),claims)).getTokenValue();
-        byte[] bytes=new byte[32]; random.nextBytes(bytes); String refresh=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String refresh=opaque();
         db.update("INSERT INTO refresh_tokens(token_hash,session_id,expires_at) VALUES (?,?,?)",hash(refresh),sid,ts(expires));
-        return new Credentials(access,refresh,accessExpiry,expires,publicUser(user));
+        return new Credentials(access,refresh,accessExpiry,expires,publicUser(user,sid));
     }
-    public PublicUser me(UUID id) { return publicUser(account(id)); }
-    private PublicUser publicUser(Account a) {
-        var roles=db.queryForList("SELECT role FROM user_roles WHERE user_id=? ORDER BY role",String.class,a.id());
+    public PublicUser me(UUID id,UUID session) { return publicUser(account(id),session); }
+    private PublicUser publicUser(Account a,UUID session) {
+        var roles=effectiveRoles(db,a.id(),session);
         return new PublicUser(a.id(),a.name(),a.email(),roles);
+    }
+    /** Fonte única dos papéis: ADMIN só é efetivo em sessão aberta com segundo fator. */
+    static List<String> effectiveRoles(JdbcTemplate db,UUID user,UUID session) {
+        return db.queryForList("SELECT role FROM user_roles WHERE user_id=? AND (role<>'ADMIN' OR EXISTS(SELECT 1 FROM auth_sessions WHERE id=? AND user_id=user_roles.user_id AND mfa_verified)) ORDER BY role",String.class,user,session);
     }
     public void logout(UUID uid,UUID sid) { account(uid); revoke(sid); }
     public void logoutAll(UUID uid) { account(uid); revokeAll(uid); }
     private void revoke(UUID sid) { db.update("UPDATE auth_sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE id=?",sid); }
     private void revokeAll(UUID uid) { db.update("UPDATE auth_sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=?",uid); }
-    private void sendChallenge(Account user,String purpose) {
+    private void sendChallenge(Account user,AccountMail.Kind kind,String ticketHash) {
+        String purpose=kind.name();
         String code=String.format(Locale.ROOT,"%06d",random.nextInt(1000000));
         String verifier=challengeVerifier(user.id(),purpose,code);
-        db.update("INSERT INTO email_challenges(user_id,purpose,verifier,expires_at) VALUES (?,?,?,now()+interval '10 minutes') ON CONFLICT(user_id,purpose) DO UPDATE SET verifier=EXCLUDED.verifier,expires_at=EXCLUDED.expires_at,attempts=0,created_at=now()",user.id(),purpose,verifier);
-        var message=new SimpleMailMessage(); message.setFrom(settings.mailFrom()); message.setTo(user.email());
-        message.setSubject(purpose.equals("VERIFY") ? "NARA Lab: confirme seu e-mail" : "NARA Lab: recuperação de senha");
-        message.setText("Seu código NARA Lab é: "+code+"\nValidade: 10 minutos. Não compartilhe este código. Se não solicitou, ignore esta mensagem.");
-        try { mail.send(message); }
-        catch(org.springframework.mail.MailException ex) { throw new AuthFailure(503,"EMAIL_UNAVAILABLE","Não foi possível enviar o código. Aguarde e solicite o reenvio."); }
+        db.update("INSERT INTO email_challenges(user_id,purpose,verifier,ticket_hash,expires_at) VALUES (?,?,?,?,now()+interval '10 minutes') ON CONFLICT(user_id,purpose) DO UPDATE SET verifier=EXCLUDED.verifier,ticket_hash=EXCLUDED.ticket_hash,expires_at=EXCLUDED.expires_at,attempts=0,created_at=now()",user.id(),purpose,verifier,ticketHash);
+        mail.send(kind,user.name(),user.email(),code);
     }
     private boolean consumeChallenge(Account user,String purpose,String code) {
         var rows=db.queryForList("SELECT * FROM email_challenges WHERE user_id=? AND purpose=? FOR UPDATE",user.id(),purpose);

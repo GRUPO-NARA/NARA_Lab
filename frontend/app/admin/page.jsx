@@ -4,7 +4,7 @@ import { requirePageAccess } from '../lib/page-access.mjs';
 import '../landing.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Administração', robots: { index: false, follow: false } };
-/** Área restrita inicial; indicadores, provisionamento e segundo fator são etapas posteriores. */
+/** Área restrita inicial; exige sessão com segundo fator. Os indicadores são etapa posterior. */
 export default async function AdminPage() {
   await requirePageAccess('/admin', true);
   return <div className="landing"><SiteHeader /><main className="module-section">

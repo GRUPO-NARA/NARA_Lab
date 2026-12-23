@@ -19,7 +19,7 @@ A confirmação de e-mail já é exigida no login e na validação da sessão/JW
 - Cada página de simulação executa `requirePageAccess` antes de renderizar o simulador e tem `dynamic = 'force-dynamic'`. O catálogo continua estático/público. A autorização não fica somente no layout, que pode ser reutilizado pelo roteador.
 - A sessão opaca é consultada pelo BFF, renovada quando necessário e validada pelo Spring. A presença de um cookie sozinho não libera a página. O usuário retornado pelo Spring contém os papéis atuais do banco, não apenas os dados guardados no momento do login.
 - O Spring valida Bearer JWT e consulta `user_roles` em cada requisição autenticada, produzindo authorities `ROLE_LEARNER`/`ROLE_ADMIN`. Headers como `X-Role` e alterações no frontend não são fontes de permissão. Não é necessário renovar o JWT para aplicar remoção de papel.
-- Não existem credenciais de administrador fixas. O cadastro público continua atribuindo somente `LEARNER`. A conta inicial administrativa pode ser criada pelo comando local `scripts/create-admin.sh`, autorizado pelo operador do servidor. MFA e operações de gestão continuam em etapas posteriores.
+- Não existem credenciais de administrador fixas. O cadastro público continua atribuindo somente `LEARNER`. A conta inicial administrativa pode ser criada pelo comando local `scripts/create-admin.sh`, autorizado pelo operador do servidor. O papel `ADMIN` só é efetivo em sessão aberta com o código enviado por e-mail; promover uma conta não eleva sessões já abertas. Operações de gestão continuam em etapas posteriores.
 - Nenhum erro de banco, serviço ou configuração libera acesso. Com `NARA_AUTH_ENABLED=false`, o processo ainda inicia e publica catálogos, documentação e healthcheck, mas as operações protegidas são negadas. Para usar as aulas agora é necessário configurar contas nos dois serviços, PostgreSQL e SMTP, conforme [autenticação](authentication-implementation.md).
 
 ## APIs
@@ -59,13 +59,14 @@ Quando a sessão é encerrada em outro dispositivo, uma aula já carregada pode 
 
 `/admin` é uma página restrita de preparação, e `/api/admin/access` confirma a permissão com o backend. A resposta de sucesso informa `dashboardAvailable: false`. A página não exibe números fictícios nem permite gerir contas nesta etapa.
 
-O bootstrap controlado da primeira conta administrativa já está disponível por CLI local. Dashboard por ano/semestre, segundo fator e auditoria permanecem nas próximas etapas. Não há endpoint público de promoção de papel. Os testes atribuem/removem `ADMIN` diretamente apenas em um banco temporário isolado para verificar as regras.
+O bootstrap controlado da primeira conta administrativa já está disponível por CLI local. O [segundo fator por e-mail](authentication-implementation.md#segundo-fator-do-administrador) e a auditoria do login administrativo também. Dashboard por ano/semestre e gestão de contas permanecem nas próximas etapas. Não há endpoint público de promoção de papel. Os testes atribuem/removem `ADMIN` diretamente apenas em um banco temporário isolado para verificar as regras.
 
 ## Verificação
 
 - Testes de contrato das simulações que usam Spring completo recebem identidade de teste `LEARNER` explicitamente. Isso não cria conta ou bypass em execução normal.
 - `AccessWithoutAccountsTest` comprova que desabilitar contas não abre simulações nem administração.
 - `AuthIntegrationTest` usa PostgreSQL real e testa as operações protegidas, conta pendente, estudante/admin, papel ausente/reservado, cabeçalho forjado, remoção de papel sem renovar JWT e sessão revogada, além dos fluxos de autenticação anteriores.
+- `AdminMfaIntegrationTest` testa o segundo fator: ausência de sessão só com a senha, tentativas, expiração, reenvio, reuso, papel concedido a sessão sem código, migração e mensagens.
 - Testes Node de `access-policy` verificam retorno seguro e regras de papel.
 - O teste Chromium visita as 12 aulas como visitante, verifica redirecionamento, rejeição das APIs, cadastro/confirmacão/login, retorno à aula e execução com CSRF, negativa administrativa para estudante, papel real de ADMIN, remoção de papel e destino externo rejeitado.
 
@@ -89,6 +90,6 @@ O administrador recebe somente o papel ADMIN (que também permite usar as aulas)
 
 Repetir com a mesma conta ADMIN confirmada e senha correta não modifica os dados. E-mail existente como conta comum, senha divergente ou outro administrador já provisionado fazem a operação falhar sem modificar contas. Um bloqueio transacional PostgreSQL serializa tentativas simultâneas de criar o primeiro administrador.
 
-Depois de provisionar, entre em `/conta`; sem destino pendente, o login de ADMIN leva a `/admin`. Esta página ainda é a área restrita inicial, sem dashboard/MFA. O provisionamento não substitui as próximas entregas de segurança administrativa.
+Depois de provisionar, entre em `/conta`; sem destino pendente, informe a senha e o código recebido por e-mail; o login de ADMIN leva a `/admin`. O endereço provisionado precisa receber mensagens: sem SMTP, o administrador não entra. No ambiente local, o código aparece no Mailpit. Esta página ainda é a área restrita inicial, sem dashboard. O provisionamento não substitui as próximas entregas de segurança administrativa.
 
 Validação do bootstrap: dois novos testes PostgreSQL passaram (criação/idempotência/recusa de sobrescrita e CLI por stdin sem exposição de credenciais). O carregamento da CLI pelo JAR executável também foi verificado. A conta da instalação local ainda depende de executar o comando com acesso ao Docker; esta sessão não possui essa permissão.

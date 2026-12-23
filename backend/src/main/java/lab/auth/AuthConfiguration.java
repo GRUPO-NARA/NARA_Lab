@@ -57,7 +57,7 @@ public class AuthConfiguration {
     /** Consulta papéis atuais no banco; não aceita role em JSON, cookie ou claim fornecido pelo cliente. */
     @Bean org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter accountAuthorities(JdbcTemplate db) {
         var converter=new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(jwt -> db.queryForList("SELECT role FROM user_roles WHERE user_id=?",String.class,java.util.UUID.fromString(jwt.getSubject()))
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> AuthService.effectiveRoles(db,java.util.UUID.fromString(jwt.getSubject()),java.util.UUID.fromString(jwt.getClaimAsString("sid")))
             .stream().map(role -> (org.springframework.security.core.GrantedAuthority)new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_"+role)).toList());
         return converter;
     }

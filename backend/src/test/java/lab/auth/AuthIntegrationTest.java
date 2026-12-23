@@ -16,7 +16,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.*;
@@ -26,45 +25,9 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Integração com PostgreSQL real. O script de teste cria e remove uma instância isolada. */
-@SpringBootTest(properties="nara.auth.enabled=true")
-@AutoConfigureMockMvc
+/** Contas, sessões, papéis e aprendizado sobre PostgreSQL real. */
 @EnabledIfEnvironmentVariable(named="NARA_AUTH_TEST_DATABASE_URL",matches=".+")
-class AuthIntegrationTest {
-    static final String INTERNAL="test-only-internal-secret-at-least-32-characters";
-    @Autowired AuthService service;
-    @Autowired JdbcTemplate db;
-    @Autowired PasswordEncoder passwords;
-    @Autowired JwtDecoder decoder;
-    @Autowired JwtEncoder encoder;
-    @Autowired MockMvc api;
-    @Autowired lab.learning.LearningService learning;
-    @Autowired lab.learning.LearningCatalog learningCatalog;
-    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
-    @MockitoBean JavaMailSender mail;
-    String code;
-    static Path directory;
-    @DynamicPropertySource static void config(DynamicPropertyRegistry r) throws Exception {
-        directory=Files.createTempDirectory("nara-auth-test-keys-");
-        var gen=KeyPairGenerator.getInstance("RSA"); gen.initialize(2048); var keys=gen.generateKeyPair();
-        var encoder=Base64.getMimeEncoder(64,new byte[]{'\n'});
-        Files.writeString(directory.resolve("private.pem"),"-----BEGIN PRIVATE KEY-----\n"+encoder.encodeToString(keys.getPrivate().getEncoded())+"\n-----END PRIVATE KEY-----\n");
-        Files.writeString(directory.resolve("public.pem"),"-----BEGIN PUBLIC KEY-----\n"+encoder.encodeToString(keys.getPublic().getEncoded())+"\n-----END PUBLIC KEY-----\n");
-        r.add("JWT_PRIVATE_KEY_FILE",()->directory.resolve("private.pem").toString()); r.add("JWT_PUBLIC_KEY_FILE",()->directory.resolve("public.pem").toString());
-        r.add("DATABASE_URL",()->System.getenv("NARA_AUTH_TEST_DATABASE_URL")); r.add("DATABASE_USER",()->"nara_test"); r.add("DATABASE_PASSWORD",()->"test-only-database-password");
-        r.add("BFF_INTERNAL_SECRET",()->INTERNAL); r.add("EMAIL_CHALLENGE_SECRET",()->"test-only-email-secret-at-least-32-characters");
-        r.add("SMTP_HOST",()->"127.0.0.1"); r.add("MAIL_FROM",()->"tests@nara.local");
-    }
-    @BeforeEach void clear() {
-        db.execute("TRUNCATE users,web_sessions,auth_rate_limits CASCADE");
-        doAnswer(inv->{ var message=(SimpleMailMessage)inv.getArgument(0); var matcher=Pattern.compile("[0-9]{6}").matcher(message.getText()); assertTrue(matcher.find()); code=matcher.group(); return null; }).when(mail).send(any(SimpleMailMessage.class));
-    }
-    @AfterAll static void cleanKeys() throws Exception {
-        if(directory!=null) { Files.deleteIfExists(directory.resolve("private.pem")); Files.deleteIfExists(directory.resolve("public.pem")); Files.deleteIfExists(directory); }
-    }
-    AuthService.Credentials registered(String email) {
-        service.register("Pessoa teste",email,"Senha123!"); service.verify(email,code); return service.login(email,"Senha123!");
-    }
+class AuthIntegrationTest extends AccountsIntegrationBase {
     @Test void requiresConfirmationAndStoresOnlyAdaptivePasswordHash() {
         service.register("Bruno"," BRUNO@EXAMPLE.COM ","Senha123!");
         assertThrows(AuthFailure.class,()->service.login("bruno@example.com","Senha123!"));
@@ -72,7 +35,7 @@ class AuthIntegrationTest {
         assertNotEquals("Senha123!",hash); assertTrue(passwords.matches("Senha123!",hash));
         service.verify("bruno@example.com",code);
         assertThrows(AuthFailure.class,()->service.verify("bruno@example.com",code));
-        var login=service.login("BRUNO@example.com","Senha123!"); var jwt=decoder.decode(login.accessToken());
+        var login=signIn("BRUNO@example.com","Senha123!"); var jwt=decoder.decode(login.accessToken());
         assertEquals(login.user().id().toString(),jwt.getSubject()); assertFalse(jwt.hasClaim("email")); assertFalse(jwt.hasClaim("password"));
         assertEquals(List.of("LEARNER"),login.user().roles());
         assertEquals(600,java.time.Duration.between(jwt.getIssuedAt(),jwt.getExpiresAt()).getSeconds());
@@ -113,7 +76,7 @@ class AuthIntegrationTest {
         assertThrows(JwtException.class,()->decoder.decode(first.accessToken()));
     }
     @Test void logoutAndLogoutAllRevokeImmediatelyWithoutAffectingOtherAccounts() {
-        var a=registered("a@example.com"); var b=service.login("a@example.com","Senha123!"); var other=registered("other@example.com");
+        var a=registered("a@example.com"); var b=signIn("a@example.com","Senha123!"); var other=registered("other@example.com");
         service.logout(a.user().id(),UUID.fromString(decoder.decode(a.accessToken()).getClaimAsString("sid")));
         assertThrows(JwtException.class,()->decoder.decode(a.accessToken())); decoder.decode(b.accessToken());
         service.logoutAll(b.user().id()); assertThrows(JwtException.class,()->decoder.decode(b.accessToken())); decoder.decode(other.accessToken());
@@ -124,7 +87,7 @@ class AuthIntegrationTest {
         assertThrows(JwtException.class,()->decoder.decode(a.accessToken()));
         assertThrows(AuthFailure.class,()->service.resetPassword("reset@example.com",reset,"OutraSenha123!"));
         assertThrows(AuthFailure.class,()->service.login("reset@example.com","Senha123!"));
-        var b=service.login("reset@example.com","OutraSenha123!");
+        var b=signIn("reset@example.com","OutraSenha123!");
         assertThrows(AuthFailure.class,()->service.changePassword(b.user().id(),"errada","NovaSenha456!"));
         decoder.decode(b.accessToken()); service.changePassword(b.user().id(),"OutraSenha123!","NovaSenha456!");
         assertThrows(JwtException.class,()->decoder.decode(b.accessToken())); service.login("reset@example.com","NovaSenha456!");
@@ -180,6 +143,9 @@ class AuthIntegrationTest {
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken()).header("X-Role","ADMIN"))
             .andExpect(status().isForbidden());
         db.update("INSERT INTO user_roles(user_id,role) VALUES (?,'ADMIN')",c.user().id());
+        // A promoção vale somente em uma nova sessão, aberta com o segundo fator.
+        api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isForbidden());
+        c=signInAdmin("permissions@example.com","Senha123!");
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken()))
             .andExpect(status().isOk()).andExpect(jsonPath("$.dashboardAvailable").value(false));
         api.perform(get("/api/school/transactions/state").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isOk());
@@ -192,7 +158,7 @@ class AuthIntegrationTest {
         var provisioning=new AdminProvisioning(db,passwords,new org.springframework.jdbc.support.JdbcTransactionManager(db.getDataSource()));
         var input=new AuthController.Register("Admin teste","admin-bootstrap@example.com","SenhaAdmin123!");
         assertTrue(provisioning.create(input)); assertFalse(provisioning.create(input));
-        var c=service.login(input.email(),input.password()); assertEquals(List.of("ADMIN"),c.user().roles());
+        var c=signInAdmin(input.email(),input.password()); assertEquals(List.of("ADMIN"),c.user().roles());
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isOk());
         api.perform(get("/api/school/relationships/state").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isOk());
         String stored=db.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,c.user().id());
@@ -202,7 +168,7 @@ class AuthIntegrationTest {
         assertEquals(stored,db.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,c.user().id()));
         var learner=registered("preserve@example.com");
         assertThrows(AuthFailure.class,()->provisioning.create(new AuthController.Register("Alterar","preserve@example.com","Senha123!")));
-        assertEquals(List.of("LEARNER"),service.me(learner.user().id()).roles());
+        assertEquals(List.of("LEARNER"),service.me(learner.user().id(),UUID.fromString(decoder.decode(learner.accessToken()).getClaimAsString("sid"))).roles());
     }
     @Test void adminCliReadsStdinWithoutStartingWebServerOrPrintingCredentials() throws Exception {
         var input=new AuthController.Register("CLI teste","admin-cli@example.com","SenhaCli123!");
@@ -219,7 +185,7 @@ class AuthIntegrationTest {
             String output=new String(child.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
             assertEquals(0,child.exitValue()); assertTrue(output.contains("Conta administrativa criada."));
             assertFalse(output.contains(input.password())); assertFalse(output.contains("password_hash"));
-            assertEquals(List.of("ADMIN"),service.login(input.email(),input.password()).user().roles());
+            assertEquals(List.of("ADMIN"),signInAdmin(input.email(),input.password()).user().roles());
         } finally { if(child.isAlive()) child.destroyForcibly(); }
     }
     private UUID watchedRun(UUID uid,String lesson) {
@@ -349,7 +315,7 @@ class AuthIntegrationTest {
             .content("{\"name\":\"Teste\",\"email\":\"api@example.com\",\"password\":\"Senha123!\",\"role\":\"ADMIN\"}"))
             .andExpect(status().isAccepted()).andExpect(header().string("Cache-Control","no-store")).andExpect(jsonPath("$.password").doesNotExist());
         assertEquals(List.of("LEARNER"),db.queryForList("SELECT role FROM user_roles",String.class));
-        service.verify("api@example.com",code); var login=service.login("api@example.com","Senha123!");
+        service.verify("api@example.com",code); var login=signIn("api@example.com","Senha123!");
         api.perform(get("/internal/auth/me").header("X-Nara-Bff",INTERNAL).header("Authorization","Bearer "+login.accessToken())).andExpect(status().isOk()).andExpect(jsonPath("$.email").value("api@example.com"));
         api.perform(post("/internal/auth/login").header("X-Nara-Bff",INTERNAL).contentType("application/json").content("{\"email\":null}"))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.stackTrace").doesNotExist());

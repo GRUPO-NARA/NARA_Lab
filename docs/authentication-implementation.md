@@ -27,7 +27,22 @@ A sessão é persistente a reinícios e compartilhada entre instâncias enquanto
 - Login de conta inexistente executa verificação contra hash fictício para não pular o custo de senha. A resposta de credencial inválida é genérica, inclusive para conta pendente.
 - Cadastro duplicado, reenvio e recuperação não confirmam em seus corpos públicos se existe uma conta. Diferenças de tempo e falhas de SMTP ainda podem revelar atividade; respostas genéricas não são garantia absoluta contra enumeração.
 - Os limites são compartilhados no PostgreSQL, em janelas de quinze minutos: cadastro 4 por e-mail; login 10; reenvio/recuperação 3; confirmação/reset 10 solicitações (além das cinco tentativas por código); troca 5; refresh 60. O incremento usa um pool separado de até duas conexões para não disputar uma segunda conexão do pool transacional durante rajadas de login. Há teto global de 500 por ação/janela. O limite global protege recursos, mas pode afetar usuários legítimos; ajustar antes de uma turma grande. Não se confia em IP recebido via cabeçalhos de proxy.
-- Limitação por endereço de rede na borda, antifraude/captcha adaptativo e MFA não foram implementados. Configurar limites no proxy/Coolify conforme a implantação, sem confiar indiscriminadamente em `X-Forwarded-For`.
+- Limitação por endereço de rede na borda, antifraude/captcha adaptativo e segundo fator para estudantes não foram implementados. Configurar limites no proxy/Coolify conforme a implantação, sem confiar indiscriminadamente em `X-Forwarded-For`.
+
+## Segundo fator do administrador
+
+1. A senha correta de uma conta com papel `ADMIN` não cria sessão. O Spring envia o código e devolve um ticket aleatório de 256 bits; o banco guarda somente o hash.
+2. O BFF guarda o ticket em cookie `HttpOnly` de dez minutos (`__Host-nara_admin_login`) e responde apenas `{mfaRequired:true}`.
+3. O código é aceito somente com esse ticket, por dez minutos, uma vez e em até cinco tentativas. O reenvio substitui o código anterior. Limites por conta em quinze minutos: cinco envios e dez conferências.
+4. A sessão nasce com `auth_sessions.mfa_verified=true`. O papel `ADMIN` é calculado por sessão: sem essa marca, ele não aparece em `me` nem autoriza rotas.
+
+A migração V3 encerra as sessões administrativas anteriores. Redefinir a senha invalida o código pendente e não dispensa o segundo fator. Falha de SMTP responde 503, sem caminho alternativo. `admin_auth_events` registra envio, rejeição e entrada, sem códigos ou tickets; ainda não há tela nem prazo de retenção para esses registros.
+
+Limitação: a recuperação de senha usa o mesmo e-mail. Quem controla a caixa postal do administrador consegue redefinir a senha e receber o código. Proteger essa caixa com verificação em duas etapas; TOTP ou chave de segurança eliminariam essa dependência.
+
+## Mensagens de e-mail
+
+`AccountMail` envia confirmação, redefinição de senha e código administrativo em texto e HTML, sem links nem imagens remotas. O código nunca aparece no assunto. O nome é escapado no HTML e não é usado na confirmação de cadastro, pois foi digitado por alguém ainda não verificado. A data segue o horário de Brasília. A mensagem de redefinição informa que as sessões serão encerradas e o progresso, mantido.
 
 ## Endpoints públicos do BFF
 
@@ -39,7 +54,9 @@ Base: próprio domínio da aplicação. Todas as respostas usam `Cache-Control: 
 | POST `/api/auth/register` | `{name,email,password}` | 202 `{message}`; envia código se aplicável |
 | POST `/api/auth/verify-email` | `{email,code}` | 200 `{message}`; confirmação não cria sessão |
 | POST `/api/auth/resend-verification` | `{email}` | 202 `{message}` genérica |
-| POST `/api/auth/login` | `{email,password}` | 200 `{user:{id,name,email,roles}}` e cookie opaco |
+| POST `/api/auth/login` | `{email,password}` | Estudante: 200 `{user:{id,name,email,roles}}` e cookie opaco. Administrador: 200 `{mfaRequired:true}`, sem sessão |
+| POST `/api/auth/verify-admin-login` | `{code}` | 200 `{user:{id,name,email,roles}}` e cookie opaco |
+| POST `/api/auth/resend-admin-code` | `{}` | 202 `{message}`; o código anterior deixa de valer |
 | POST `/api/auth/refresh` | `{}` | 200 `{message}`; renovação também é automática |
 | GET `/api/auth/me` | — | 200 `{user:{id,name,email,roles}}` |
 | POST `/api/auth/logout` | `{}` | 200 `{message}`; revoga e apaga cookies; aceita sessão já encerrada |
@@ -54,11 +71,11 @@ Erros têm `{code,message}`. Principais status: 400 entrada/código inválido; 4
 
 O Spring oferece as mesmas operações em `/internal/auth/<ação>`, exceto `csrf`, que pertence ao BFF. Todas exigem `X-Nara-Bff`; `me`, `logout`, `logout-all` e `change-password` exigem também `Authorization: Bearer <JWT>`. Cookie do navegador não autentica o Spring. Por isso, essas rotas internas são stateless e não usam CSRF do Spring; a verificação CSRF acontece no limite público, no BFF. Rotas desconhecidas são negadas.
 
-`login` e `refresh` internos retornam `{accessToken,refreshToken,accessExpiresAt,expiresAt,user}` **somente ao BFF**. Nunca chamar esses endpoints diretamente da interface. A documentação OpenAPI/Swagger do backend descreve os DTOs e operações no grupo “Contas reais — interno” quando `NARA_AUTH_ENABLED=true`. As rotas públicas e seus corpos/status estão documentados nesta tabela; o Swagger não é publicado pelo proxy do frontend. Swagger acessível diretamente em localhost:8080 continua destinado ao desenvolvimento privado.
+`login` interno retorna `{mfaRequired,ticket,expiresAt}` para administrador. Nos demais casos, `login`, `verify-admin-login` e `refresh` internos retornam `{accessToken,refreshToken,accessExpiresAt,expiresAt,user}` **somente ao BFF**. Nunca chamar esses endpoints diretamente da interface. A documentação OpenAPI/Swagger do backend descreve os DTOs e operações no grupo “Contas reais — interno” quando `NARA_AUTH_ENABLED=true`. As rotas públicas e seus corpos/status estão documentados nesta tabela; o Swagger não é publicado pelo proxy do frontend. Swagger acessível diretamente em localhost:8080 continua destinado ao desenvolvimento privado.
 
 ## Banco e isolamento
 
-Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
+Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. `V3__admin_email_second_factor.sql` acrescenta o segundo fator e `admin_auth_events`. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
 
 O bootstrap Docker cria `nara_backend` e `nara_bff`, sem privilégios de superusuário. O backend possui as tabelas/migrações. O BFF recebe apenas SELECT/INSERT/UPDATE/DELETE em `web_sessions`. O papel do banco não representa aluno/professor/administrador da plataforma. Em PostgreSQL externo, criar os papéis/permissões equivalentes; o grant automático da migração considera o nome `nara_bff`. Não apontar testes para banco de produção.
 
@@ -137,7 +154,7 @@ Integração com PostgreSQL 16 instalado localmente, sem Docker (cria uma instâ
 ./scripts/test-auth-integration.sh
 ```
 
-O teste `AuthIntegrationTest` é executado apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usa SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
+Os testes `AuthIntegrationTest` e `AdminMfaIntegrationTest` são executados apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usam SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
 
 ```bash
 # Depois de instalar @playwright/test e seu Chromium no ambiente de desenvolvimento:
@@ -146,7 +163,7 @@ NARA_TEST_BROWSER=true ./scripts/test-auth-integration.sh
 # Alternativa: PLAYWRIGHT_MODULE=/caminho/para/playwright/driver/package
 ```
 
-O teste automatiza cadastro/SMTP/confirmação/login, recarregamento, acesso restrito ao banco, cookies, CSRF/origem, renovação concorrente e automática, logout e responsividade. A instalação de Playwright é opcional e não integra a imagem de produção. Nenhum teste exige senhas reais ou envia e-mails externos.
+O teste automatiza cadastro/SMTP/confirmação/login, segundo fator administrativo, recuperação de senha, recarregamento, acesso restrito ao banco, cookies, CSRF/origem, renovação concorrente e automática, logout e responsividade. A instalação de Playwright é opcional e não integra a imagem de produção. Nenhum teste exige senhas reais ou envia e-mails externos.
 
 Os testes cobrem confirmação, hashes, limites e rajada de login, uso único/expiração de código, validação de claims e limite absoluto, renovação/reuso concorrente, logout atual/global, troca/recuperação, isolamento entre contas e fronteira interna. Os testes Node verificam os utilitários de armazenamento. Os resultados efetivamente executados e suas limitações estão registrados no README.
 
@@ -159,4 +176,4 @@ Os testes cobrem confirmação, hashes, limites e rajada de login, uso único/ex
 
 ## Primeiro administrador
 
-Provisionamento autorizado no servidor por `scripts/create-admin.sh` e CLI `AdminBootstrap`, sem endpoint público nem credenciais padrão. Detalhes de entrada privada, confirmação pelo operador, idempotência e recusa de sobrescrita estão em [Permissões e acesso](access-control.md#provisionar-o-primeiro-administrador). MFA e dashboard permanecem pendentes.
+Provisionamento autorizado no servidor por `scripts/create-admin.sh` e CLI `AdminBootstrap`, sem endpoint público nem credenciais padrão. Detalhes de entrada privada, confirmação pelo operador, idempotência e recusa de sobrescrita estão em [Permissões e acesso](access-control.md#provisionar-o-primeiro-administrador). O dashboard permanece pendente.
