@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Check, LockKeyhole, ArrowRight } from 'lucide-react';
 import { LearningApiError } from '../../lib/learning-client.mjs';
 import { mapLandmarks, checkpointState } from './backend-map-model.mjs';
+import { caseEntry } from './projeto-final/case-model.mjs';
 import './backend-map.css';
 
 /** Mapa e lista são duas visualizações da mesma trilha; nenhuma matrícula é criada ao abrir o mapa. */
@@ -29,6 +30,7 @@ export default function BackendMap() {
   const lesson = mapLandmarks.find(item => item.id === selected) || mapLandmarks[0];
   const status = checkpointState(lesson, summary, access);
   const module = summary?.modules?.find(item => item.id === 'backend');
+  const entry = caseEntry(summary, access);
   const badge = state => state.kind === 'completed' ? <Check size={15} aria-hidden="true" /> : !state.open && state.kind !== 'pending' ? <LockKeyhole size={14} aria-hidden="true" /> : null;
   return <div className="backend-journey">
     <div className="journey-toolbar">
@@ -71,5 +73,11 @@ export default function BackendMap() {
         : status.kind === 'locked' ? <Link className="journey-action" href="/meu-aprendizado">Ver minha trilha</Link> : null}
     </section>
     <p className="journey-legend"><span>◇ Disponível</span><span>✓ Concluída</span><span><LockKeyhole size={14} aria-hidden="true" /> Bloqueada</span><Link href="/meu-aprendizado">Meu aprendizado →</Link></p>
+    <section className={`journey-case ${entry.open ? 'is-open' : ''}`} id="projeto-final" aria-labelledby="case-title">
+      <Image src="/scenarios/case/ala-1.webp" width={630} height={440} alt="" unoptimized />
+      <div><span>PROJETO FINAL · {entry.label}</span><h2 id="case-title">Central de Seleção do NARA</h2>
+        <p>Use o que aprendeu para construir a API que organiza a seleção do nivelamento. São seis estágios, e cada um ergue uma ala do prédio.</p></div>
+      {entry.open ? <Link className="journey-action" href="/modulos/backend/projeto-final">Abrir projeto final <ArrowRight size={18} aria-hidden="true" /></Link> : <LockKeyhole size={26} aria-hidden="true" />}
+    </section>
   </div>;
 }

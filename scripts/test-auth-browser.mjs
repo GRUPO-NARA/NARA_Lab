@@ -215,6 +215,13 @@ try {
   await page.waitForURL(url => url.pathname === '/admin');
   await page.getByRole('heading', { name: 'Administração', exact: true }).waitFor();
   assert.equal((await context.request.get(`${origin}/api/admin/access`)).status(), 200);
+  // Projeto final em prévia: o administrador explora qualquer desafio, sem limite e sem gravar progresso.
+  const preview = await context.newPage(); await preview.goto(`${origin}/modulos/backend/projeto-final`);
+  await preview.getByText('Modo administrador: explore sem limite.', { exact: false }).waitFor();
+  await preview.locator('.case-stagebar select').selectOption('4.1');
+  for (const index of [0, 1, 2]) { await preview.locator('.case-option input').nth(index).check(); await preview.getByRole('button', { name: 'Executar solução' }).click(); await preview.locator('.case-result').waitFor(); if (await preview.locator('.case-result.is-ok').count()) break; }
+  await preview.getByRole('button', { name: 'Próximo desafio' }).click(); await preview.getByText('Desafio 2 de 4').waitFor();
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM case_progress')).rows[0].n, 0); await preview.close();
   assert.equal((await context.cookies()).some(c => c.name === 'nara_admin_login_dev'), false);
   // Estudantes fictícios existem somente no banco isolado do teste: 12 cadastros em 2026-1 e 28 em 2026-2.
   await db.query(`WITH people AS (INSERT INTO users(id,name,email,password_hash,email_verified,created_at)
@@ -259,7 +266,10 @@ try {
   await page.getByRole('heading', { name: 'Aluna Fictícia', exact: true }).waitFor(); assert.equal(await page.locator('.admin-sessions li').count(), 2);
   const accountUrl = page.url(); const accountId = accountUrl.split('/').at(-1);
   assert.equal((await context.request.post(`${origin}/api/admin/accounts/${accountId}/suspend`, { data: { password, reason: 'x' }, headers: { Origin: origin } })).status(), 403, 'Ação exige CSRF.');
-  await page.locator('.admin-sessions li').first().getByRole('button').click(); await page.getByRole('dialog').getByRole('button', { name: 'Encerrar sessão', exact: true }).click();
+  // O botão já vem no HTML do servidor: repete o clique até o React ativá-lo e o diálogo abrir.
+  const endSession = page.getByRole('dialog').getByRole('button', { name: 'Encerrar sessão', exact: true });
+  for (let i = 0; i < 20 && !await endSession.isVisible(); i++) { await page.locator('.admin-sessions li').first().getByRole('button').click(); await endSession.waitFor({ timeout: 500 }).catch(() => {}); }
+  await endSession.click();
   await page.getByText('Sessão encerrada.', { exact: true }).waitFor(); await page.waitForFunction(() => document.querySelectorAll('.admin-sessions li').length === 1);
   assert.deepEqual([await signedIn(laptop.device), await signedIn(phone.device)].sort(), [200, 401]);
   const dialog = page.getByRole('dialog');

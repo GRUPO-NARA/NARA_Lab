@@ -77,7 +77,7 @@ O Spring oferece as mesmas operações em `/internal/auth/<ação>`, exceto `csr
 
 ## Banco e isolamento
 
-Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. `V3__admin_email_second_factor.sql` acrescenta o segundo fator e `admin_auth_events`; `V4__account_management.sql`, a suspensão e `admin_actions`. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
+Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. `V3__admin_email_second_factor.sql` acrescenta o segundo fator e `admin_auth_events`; `V4__account_management.sql`, a suspensão e `admin_actions`; `V5__case_progress.sql`, o projeto final de Backend. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
 
 O bootstrap Docker cria `nara_backend` e `nara_bff`, sem privilégios de superusuário. O backend possui as tabelas/migrações. O BFF recebe apenas SELECT/INSERT/UPDATE/DELETE em `web_sessions`. O papel do banco não representa aluno/professor/administrador da plataforma. Em PostgreSQL externo, criar os papéis/permissões equivalentes; o grant automático da migração considera o nome `nara_bff`. Não apontar testes para banco de produção.
 
@@ -156,12 +156,15 @@ Integração com PostgreSQL 16 instalado localmente, sem Docker (cria uma instâ
 ./scripts/test-auth-integration.sh
 ```
 
-Os testes `AuthIntegrationTest`, `AdminMfaIntegrationTest`, `AdminDashboardIntegrationTest` e `AdminAccountsIntegrationTest` são executados apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usam SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
+Os testes `AuthIntegrationTest`, `AdminMfaIntegrationTest`, `AdminDashboardIntegrationTest`, `AdminAccountsIntegrationTest` e `CaseIntegrationTest` são executados apenas quando `NARA_AUTH_TEST_DATABASE_URL` existe, configurada pelo script. Usam SMTP mockado, banco real, chaves temporárias e transações reais. O teste adicional do navegador é ativado com `NARA_TEST_BROWSER=true`, exige um build prévio do frontend e Playwright/Chromium instalados. O script empacota o backend automaticamente. Resolve `@playwright/test` a partir do frontend ou aceita `PLAYWRIGHT_MODULE` com o caminho absoluto de uma instalação existente:
 
 ```bash
 # Depois de instalar @playwright/test e seu Chromium no ambiente de desenvolvimento:
 (cd frontend && npm run build)
 NARA_TEST_BROWSER=true ./scripts/test-auth-integration.sh
+# Projeto final de Backend, em computador e celular:
+NARA_TEST_BROWSER=case ./scripts/test-auth-integration.sh -DskipTests
+# NARA_TESTS=NomeDaSuite executa só uma suíte; NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado.
 # Alternativa: PLAYWRIGHT_MODULE=/caminho/para/playwright/driver/package
 ```
 

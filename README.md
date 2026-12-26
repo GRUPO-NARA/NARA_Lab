@@ -90,6 +90,7 @@ Next.js/React oferece a interface e o BFF; Java 21/Spring Boot atende APIs e reg
 | Quero entender… | Documento |
 | --- | --- |
 | Progresso, troca de trilha e avaliação | [Aprendizado](docs/learning.md) |
+| Projeto final de Backend: regras, desafios e testes (contém o gabarito) | [Central de Seleção](docs/case-backend/design.md) |
 | Como preparar outro módulo | [Guia de expansão](docs/learning-extension.md) |
 | Cenários, recursos e referências de cada aula | [Simulações](docs/simulations.md) |
 | Login, JWT, banco, Docker e deploy | [Autenticação e operação](docs/authentication-implementation.md) |
@@ -104,9 +105,10 @@ mvn -f backend/pom.xml test
 node --test frontend/tests/*.test.mjs
 (cd frontend && npm run build)
 ./scripts/test-auth-integration.sh
+./scripts/test-case-api.sh
 ```
 
-A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. Em 23/12/2026 passaram 50 testes gerais Java, 57 testes PostgreSQL (21 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard e 14 da gestão de contas), 32 testes Node, o build do frontend e a jornada no Chromium, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
+A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. `NARA_TESTS=CaseIntegrationTest` antes do script executa só a suíte indicada. Em 26/12/2026 passaram 50 testes gerais Java, 69 testes PostgreSQL (21 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard, 14 da gestão de contas e 12 do projeto final), 12 da API montada no projeto final, 40 testes Node, o build do frontend e, no Chromium, o projeto final em computador e celular, o mapa do Backend e a jornada completa, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
 
 ### Verificação automática no GitHub
 
@@ -114,10 +116,10 @@ Cada push na `develop` e cada pull request para `main` ou `develop` executa [`.g
 
 | Verificação | Conteúdo |
 | --- | --- |
-| Backend | Testes gerais Java |
-| Banco | Contas, segundo fator, dashboard e aprendizado em PostgreSQL 16 |
+| Backend | Testes gerais Java e a API montada no projeto final |
+| Banco | Contas, segundo fator, dashboard, aprendizado e projeto final em PostgreSQL 16 |
 | Frontend | Testes Node e build |
-| Navegador | Jornada completa e mapa do Backend no Chromium |
+| Navegador | Jornada completa, projeto final e mapa do Backend no Chromium |
 
 Banco e Navegador começam depois do Backend, para reaproveitar as bibliotecas Java que ele baixou; rodam mesmo se ele falhar. O resultado aparece no pull request e na aba **Actions**, com o log da etapa que falhou. A verificação não publica nada, não usa segredos e, por enquanto, apenas avisa: o merge só é bloqueado se a proteção da `main` for ativada no GitHub.
 
@@ -125,7 +127,7 @@ No Windows, use o Docker Desktop para executar o projeto; os testes de banco exi
 
 ## Passos futuros
 
-A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. O projeto final será planejado separadamente, inicialmente como frontend.
+A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. O próximo módulo previsto é o Nivelamento NARA, ainda sem escopo aprovado.
 
 ## Créditos
 

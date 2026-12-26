@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# fsync desligado abaixo: o banco é temporário e descartado ao final.
 PG_BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 NARA_TEST_TEMP=$(mktemp -d /tmp/nara-auth-integration.XXXXXX)
 chmod 700 "$NARA_TEST_TEMP"
@@ -8,14 +9,17 @@ cleanup() { "$PG_BIN/pg_ctl" -D "$NARA_TEST_TEMP/data" -m immediate stop >/dev/n
 trap cleanup EXIT
 NARA_TEST_PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
 "$PG_BIN/initdb" -D "$NARA_TEST_TEMP/data" -U nara_test -A trust --no-locale --no-sync >/dev/null
-"$PG_BIN/pg_ctl" -D "$NARA_TEST_TEMP/data" -l "$NARA_TEST_TEMP/postgres.log" -o "-p $NARA_TEST_PORT -h 127.0.0.1 -c unix_socket_directories='' -c dynamic_shared_memory_type=mmap" start >/dev/null || { cat "$NARA_TEST_TEMP/postgres.log"; exit 1; }
+"$PG_BIN/pg_ctl" -D "$NARA_TEST_TEMP/data" -l "$NARA_TEST_TEMP/postgres.log" -o "-p $NARA_TEST_PORT -h 127.0.0.1 -c unix_socket_directories='' -c dynamic_shared_memory_type=mmap -c fsync=off" start >/dev/null || { cat "$NARA_TEST_TEMP/postgres.log"; exit 1; }
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$NARA_TEST_PORT" -U nara_test nara_auth_test
 export NARA_AUTH_TEST_DATABASE_URL="jdbc:postgresql://127.0.0.1:$NARA_TEST_PORT/nara_auth_test"
-mvn -f backend/pom.xml -Dtest='AuthIntegrationTest,AdminMfaIntegrationTest,AdminDashboardIntegrationTest,AdminAccountsIntegrationTest' "$@" test
-# Opcional: teste HTTP do BFF e interface com as mesmas dependências, sem Docker.
-if [[ "${NARA_TEST_BROWSER:-false}" == true ]]; then
+if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then
+ mvn -f backend/pom.xml -Dtest="${NARA_TESTS:-AuthIntegrationTest,AdminMfaIntegrationTest,AdminDashboardIntegrationTest,AdminAccountsIntegrationTest,CaseIntegrationTest}" "$@" test
+fi
+# NARA_TEST_BROWSER: true = jornada de contas e aulas; case = projeto final de Backend.
+if [[ "${NARA_TEST_BROWSER:-false}" != false ]]; then
  export NARA_TEST_DATABASE_URL="postgresql://nara_test@127.0.0.1:$NARA_TEST_PORT/nara_auth_test"
  export NARA_TEST_TEMP
- mvn -f backend/pom.xml "$@" -DskipTests package
- node scripts/test-auth-browser.mjs
+ # NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado e permite rodar as duas jornadas ao mesmo tempo.
+ if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then mvn -f backend/pom.xml "$@" -DskipTests package; fi
+ if [[ "$NARA_TEST_BROWSER" == case ]]; then node scripts/test-case-browser.mjs; else node scripts/test-auth-browser.mjs; fi
 fi

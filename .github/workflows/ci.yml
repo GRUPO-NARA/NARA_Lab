@@ -32,10 +32,14 @@ jobs:
           cache: maven
           cache-dependency-path: |
             backend/pom.xml
+            backend/case-check/pom.xml
             .github/workflows/ci.yml
       # "package" roda os testes e deixa no cache também os plugins de empacotamento usados pela jornada.
       - name: Testes gerais
         run: mvn -B -ntp -f backend/pom.xml package
+      # Fica aqui para o mesmo cache guardar também as bibliotecas deste projeto de conferência.
+      - name: API do projeto final (código que o estudante monta)
+        run: ./scripts/test-case-api.sh -B -ntp
 
   banco:
     name: Banco (PostgreSQL)
@@ -55,9 +59,10 @@ jobs:
           cache: maven
           cache-dependency-path: |
             backend/pom.xml
+            backend/case-check/pom.xml
             .github/workflows/ci.yml
       # O script cria e remove um banco temporário com o PostgreSQL 16 já instalado na máquina.
-      - name: Contas, segundo fator, dashboard e aprendizado
+      - name: Contas, segundo fator, dashboard, aprendizado e projeto final
         run: ./scripts/test-auth-integration.sh -B -ntp
 
   frontend:
@@ -100,6 +105,7 @@ jobs:
           cache: maven
           cache-dependency-path: |
             backend/pom.xml
+            backend/case-check/pom.xml
             .github/workflows/ci.yml
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -119,5 +125,10 @@ jobs:
         env:
           NARA_TEST_BROWSER: 'true'
         run: ./scripts/test-auth-integration.sh -B -ntp -DskipTests
+      - name: Projeto final
+        env:
+          NARA_TEST_BROWSER: case
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
       - name: Mapa do Backend
         run: node scripts/test-backend-map-browser.mjs

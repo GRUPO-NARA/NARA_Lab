@@ -5,7 +5,7 @@ export const learningPages = new Set([
   '/modulos/backend/dto-escolar', '/modulos/backend/validacao-e-erros', '/modulos/backend/persistencia-jpa',
   '/modulos/backend/spring-security', '/modulos/inteligencia-artificial/biblioteca', '/modulos/inteligencia-artificial/hamburgueria'
 ]);
-const destinations = new Set([...learningPages, '/modulos/backend', '/modulos/inteligencia-artificial', '/admin', '/admin/contas', '/meu-aprendizado']);
+const destinations = new Set([...learningPages, '/modulos/backend', '/modulos/backend/projeto-final', '/modulos/inteligencia-artificial', '/admin', '/admin/contas', '/meu-aprendizado']);
 /** Lista exata bloqueia URLs externas, caminhos codificados e retorno para endpoints de API. */
 export function safeReturnPath(value) { return typeof value === 'string' && destinations.has(value) ? value : null; }
 export const canLearn = user => Array.isArray(user?.roles) && user.roles.some(role => role === 'LEARNER' || role === 'ADMIN');
@@ -17,8 +17,8 @@ export const simulationPaths = new Set(['simulations', 'ia/simulations', 'school
 
 /** Rotas do progresso têm contrato fechado; nenhum identificador de estudante é aceito na URL. */
 export function learningRouteAllowed(path, method) {
-  return (method === 'GET' && (path === '/api/learning' || /^\/api\/learning\/lessons\/[a-z0-9-]{1,64}$/.test(path)))
-    || (method === 'POST' && /^\/api\/learning\/(modules\/[a-z0-9-]{1,64}\/activate|runs\/[0-9a-f-]{36}\/steps|lessons\/[a-z0-9-]{1,64}\/attempts)$/.test(path));
+  return (method === 'GET' && (path === '/api/learning' || /^\/api\/learning\/(lessons|cases)\/[a-z0-9-]{1,64}$/.test(path)))
+    || (method === 'POST' && /^\/api\/learning\/(modules\/[a-z0-9-]{1,64}\/activate|runs\/[0-9a-f-]{36}\/steps|lessons\/[a-z0-9-]{1,64}\/attempts|cases\/[a-z0-9-]{1,64}\/(start|answers))$/.test(path));
 }
 
 /** O período vem da URL da página: valor fora do formato ano-semestre equivale a todos os períodos. */

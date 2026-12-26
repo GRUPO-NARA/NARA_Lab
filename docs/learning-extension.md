@@ -46,4 +46,4 @@ Preservar rotas, contrato do simulador e material compatível para versões em u
 
 IA possui dois cenários navegáveis, mas ainda não tem avaliação publicada. Não recebe percentuais nem matrícula da trilha neste estágio. Sua navegação de prévia não é uma segunda trilha ativa. Lógica, Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis têm metadados planejados sem operações de matrícula habilitadas.
 
-Não incluir projeto final ao publicar estas trilhas por suposição: suas regras serão definidas separadamente, inicialmente com um protótipo de frontend.
+Não incluir projeto final nestas trilhas por suposição: cada um precisa de escopo aprovado. O de Backend usa um mecanismo próprio (`CaseService` e `learning/cases/<módulo>.json`). Para outro módulo, o conteúdo pode seguir o mesmo formato, mas a condição de entrada, as rotas da página e a arte do mapa ainda são específicas de Backend.

@@ -4,6 +4,17 @@
 
 O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvolvimento por meio de simulações interativas. Professores podem conduzir exemplos ao vivo e estudantes podem revisar cada etapa. A landing page apresenta o catálogo por áreas e a rota `/como-funciona` explica a proposta. O catálogo de Backend em `/modulos/backend` oferece dez simulações funcionais; o módulo de IA oferece Biblioteca e Hamburgueria.
 
+## Projeto final de Backend — 26/12/2026
+
+Aprovado pelo responsável e implementado nesta data. Rota `/modulos/backend/projeto-final`, liberada após as dez aulas. Regras, desafios e gabarito em [docs/case-backend/design.md](docs/case-backend/design.md).
+
+- **Regras:** seis estágios e 21 desafios; 3 chances por estágio; ao esgotar, pausa de 15 minutos e só aquele estágio recomeça; é preciso acertar tudo. Não altera o percentual das aulas. `ADMIN` explora sem limite e sem gravar.
+- **Backend:** `CaseController`, `CaseService`, `CaseCatalog` e `CaseChallenge` em `lab.learning`; conteúdo em `learning/cases/backend.json`; migração `V5__case_progress.sql`. O gabarito nunca sai do servidor antes do acerto.
+- **Frontend:** `projeto-final/` com as abas **Desafio** e **Mapa**, sempre visíveis no computador e no celular. `scripts/generate-case-map.py` gera a arte e `case-map-layers.mjs`; não editar esse arquivo à mão.
+- **Testes:** `CaseIntegrationTest`, `scripts/test-case-api.sh` (compila e executa a API que o estudante monta), `frontend/tests/case.test.mjs` e `NARA_TEST_BROWSER=case`.
+- **Mudar um desafio:** depois de publicado, criar uma versão nova; quem começou termina na versão em que entrou.
+- **Pendente:** testar com dois ou três colegas do NARA e observar se as perguntas são entendidas sem ajuda. Depois, planejar o módulo Nivelamento NARA.
+
 ## Retomada rápida — 23/12/2026
 
 **Onde paramos:** a área administrativa está completa (segundo fator, dashboard e gestão de contas) e publicada na `develop` até o commit `b05447f`. No último `git fetch` do dia, a `main` remota ainda estava em `058c486`: o merge é feito pelo responsável.
@@ -12,7 +23,7 @@ O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvo
 
 **Ordem sugerida, com escopo ainda a aprovar antes de implementar:**
 
-1. Testes automáticos no GitHub (CI) — implementados em 26/12/2026 em `.github/workflows/ci.yml`, aprovados pelo responsável. Quatro verificações (backend, banco, frontend, navegador), que só avisam. Na primeira execução, a jornada não começou porque o Maven Central recusou downloads (`429`); por isso banco e navegador esperam o cache do backend. Falta confirmar uma execução com as quatro aprovadas; depois de alguns pull requests estáveis, um administrador pode exigir as verificações na proteção da `main`.
+1. Testes automáticos no GitHub (CI) — implementados em 26/12/2026 em `.github/workflows/ci.yml`, aprovados pelo responsável. Quatro verificações (backend, banco, frontend, navegador), que só avisam. Na primeira execução, a jornada não começou porque o Maven Central recusou downloads (`429`); por isso banco e navegador esperam o cache do backend. A execução seguinte teve as quatro aprovadas; depois de alguns pull requests estáveis, um administrador pode exigir as verificações na proteção da `main`.
 2. Módulo de Inteligência Artificial no padrão do Backend: trilha, quiz corrigido no servidor e progresso. Hoje tem só Biblioteca e Hamburgueria, sem avaliação. Definir antes as aulas, as questões e a regra de conclusão; seguir `docs/learning-extension.md`.
 
 **Pendências conhecidas:**
@@ -32,7 +43,7 @@ O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvo
 | Contas `ADMIN` | Não podem ser alteradas em `/admin/contas` |
 | Senha de confirmação errada | Responder `403`, nunca `401`: o BFF interpreta `401` como sessão inválida e desconecta a pessoa |
 
-**Forma de trabalho:** apresentar proposta e aguardar aprovação nas etapas maiores; escrever os testes antes; enviar prints de telas novas; commit e push para a `develop` somente quando solicitados; merge na `main` é do responsável. Migrações V1 a V4 já foram publicadas: não editar, criar a V5.
+**Forma de trabalho:** apresentar proposta e aguardar aprovação nas etapas maiores; escrever os testes antes; enviar prints de telas novas; commit e push para a `develop` somente quando solicitados; merge na `main` é do responsável. Migrações V1 a V4 já foram publicadas: não editar. A V5 é a do projeto final; depois de publicada, a próxima mudança é a V6.
 
 ## Estado verificado — 23/12/2026
 
