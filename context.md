@@ -12,7 +12,7 @@ O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvo
 
 **Ordem sugerida, com escopo ainda a aprovar antes de implementar:**
 
-1. Testes automáticos no GitHub (CI) — implementados em 26/12/2026 em `.github/workflows/ci.yml`, aprovados pelo responsável. Quatro verificações paralelas (backend, banco, frontend, navegador), que só avisam. Falta confirmar a primeira execução no GitHub; depois de alguns pull requests estáveis, um administrador pode exigir as verificações na proteção da `main`.
+1. Testes automáticos no GitHub (CI) — implementados em 26/12/2026 em `.github/workflows/ci.yml`, aprovados pelo responsável. Quatro verificações (backend, banco, frontend, navegador), que só avisam. Na primeira execução, a jornada não começou porque o Maven Central recusou downloads (`429`); por isso banco e navegador esperam o cache do backend. Falta confirmar uma execução com as quatro aprovadas; depois de alguns pull requests estáveis, um administrador pode exigir as verificações na proteção da `main`.
 2. Módulo de Inteligência Artificial no padrão do Backend: trilha, quiz corrigido no servidor e progresso. Hoje tem só Biblioteca e Hamburgueria, sem avaliação. Definir antes as aulas, as questões e a regra de conclusão; seguir `docs/learning-extension.md`.
 
 **Pendências conhecidas:**

@@ -30,11 +30,18 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/ci.yml
+      # "package" roda os testes e deixa no cache também os plugins de empacotamento usados pela jornada.
       - name: Testes gerais
-        run: mvn -B -ntp -f backend/pom.xml test
+        run: mvn -B -ntp -f backend/pom.xml package
 
   banco:
     name: Banco (PostgreSQL)
+    # Espera o backend salvar o cache: baixar tudo em paralelo fez o Maven Central recusar pedidos (429).
+    needs: backend
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -46,6 +53,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/ci.yml
       # O script cria e remove um banco temporário com o PostgreSQL 16 já instalado na máquina.
       - name: Contas, segundo fator, dashboard e aprendizado
         run: ./scripts/test-auth-integration.sh -B -ntp
@@ -72,6 +82,8 @@ jobs:
 
   navegador:
     name: Navegador (Chromium)
+    needs: backend
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -86,6 +98,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/ci.yml
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'

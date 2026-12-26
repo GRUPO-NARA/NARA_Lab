@@ -119,7 +119,7 @@ Cada push na `develop` e cada pull request para `main` ou `develop` executa [`.g
 | Frontend | Testes Node e build |
 | Navegador | Jornada completa e mapa do Backend no Chromium |
 
-O resultado aparece no pull request e na aba **Actions**, com o log da etapa que falhou. A verificação não publica nada, não usa segredos e, por enquanto, apenas avisa: o merge só é bloqueado se a proteção da `main` for ativada no GitHub.
+Banco e Navegador começam depois do Backend, para reaproveitar as bibliotecas Java que ele baixou; rodam mesmo se ele falhar. O resultado aparece no pull request e na aba **Actions**, com o log da etapa que falhou. A verificação não publica nada, não usa segredos e, por enquanto, apenas avisa: o merge só é bloqueado se a proteção da `main` for ativada no GitHub.
 
 No Windows, use o Docker Desktop para executar o projeto; os testes de banco exigem Linux ou WSL. O `.gitattributes` mantém os scripts `.sh` com quebras de linha compatíveis.
 
