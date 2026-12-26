@@ -12,7 +12,7 @@ O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvo
 
 **Ordem sugerida, com escopo ainda a aprovar antes de implementar:**
 
-1. Testes automáticos no GitHub (CI) a cada pull request. Hoje não há `.github` e tudo roda manualmente.
+1. Testes automáticos no GitHub (CI) — implementados em 26/12/2026 em `.github/workflows/ci.yml`, aprovados pelo responsável. Quatro verificações paralelas (backend, banco, frontend, navegador), que só avisam. Falta confirmar a primeira execução no GitHub; depois de alguns pull requests estáveis, um administrador pode exigir as verificações na proteção da `main`.
 2. Módulo de Inteligência Artificial no padrão do Backend: trilha, quiz corrigido no servidor e progresso. Hoje tem só Biblioteca e Hamburgueria, sem avaliação. Definir antes as aulas, as questões e a regra de conclusão; seguir `docs/learning-extension.md`.
 
 **Pendências conhecidas:**
@@ -44,7 +44,7 @@ Esta é a referência mais recente; em caso de divergência, prevalece sobre os 
 - **Instalação local:** o banco estava no schema V2; o backend novo aplica a V3 e a V4 ao iniciar; a V3 encerra as sessões de administrador abertas sem segundo fator e a V4 não muda a situação de nenhuma conta. Atualizar backend e frontend juntos. A imagem do frontend em execução era anterior ao mapa e à nova marca, e o Mailpit estava parado. `docker compose --profile dev up --build -d` atualiza os serviços e preserva o volume.
 - **Git:** a `main` local acompanha `origin/develop`; ambas estavam em `b05447f` ao fim de 23/12/2026. Conferir o destino antes de cada push. `AGENTS.md` é ignorado pelo Git e existe apenas localmente.
 - **Configuração por `.env`:** `backend/.env` e `frontend/.env` (opcionais, execução manual) seguem os respectivos `.env.example`; o `.env` da raiz é só do Compose. CORS, porta e Swagger do Spring são configuráveis, e `SPRING_API_URL` é lida em tempo de execução. Detalhes em `docs/authentication-implementation.md`.
-- **Dívida técnica:** `LearningService.java` concentra regras e SQL; `LearningCatalog` relê os cursos do banco a cada identificação de endpoint; não há CI. Separar o acesso a dados e usar cache dos snapshots imutáveis são sugestões, ainda não aprovadas nem implementadas.
+- **Dívida técnica:** `LearningService.java` concentra regras e SQL; `LearningCatalog` relê os cursos do banco a cada identificação de endpoint. Separar o acesso a dados e usar cache dos snapshots imutáveis são sugestões, ainda não aprovadas nem implementadas.
 
 ## Como a demonstração é calculada
 

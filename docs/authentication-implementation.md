@@ -165,7 +165,7 @@ NARA_TEST_BROWSER=true ./scripts/test-auth-integration.sh
 # Alternativa: PLAYWRIGHT_MODULE=/caminho/para/playwright/driver/package
 ```
 
-O teste automatiza cadastro/SMTP/confirmação/login, segundo fator administrativo, recuperação de senha, recarregamento, acesso restrito ao banco, cookies, CSRF/origem, renovação concorrente e automática, logout e responsividade. A instalação de Playwright é opcional e não integra a imagem de produção. Nenhum teste exige senhas reais ou envia e-mails externos.
+O teste automatiza cadastro/SMTP/confirmação/login, segundo fator administrativo, recuperação de senha, recarregamento, acesso restrito ao banco, cookies, CSRF/origem, renovação concorrente e automática, logout e responsividade. No GitHub, o workflow de CI instala o Playwright em versão fixa somente na máquina temporária. A instalação de Playwright é opcional e não integra a imagem de produção. Nenhum teste exige senhas reais ou envia e-mails externos.
 
 Os testes cobrem confirmação, hashes, limites e rajada de login, uso único/expiração de código, validação de claims e limite absoluto, renovação/reuso concorrente, logout atual/global, troca/recuperação, isolamento entre contas e fronteira interna. Os testes Node verificam os utilitários de armazenamento. Os resultados efetivamente executados e suas limitações estão registrados no README.
 

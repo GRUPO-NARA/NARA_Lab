@@ -1,0 +1,4 @@
+# Texto é gravado com LF no repositório; o que roda em Linux mantém LF também no Windows.
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf

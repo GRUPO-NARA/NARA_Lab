@@ -108,6 +108,21 @@ node --test frontend/tests/*.test.mjs
 
 A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. Em 23/12/2026 passaram 50 testes gerais Java, 57 testes PostgreSQL (21 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard e 14 da gestão de contas), 32 testes Node, o build do frontend e a jornada no Chromium, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
 
+### Verificação automática no GitHub
+
+Cada push na `develop` e cada pull request para `main` ou `develop` executa [`.github/workflows/ci.yml`](.github/workflows/ci.yml) em máquinas Linux do GitHub, seja qual for o sistema de quem enviou:
+
+| Verificação | Conteúdo |
+| --- | --- |
+| Backend | Testes gerais Java |
+| Banco | Contas, segundo fator, dashboard e aprendizado em PostgreSQL 16 |
+| Frontend | Testes Node e build |
+| Navegador | Jornada completa e mapa do Backend no Chromium |
+
+O resultado aparece no pull request e na aba **Actions**, com o log da etapa que falhou. A verificação não publica nada, não usa segredos e, por enquanto, apenas avisa: o merge só é bloqueado se a proteção da `main` for ativada no GitHub.
+
+No Windows, use o Docker Desktop para executar o projeto; os testes de banco exigem Linux ou WSL. O `.gitattributes` mantém os scripts `.sh` com quebras de linha compatíveis.
+
 ## Passos futuros
 
 A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. O projeto final será planejado separadamente, inicialmente como frontend.
