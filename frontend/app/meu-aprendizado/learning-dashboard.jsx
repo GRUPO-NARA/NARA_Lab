@@ -31,7 +31,7 @@ export default function LearningDashboard({ blocked }) {
     {!data && !error && <p role="status">Carregando seu aprendizado…</p>}
     {data && <>
       {data.preview ? <p className="learning-notice">Modo administrador: explore livremente. Esta navegação não cria matrículas, notas ou indicadores de alunos.</p> : <section className="learning-resume" aria-label="Continue seus estudos">
-        <div><span>{data.activeModule ? 'TRILHA ATIVA' : 'SEU PRÓXIMO PASSO'}</span><h2>{data.activeModule?.title || 'Vamos começar?'}</h2><p>{data.continueLesson ? data.continueLesson.title : 'Escolha Backend para iniciar sua jornada. Ao trocar de trilha, seu histórico será preservado.'}</p></div>
+        <div><span>{data.activeModule ? 'TRILHA ATIVA' : 'SEU PRÓXIMO PASSO'}</span><h2>{data.activeModule?.title || 'Vamos começar?'}</h2><p>{data.continueLesson ? data.continueLesson.title : 'Nunca programou? Comece por Lógica de Programação, no mapa do Nivelamento. Ao trocar de trilha, seu histórico será preservado.'}</p></div>
         {data.continueLesson && <Link className="learning-primary" href={data.continueLesson.path}>Continuar de onde parei →</Link>}
       </section>}
       <div className="learning-modules">{data.modules.map(module => <section className="learning-module" key={module.id} aria-labelledby={`module-${module.id}`}>
@@ -46,7 +46,7 @@ export default function LearningDashboard({ blocked }) {
             <div><h3>{lesson.title}</h3><p>{lesson.locked ? 'Bloqueada · conclua as etapas anteriores ou retome a trilha' : stateLabels[lesson.state]}{!data.preview && lesson.bestCorrect > 0 ? ` · Melhor resultado: ${lesson.bestCorrect}/${lesson.totalQuestions}` : ''}</p></div>
             {lesson.locked ? <span aria-label="Etapa bloqueada">🔒</span> : <Link href={lesson.path}>{lesson.state === 'COMPLETED' ? 'Revisar' : 'Abrir'}<span className="learning-sr-only"> {lesson.title}</span> →</Link>}
           </li>)}</ol>
-          {module.additionalLessons?.length > 0 && <div><h3>Conteúdo adicional</h3><p>Sua conclusão da versão anterior foi preservada.</p><ul>{module.additionalLessons.map(l => <li key={l.id}><Link href={l.path}>{l.title}</Link></li>)}</ul></div>}
+          {module.additionalLessons?.length > 0 && <div><h3>Conteúdo adicional</h3><p>Sua conclusão da versão anterior foi preservada.</p><ul>{module.additionalLessons.map(l => <li key={l.id}>{l.locked ? l.title : <Link href={l.path}>{l.title}</Link>} · {l.locked ? 'Bloqueada' : stateLabels[l.state]}</li>)}</ul></div>}
         </> : <p>{module.availability === 'preview' ? <>Você pode explorar os cenários existentes. Este módulo ainda não tem avaliação ou percentual de conclusão. <Link href={module.path}>Ver prévia →</Link></> : 'A estrutura está preparada para receber uma trilha. Nenhum progresso fictício é exibido.'}</p>}
       </section>)}</div>
     </>}

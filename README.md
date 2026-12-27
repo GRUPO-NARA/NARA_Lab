@@ -28,7 +28,8 @@ O Backend tem **10 etapas obrigatórias**, de API/HTTP até Spring Security. Cad
 | --- | --- |
 | Backend | Trilha sequencial com progresso e avaliação no servidor |
 | Inteligência Artificial | Biblioteca e Hamburgueria disponíveis como prévias, sem percentual de conclusão |
-| Lógica, Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis | Estrutura preparada; trilhas ainda não publicadas |
+| Nivelamento NARA (Python) | Mapa em `/modulos/nivelamento` com personagem escolhido pelo aluno. Lógica de Programação: aulas 1 (`print` e `input`), 2 (variáveis e tipos) e 3 (operadores aritméticos), com Simulação, Teoria e Quiz; outras cinco, GitHub, FastAPI e Dados em breve |
+| Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis | Estrutura preparada; trilhas ainda não publicadas |
 | Projeto/desafio final | Fora desta entrega; regras e protótipo de frontend serão definidos depois |
 
 A trilha do Backend segue: **API/HTTP → Inicialização e injeção de dependência → Cadastro de produtos → CRUD → DTO → Validação → JPA → Relacionamentos → Transações → Spring Security**.
@@ -119,7 +120,7 @@ Cada push na `develop` e cada pull request para `main` ou `develop` executa [`.g
 | Backend | Testes gerais Java e a API montada no projeto final |
 | Banco | Contas, segundo fator, dashboard, aprendizado e projeto final em PostgreSQL 16 |
 | Frontend | Testes Node e build |
-| Navegador | Jornada completa, projeto final e mapa do Backend no Chromium |
+| Navegador | Jornada completa, projeto final, aulas de Lógica, mapa do Nivelamento e mapa do Backend no Chromium |
 
 Banco e Navegador começam depois do Backend, para reaproveitar as bibliotecas Java que ele baixou; rodam mesmo se ele falhar. O resultado aparece no pull request e na aba **Actions**, com o log da etapa que falhou. A verificação não publica nada, não usa segredos e, por enquanto, apenas avisa: o merge só é bloqueado se a proteção da `main` for ativada no GitHub.
 
@@ -127,7 +128,7 @@ No Windows, use o Docker Desktop para executar o projeto; os testes de banco exi
 
 ## Passos futuros
 
-A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. O próximo módulo previsto é o Nivelamento NARA, ainda sem escopo aprovado.
+A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. No Nivelamento NARA, a próxima aula é Condicionais; turmas entram em entrega separada.
 
 ## Créditos
 

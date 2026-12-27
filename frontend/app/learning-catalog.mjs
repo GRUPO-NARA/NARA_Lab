@@ -11,5 +11,11 @@ export const backendTrail = [
   { id: 'backend-transactions', scenario: 'transactions', title: 'Transações', slug: 'transacoes', endpoint: '/api/school/transactions/simulations', stateEndpoint: '/api/school/transactions/state' },
   { id: 'backend-security', scenario: 'security', title: 'Spring Security', slug: 'spring-security', endpoint: '/api/security/simulations' }
 ].map((lesson, index) => ({ ...lesson, path: `/modulos/backend/${lesson.slug}`, position: index + 1, required: true }));
-export const lessonByPath = Object.fromEntries(backendTrail.map(lesson => [lesson.path, lesson.id]));
+/** Lógica cresce uma aula por vez: cada aula nova entra aqui e numa versão nova da trilha. */
+export const logicTrail = [
+  { id: 'logic-print-input', scenario: 'print-input', title: 'print e input', slug: 'print-e-input', endpoint: '/api/logic/print-input/simulations', stateEndpoint: '/api/logic/print-input/state' },
+  { id: 'logic-variables', scenario: 'variables', title: 'Variáveis e tipos', slug: 'variaveis-e-tipos', endpoint: '/api/logic/variables/simulations', stateEndpoint: '/api/logic/variables/state' },
+  { id: 'logic-operators', scenario: 'operators', title: 'Operadores aritméticos', slug: 'operadores', endpoint: '/api/logic/operators/simulations', stateEndpoint: '/api/logic/operators/state' }
+].map((lesson, index) => ({ ...lesson, path: `/modulos/logica/${lesson.slug}`, position: index + 1, required: true }));
+export const lessonByPath = Object.fromEntries([...backendTrail, ...logicTrail].map(lesson => [lesson.path, lesson.id]));
 export const lessonByScenario = Object.fromEntries(backendTrail.map(lesson => [lesson.scenario, lesson.id]));

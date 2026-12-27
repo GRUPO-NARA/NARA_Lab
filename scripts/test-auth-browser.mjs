@@ -221,7 +221,11 @@ try {
   await preview.locator('.case-stagebar select').selectOption('4.1');
   for (const index of [0, 1, 2]) { await preview.locator('.case-option input').nth(index).check(); await preview.getByRole('button', { name: 'Executar solução' }).click(); await preview.locator('.case-result').waitFor(); if (await preview.locator('.case-result.is-ok').count()) break; }
   await preview.getByRole('button', { name: 'Próximo desafio' }).click(); await preview.getByText('Desafio 2 de 4').waitFor();
-  assert.equal((await db.query('SELECT count(*)::int AS n FROM case_progress')).rows[0].n, 0); await preview.close();
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM case_progress')).rows[0].n, 0);
+  // Nivelamento em prévia: o administrador abre qualquer aula publicada e troca de personagem sem gravar.
+  await preview.goto(`${origin}/modulos/nivelamento`); await preview.getByText('Exploração do administrador').waitFor(); assert.equal(await preview.getByRole('dialog').count(), 0); assert.equal(await preview.locator('.nivel-trail a').count(), 3);
+  await preview.getByRole('button', { name: 'Trocar personagem' }).click(); await preview.getByLabel('André').check({ force: true }); await preview.getByRole('button', { name: 'Salvar' }).click(); await preview.locator('.nivel-walker img[alt^="André"]').waitFor();
+  assert.equal((await db.query('SELECT 1 FROM learning_characters WHERE user_id=$1', [uid])).rowCount, 0); await preview.close();
   assert.equal((await context.cookies()).some(c => c.name === 'nara_admin_login_dev'), false);
   // Estudantes fictícios existem somente no banco isolado do teste: 12 cadastros em 2026-1 e 28 em 2026-2.
   await db.query(`WITH people AS (INSERT INTO users(id,name,email,password_hash,email_verified,created_at)
@@ -238,7 +242,7 @@ try {
   const stat = (group, name) => page.getByLabel(group, { exact: true }).locator('div').filter({ has: page.getByText(name, { exact: true }) }).locator('dd');
   for (const [name, value] of [['Cadastrados', '40'], ['Confirmados', '34'], ['Aguardando confirmação', '6'], ['Iniciaram um módulo', '25']]) assert.equal(await stat('Totais de estudantes', name).innerText(), value, name);
   assert.match(await stat('Totais do módulo Backend', 'Taxa de conclusão').innerText(), /24%\s*6 de 25/);
-  await page.getByText('Avanço por aula', { exact: true }).click();
+  await page.getByRole('region', { name: 'Backend' }).getByText('Avanço por aula', { exact: true }).click();
   assert.deepEqual(await page.locator('.admin-lessons tbody tr').first().locator('td').allInnerTexts(), ['', '25', '22']);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Dashboard cabe no celular.');

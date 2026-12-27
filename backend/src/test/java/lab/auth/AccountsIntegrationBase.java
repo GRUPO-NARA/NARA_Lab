@@ -40,6 +40,7 @@ abstract class AccountsIntegrationBase {
     @Autowired MockMvc api;
     @Autowired lab.learning.LearningService learning;
     @Autowired lab.learning.LearningCatalog learningCatalog;
+    @Autowired lab.learning.CharacterService characters;
     @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
     @MockitoBean JavaMailSender mail;
     String code;

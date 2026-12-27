@@ -2,7 +2,7 @@
 
 ## Propósito e escopo
 
-O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvolvimento por meio de simulações interativas. Professores podem conduzir exemplos ao vivo e estudantes podem revisar cada etapa. A landing page apresenta o catálogo por áreas e a rota `/como-funciona` explica a proposta. O catálogo de Backend em `/modulos/backend` oferece dez simulações funcionais; o módulo de IA oferece Biblioteca e Hamburgueria.
+O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvolvimento por meio de simulações interativas. Professores podem conduzir exemplos ao vivo e estudantes podem revisar cada etapa. A landing page apresenta o catálogo por áreas e a rota `/como-funciona` explica a proposta. O catálogo de Backend em `/modulos/backend` oferece dez simulações funcionais; o Nivelamento em `/modulos/nivelamento` tem o mapa e as três primeiras aulas de Lógica; o módulo de IA oferece Biblioteca e Hamburgueria.
 
 ## Projeto final de Backend — 26/12/2026
 
@@ -13,7 +13,20 @@ Aprovado pelo responsável e implementado nesta data. Rota `/modulos/backend/pro
 - **Frontend:** `projeto-final/` com as abas **Desafio** e **Mapa**, sempre visíveis no computador e no celular. `scripts/generate-case-map.py` gera a arte e `case-map-layers.mjs`; não editar esse arquivo à mão.
 - **Testes:** `CaseIntegrationTest`, `scripts/test-case-api.sh` (compila e executa a API que o estudante monta), `frontend/tests/case.test.mjs` e `NARA_TEST_BROWSER=case`.
 - **Mudar um desafio:** depois de publicado, criar uma versão nova; quem começou termina na versão em que entrou.
-- **Pendente:** testar com dois ou três colegas do NARA e observar se as perguntas são entendidas sem ajuda. Depois, planejar o módulo Nivelamento NARA.
+- **Pendente:** testar com dois ou três colegas do NARA e observar se as perguntas são entendidas sem ajuda.
+
+## Nivelamento NARA · Lógica de Programação — 26/12/2026
+
+Segundo estágio do projeto, para calouros que não sabem programar; também aberto aos demais. Uma simulação por vez: a cada aula, testar, enviar um vídeo curto e aguardar o retorno do responsável.
+
+- **Pronto e aprovado:** aulas 1 (`print` e `input`), 2 (variáveis e tipos) e 3 (operadores aritméticos), e mapa `/modulos/nivelamento` com escolha do personagem. A trilha está na versão 3. Migração nova: `V6__learning_characters.sql`. Detalhes em [docs/simulations.md](docs/simulations.md).
+- **Aulas previstas:** `print` e `input` (Recepção), variáveis e tipos (Armários), operadores (Cantina), condicionais (Catraca), repetição (Impressora de crachás), estruturas de dados (Almoxarifado), funções (Oficina) e POO (Fábrica de robôs).
+- **Regras:** abas Simulação, Teoria e Quiz; quiz de sintaxe com seis questões e aprovação com cinco; sem mini aula e sem histórico.
+- **Mapa:** quatro paradas (Lógica, GitHub, FastAPI, Dados); o personagem é sugerido por sorteio, escolhido pelo aluno e guardado na conta; pode repetir entre pessoas. Avança para o GitHub só com as oito aulas concluídas. Código em `modulos/nivelamento/`, `CharacterService` e `scripts/generate-journey-map.py`.
+- **Código:** `LogicSimulationController`, `LogicVariablesController`, `LogicOperatorsController`, `logic-lesson.jsx` (base das aulas), `logic-*.jsx`, `logic-model.mjs` e `logic.css`. O formulário de quiz foi extraído para `lesson-quiz.jsx` e é o mesmo do Backend.
+- **Testes:** `LogicSimulationControllerTest`, `LogicVariablesControllerTest`, `LogicOperatorsControllerTest`, `AuthIntegrationTest`, `frontend/tests/logic.test.mjs`, `NARA_TEST_BROWSER=logic` (aulas 1 e 2) e `NARA_TEST_BROWSER=leveling` (mapa e aula 3). O ambiente dos testes de navegador fica em `scripts/browser-environment.mjs`.
+- **Próxima aula:** Condicionais (Catraca). Explicar a proposta e aguardar aprovação antes de implementar.
+- **Depois, em entregas separadas:** turmas com código opcional no cadastro; GitHub com entrega por link; FastAPI; análise de dados com case dos 217 municípios do Maranhão.
 
 ## Retomada rápida — 23/12/2026
 
@@ -43,7 +56,7 @@ Aprovado pelo responsável e implementado nesta data. Rota `/modulos/backend/pro
 | Contas `ADMIN` | Não podem ser alteradas em `/admin/contas` |
 | Senha de confirmação errada | Responder `403`, nunca `401`: o BFF interpreta `401` como sessão inválida e desconecta a pessoa |
 
-**Forma de trabalho:** apresentar proposta e aguardar aprovação nas etapas maiores; escrever os testes antes; enviar prints de telas novas; commit e push para a `develop` somente quando solicitados; merge na `main` é do responsável. Migrações V1 a V4 já foram publicadas: não editar. A V5 é a do projeto final; depois de publicada, a próxima mudança é a V6.
+**Forma de trabalho:** apresentar proposta e aguardar aprovação nas etapas maiores; escrever os testes antes; enviar prints de telas novas; commit e push para a `develop` somente quando solicitados; merge na `main` é do responsável. Migrações V1 a V4 já foram publicadas: não editar. A V5 é a do projeto final; a V6 é a do personagem do mapa. Depois de publicadas, não editar; a próxima mudança é a V7.
 
 ## Estado verificado — 23/12/2026
 

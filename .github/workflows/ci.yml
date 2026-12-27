@@ -130,5 +130,15 @@ jobs:
           NARA_TEST_BROWSER: case
           NARA_TEST_SKIP_BUILD: 'true'
         run: ./scripts/test-auth-integration.sh
+      - name: Aulas de Lógica
+        env:
+          NARA_TEST_BROWSER: logic
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Mapa do Nivelamento
+        env:
+          NARA_TEST_BROWSER: leveling
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
       - name: Mapa do Backend
         run: node scripts/test-backend-map-browser.mjs

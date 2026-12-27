@@ -1,52 +1,18 @@
 import assert from 'node:assert/strict';
-import net from 'node:net';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { createWriteStream } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { generateKeyPairSync, pbkdf2Sync, randomBytes, randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { chromium, createAccount, db, login as signIn, origin, shots, startServices, stopServices } from './browser-environment.mjs';
 
 /** Projeto final em Chromium, com Spring, BFF e PostgreSQL reais e isolados. Execute por test-auth-integration.sh com NARA_TEST_BROWSER=case. */
-const root = process.cwd(), temporary = process.env.NARA_TEST_TEMP;
-if (!temporary || !process.env.NARA_TEST_DATABASE_URL) throw new Error('Execute pelo script test-auth-integration.sh.');
-const require = createRequire(path.join(root, 'frontend/package.json'));
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '@playwright/test');
-const { Pool } = require('pg');
-const db = new Pool({ connectionString: process.env.NARA_TEST_DATABASE_URL });
-const shots = process.env.NARA_SCREENSHOTS; if (shots) await mkdir(shots, { recursive: true });
 const course = JSON.parse(await readFile('backend/src/main/resources/learning/cases/backend.json', 'utf8'));
 const source = new Map(course.stages.flatMap(s => s.challenges).map(c => [c.id, c]));
-const children = [];
-async function freePort() { const s = net.createServer(); await new Promise(r => s.listen(0, '127.0.0.1', r)); const { port } = s.address(); await new Promise(r => s.close(r)); return port; }
-function start(command, args, env, log, cwd = root) {
-  const child = spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
-  const out = createWriteStream(path.join(temporary, log)); child.stdout.pipe(out); child.stderr.pipe(out); children.push(child);
-}
-async function ready(url) {
-  for (let i = 0; i < 200; i++) { if (children.some(c => c.exitCode !== null)) break; try { if ((await fetch(url)).ok) return; } catch {} await new Promise(r => setTimeout(r, 250)); }
-  throw new Error(`Serviço não iniciou: ${url}`);
-}
-const [backendPort, frontendPort] = [await freePort(), await freePort()], origin = `http://localhost:${frontendPort}`, internal = randomBytes(32).toString('hex');
 let browser;
 try {
-  const keys = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
-  await writeFile(path.join(temporary, 'case-private.pem'), keys.privateKey, { mode: 0o600 }); await writeFile(path.join(temporary, 'case-public.pem'), keys.publicKey);
-  start('java', ['-jar', 'backend/target/simulador-1.0.0.jar', `--server.port=${backendPort}`], {
-    NARA_AUTH_ENABLED: 'true', DATABASE_URL: process.env.NARA_AUTH_TEST_DATABASE_URL, DATABASE_USER: 'nara_test', DATABASE_PASSWORD: 'test-only-database-password',
-    JWT_PRIVATE_KEY_FILE: path.join(temporary, 'case-private.pem'), JWT_PUBLIC_KEY_FILE: path.join(temporary, 'case-public.pem'), BFF_INTERNAL_SECRET: internal,
-    EMAIL_CHALLENGE_SECRET: randomBytes(32).toString('hex'), SMTP_HOST: '127.0.0.1', SMTP_PORT: '9', SMTP_STARTTLS: 'false', SMTP_ALLOW_INSECURE_LOCAL: 'true', MAIL_FROM: 'test@nara.local' }, 'case-backend.log');
-  start(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(frontendPort)], {
-    NARA_AUTH_ENABLED: 'true', APP_ORIGIN: origin, SPRING_API_URL: `http://127.0.0.1:${backendPort}`, BFF_DATABASE_URL: process.env.NARA_TEST_DATABASE_URL, BFF_INTERNAL_SECRET: internal,
-    WEB_SESSION_KEY: randomBytes(32).toString('base64'), AUTH_COOKIE_SECURE: 'false', AUTH_ALLOW_HTTP_LOCAL: 'true' }, 'case-frontend.log', path.join(root, 'frontend'));
-  await Promise.all([ready(`http://127.0.0.1:${backendPort}/health`), ready(`${origin}/conta`)]);
+  await startServices();
 
-  const password = 'SenhaTeste123!', salt = randomBytes(16);
-  const hash = `{pbkdf2-nara-v1}${Buffer.concat([salt, pbkdf2Sync(password, salt, 600000, 32, 'sha1')]).toString('hex')}`;
   async function student(email, state) {
-    const id = randomUUID();
-    await db.query('INSERT INTO users(id,name,email,password_hash,email_verified) VALUES ($1,$2,$3,$4,true)', [id, 'Aluna teste', email, hash]);
-    await db.query("INSERT INTO user_roles(user_id,role) VALUES ($1,'LEARNER')", [id]);
+    const id = await createAccount(email);
     await db.query("INSERT INTO learning_enrollments(id,user_id,module_id,version,state,started_at,completed_at) VALUES ($1,$2,'backend',1,$3::varchar,now(),CASE WHEN $3::varchar='COMPLETED' THEN now() END)", [randomUUID(), id, state]);
     return id;
   }
@@ -54,11 +20,7 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [], url = `${origin}/modulos/backend/projeto-final`;
   async function login(email, viewport) {
-    const context = await browser.newContext({ viewport, hasTouch: viewport.width < 700, isMobile: viewport.width < 700 }); const page = await context.newPage();
-    page.on('pageerror', e => errors.push(e.message));
-    await page.goto(url); await page.waitForURL('**/conta?next=**');
-    await page.getByLabel('E-mail', { exact: true }).first().fill(email); await page.locator('input[type=password]').first().fill(password);
-    await page.locator('form button[type=submit]').first().click(); await page.waitForURL(u => !u.pathname.startsWith('/conta')); return page;
+    const page = await signIn(browser, url, email, viewport); page.on('pageerror', e => errors.push(e.message)); return page;
   }
   const shot = async (page, name) => { if (shots) { await page.waitForTimeout(900); await page.screenshot({ path: path.join(shots, `${name}.png`) }); } };
   const fits = async page => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Rolagem horizontal na página');
@@ -140,4 +102,4 @@ try {
   const { rows } = await db.query('SELECT count(*)::int AS n FROM learning_progress WHERE user_id=$1', [user]); assert.equal(rows[0].n, 0, 'O case não altera o progresso das aulas');
   assert.deepEqual(errors, []);
   console.log('PASS: projeto final bloqueado sem o módulo, 21 desafios pela tela, erro com consequência, pausa em dois aparelhos, mapa em seis alas, abas sempre visíveis em 320/390 px, teclado e movimento reduzido.');
-} finally { await browser?.close(); await db.end(); for (const child of children) try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
+} finally { await browser?.close(); await stopServices(); }

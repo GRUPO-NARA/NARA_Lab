@@ -15,11 +15,12 @@ export NARA_AUTH_TEST_DATABASE_URL="jdbc:postgresql://127.0.0.1:$NARA_TEST_PORT/
 if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then
  mvn -f backend/pom.xml -Dtest="${NARA_TESTS:-AuthIntegrationTest,AdminMfaIntegrationTest,AdminDashboardIntegrationTest,AdminAccountsIntegrationTest,CaseIntegrationTest}" "$@" test
 fi
-# NARA_TEST_BROWSER: true = jornada de contas e aulas; case = projeto final de Backend.
+# NARA_TEST_BROWSER: true = jornada de contas e aulas; case = projeto final de Backend; logic = aulas 1 e 2 de Lógica;
+# leveling = mapa do Nivelamento e aula 3.
 if [[ "${NARA_TEST_BROWSER:-false}" != false ]]; then
  export NARA_TEST_DATABASE_URL="postgresql://nara_test@127.0.0.1:$NARA_TEST_PORT/nara_auth_test"
  export NARA_TEST_TEMP
  # NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado e permite rodar as duas jornadas ao mesmo tempo.
  if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then mvn -f backend/pom.xml "$@" -DskipTests package; fi
- if [[ "$NARA_TEST_BROWSER" == case ]]; then node scripts/test-case-browser.mjs; else node scripts/test-auth-browser.mjs; fi
+ if [[ "$NARA_TEST_BROWSER" == case || "$NARA_TEST_BROWSER" == logic || "$NARA_TEST_BROWSER" == leveling ]]; then node "scripts/test-$NARA_TEST_BROWSER-browser.mjs"; else node scripts/test-auth-browser.mjs; fi
 fi

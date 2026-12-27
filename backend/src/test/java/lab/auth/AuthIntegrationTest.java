@@ -121,10 +121,10 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
     @Test void allLearningOperationsRequireConfirmedIdentityAndSupportedRole() throws Exception {
         var paths=List.of("/api/simulations","/api/ia/simulations","/api/school/simulations","/api/school/dto/simulations",
             "/api/school/jpa/simulations","/api/school/validation/simulations","/api/school/relationships/simulations",
-            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations");
+            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations");
         for(String path:paths) api.perform(post(path).contentType("application/json").content("{}").header("X-Role","ADMIN"))
             .andExpect(status().isUnauthorized());
-        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state"))
+        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state"))
             api.perform(get(path)).andExpect(status().isUnauthorized());
         api.perform(get("/api/scenarios")).andExpect(status().isOk());
         service.register("Pendente","pending@example.com","Senha123!");
@@ -248,6 +248,91 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         assertTrue(json.valueToTree(learning.summary(uid,true)).path("preview").asBoolean());
         for(String table:List.of("learning_enrollments","learning_progress","learning_runs","learning_attempts"))assertEquals(0,db.queryForObject("SELECT count(*) FROM "+table+" WHERE user_id=?",Integer.class,uid));
     }
+    /** Abrir a aula e ver o erro não contam; só a sequência com a resposta, vista até o fim, libera o quiz. */
+    @Test void logicLessonNeedsTheAnsweredProgramAndFiveOfSixSyntaxQuestions() throws Exception {
+        var c=registered("logic@example.com");UUID uid=c.user().id();String id="logic-print-input",bearer="Bearer "+c.accessToken();
+        api.perform(get("/api/logic/print-input/state").header("Authorization",bearer)).andExpect(status().isOk());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_runs WHERE user_id=?",Integer.class,uid));
+        var body=json.readTree(api.perform(post("/api/logic/print-input/simulations").header("Authorization",bearer).contentType("application/json").content("{\"name\":\"Bia\"}"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals("tracked",body.path("learning").path("mode").asText());UUID run=UUID.fromString(body.path("learning").path("runId").asText());
+        assertFalse(db.queryForObject("SELECT step_ids::text FROM learning_runs WHERE id=?",String.class,run).contains("Bia"));
+        for(int i=0;i<4;i++){
+            assertEquals(false,learning.lesson(uid,id,false).get("quizUnlocked"));
+            db.update("UPDATE learning_runs SET next_allowed_at=now()-interval '1 second' WHERE id=?",run);
+            learning.acknowledge(uid,run,i,body.path("steps").get(i).path("id").asText());
+        }
+        assertEquals(true,learning.lesson(uid,id,false).get("quizUnlocked"));
+        var attempt=new ArrayList<>(answers(id,true));assertEquals(6,attempt.size());
+        for(int i=0;i<2;i++)attempt.set(i,(attempt.get(i)+1)%4);
+        assertEquals(false,learning.submit(uid,id,UUID.randomUUID(),attempt,false).get("passed"));
+        attempt.set(1,answers(id,true).get(1));
+        assertEquals(true,learning.submit(uid,id,UUID.randomUUID(),attempt,false).get("passed"));
+        // A segunda aula abre com a primeira aprovada; só as três concluem a trilha atual.
+        assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
+        var second=json.readTree(api.perform(post("/api/logic/variables/simulations").header("Authorization",bearer).contentType("application/json").content("{\"age\":\"21\"}"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        UUID next=UUID.fromString(second.path("learning").path("runId").asText());assertEquals(8,second.path("steps").size());
+        for(int i=0;i<8;i++){
+            db.update("UPDATE learning_runs SET next_allowed_at=now()-interval '1 second' WHERE id=?",next);
+            learning.acknowledge(uid,next,i,second.path("steps").get(i).path("id").asText());
+        }
+        learning.submit(uid,"logic-variables",UUID.randomUUID(),answers("logic-variables",true),false);
+        assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
+        watchedRun(uid,"logic-operators");learning.submit(uid,"logic-operators",UUID.randomUUID(),answers("logic-operators",true),false);
+        assertEquals("COMPLETED",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
+        learning.activate(uid,"backend",false,null,false);
+        assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='backend'",String.class,uid));
+    }
+    @Test void secondLogicLessonStaysLockedUntilTheFirstIsPassed() throws Exception {
+        var c=registered("logic-locked@example.com");String bearer="Bearer "+c.accessToken();learning.activate(c.user().id(),"logic",false,null,false);
+        api.perform(post("/api/logic/variables/simulations").header("Authorization",bearer).contentType("application/json").content("{\"age\":\"21\"}")).andExpect(status().is4xxClientError());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_runs WHERE user_id=?",Integer.class,c.user().id()));
+    }
+    /** Quem terminou uma versão menor recebe as aulas novas em ordem, e a conquista sobrevive à versão seguinte. */
+    @Test void lessonsAddedAfterCompletionOpenInOrderAndStayCompleted() throws Exception {
+        var c=registered("grows@example.com");UUID uid=c.user().id();var original=learningCatalog.currentCourse("logic");int base=original.path("version").asInt();
+        for(String id:List.of("logic-print-input","logic-variables","logic-operators")){watchedRun(uid,id);learning.submit(uid,id,UUID.randomUUID(),answers(id,true),false);}
+        var module=(com.fasterxml.jackson.databind.node.ObjectNode)learningCatalog.module("logic");var lessons=((com.fasterxml.jackson.databind.node.ArrayNode)original.path("lessons").deepCopy());
+        try {
+            for(int extra=1;extra<=2;extra++){
+                var lesson=(com.fasterxml.jackson.databind.node.ObjectNode)original.path("lessons").get(0).deepCopy();
+                lessons.add(lesson.put("id","logic-extra-"+extra).put("endpoint","/api/logic/extra-"+extra+"/simulations").put("stateEndpoint","/api/logic/extra-"+extra+"/state").put("position",3+extra));
+            }
+            for(int version=base+1;version<=base+2;version++){
+                var next=(com.fasterxml.jackson.databind.node.ObjectNode)original.deepCopy();next.put("version",version);next.set("lessons",lessons.deepCopy());
+                db.update("INSERT INTO learning_courses(module_id,version,definition) VALUES ('logic',?,?::jsonb)",version,next.toString());
+            }
+            module.put("currentVersion",base+1);
+            var added=additional(uid);assertEquals("NOT_STARTED",added.get(0).path("state").asText());assertFalse(added.get(0).path("locked").asBoolean());assertTrue(added.get(1).path("locked").asBoolean());
+            assertEquals("LESSON_LOCKED",assertThrows(lab.learning.LearningProblem.class,()->learning.requireExecution(uid,"logic-extra-2",false)).code);
+            watchedRun(uid,"logic-extra-1");learning.submit(uid,"logic-extra-1",UUID.randomUUID(),answers("logic-extra-1",true),false);
+            module.put("currentVersion",base+2);
+            added=additional(uid);assertEquals("COMPLETED",added.get(0).path("state").asText());assertFalse(added.get(1).path("locked").asBoolean());
+            assertEquals(true,learning.lesson(uid,"logic-extra-1",false).get("completed"));
+        } finally {module.put("currentVersion",base);for(String table:List.of("learning_enrollments","learning_attempts","learning_runs","learning_progress","learning_courses"))db.update("DELETE FROM "+table+" WHERE module_id='logic' AND version>?",base);}
+    }
+    private com.fasterxml.jackson.databind.JsonNode additional(UUID uid){
+        for(var m:json.valueToTree(learning.summary(uid,false)).path("modules"))if(m.path("id").asText().equals("logic"))return m.path("additionalLessons");
+        throw new AssertionError("Lógica ausente do resumo.");
+    }
+    /** O sorteio só sugere; a conta guarda a escolha, e a sugestão seguinte evita os já usados. */
+    @Test void characterIsSuggestedChosenOncePerAccountAndCanBeChanged() throws Exception {
+        db.update("DELETE FROM learning_characters");String path="/api/learning/character";
+        var c=registered("character@example.com");UUID uid=c.user().id();String bearer="Bearer "+c.accessToken();
+        api.perform(get(path)).andExpect(status().isUnauthorized());
+        api.perform(get(path).header("Authorization",bearer)).andExpect(status().isOk()).andExpect(jsonPath("$.character").isEmpty()).andExpect(jsonPath("$.suggestion").isNotEmpty());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_characters",Integer.class));
+        for(String invalid:List.of("{}","{\"characterId\":\"\"}","{\"characterId\":\"outro\"}"))
+            api.perform(post(path).header("Authorization",bearer).contentType("application/json").content(invalid)).andExpect(status().isBadRequest());
+        for(String chosen:List.of("andre","ana-elisa"))
+            api.perform(post(path).header("Authorization",bearer).contentType("application/json").content("{\"characterId\":\""+chosen+"\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.character").value(chosen));
+        assertEquals("ana-elisa",db.queryForObject("SELECT character_id FROM learning_characters WHERE user_id=?",String.class,uid));
+        var other=registered("other-character@example.com").user().id();
+        for(int i=0;i<40;i++)assertNotEquals("ana-elisa",characters.state(other,false).get("suggestion"));
+        assertEquals("andre",characters.choose(other,"andre",true).get("character"));
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_characters WHERE user_id=?",Integer.class,other),"ADMIN não grava");
+    }
     @Test void moduleSwitchIsExplicitAtomicAndPreservesVersionedProgress() throws Exception {
         var definition=(com.fasterxml.jackson.databind.node.ObjectNode)learningCatalog.currentCourse("backend").deepCopy();definition.put("moduleId","frontend");
         var lessons=json.createArrayNode();var copy=(com.fasterxml.jackson.databind.node.ObjectNode)definition.path("lessons").get(0).deepCopy();copy.put("id","frontend-first");copy.put("path","/modulos/frontend/first");copy.put("endpoint","/api/frontend/simulations");lessons.add(copy);definition.set("lessons",lessons);
@@ -295,7 +380,7 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
             assertEquals("COMPLETED",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=?",String.class,uid));
             var newer=registered("new-version@example.com");learning.activate(newer.user().id(),"backend",false,null,false);
             assertEquals(2,db.queryForObject("SELECT version FROM learning_enrollments WHERE user_id=?",Integer.class,newer.user().id()));
-        } finally {module.put("currentVersion",1);db.update("DELETE FROM learning_enrollments WHERE version=2");db.update("DELETE FROM learning_attempts WHERE version=2");db.update("DELETE FROM learning_runs WHERE version=2");db.update("DELETE FROM learning_progress WHERE version=2");db.update("DELETE FROM learning_courses WHERE version=2");}
+        } finally {module.put("currentVersion",1);for(String table:List.of("learning_enrollments","learning_attempts","learning_runs","learning_progress","learning_courses"))db.update("DELETE FROM "+table+" WHERE module_id='backend' AND version=2");}
     }
     @Test void existingCurriculumSnapshotCannotBeSilentlyOverwritten() {
         var original=learningCatalog.currentCourse("backend");var changed=(com.fasterxml.jackson.databind.node.ObjectNode)original.deepCopy();changed.put("title","Alteração sem nova versão");

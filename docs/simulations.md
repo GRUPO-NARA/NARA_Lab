@@ -306,3 +306,61 @@ O cenário se adapta à coluna principal e as configurações ficam ao lado em c
 
 Cada execução sorteia **Codex ou Claude Code** e os integrantes da equipe que participam. Os ícones flutuantes representam o assistente ao longo de uma sequência didática pré-calculada no Spring Boot. As duas simulações funcionam localmente sem serviços externos de IA.
 
+## Mapa do Nivelamento NARA
+
+Rota pública `/modulos/nivelamento`; `/modulos/logica` leva para ela. São quatro paradas: Lógica de Programação, GitHub, FastAPI, Dados e projeto final. Só a primeira está aberta.
+
+- **Mapa e Lista:** clicar em uma parada mostra os detalhes na mesma página. Em Lógica aparecem as oito salas, com o estado de cada aula: concluída, próxima, falta o quiz, bloqueada ou em breve. Somente o servidor libera uma aula.
+- **Personagem:** na primeira visita com conta, o servidor sugere um dos dez integrantes, de preferência entre os menos usados. O aluno fica com ele, sorteia outro ou escolhe. A escolha fica na conta e vale em qualquer aparelho; **Trocar personagem** não muda o progresso. Fechar sem confirmar não grava, e a pergunta volta na próxima visita.
+- **Caminhada:** o personagem fica na próxima aula e anda até ela quando uma aula foi concluída desde a última visita naquele navegador. Só segue para o GitHub quando as oito aulas estiverem publicadas e concluídas.
+- **Outros casos:** visitante vê o mapa sem links; quem cursa outra trilha recebe o caminho para trocar; o administrador abre qualquer aula publicada sem gravar.
+
+## Módulo Lógica de Programação · Guia das simulações
+
+Para quem nunca programou. A linguagem é Python e cada aula acontece em um lugar do campus. Não há mini aula nem histórico: as abas são **Simulação**, **Teoria** e **Quiz**.
+
+### Aula 1 · print e input (Recepção)
+
+Rota `/modulos/logica/print-e-input`. O programa tem três linhas: dá boas-vindas, pergunta o nome e cumprimenta.
+
+- **Simulação:** o painel da parede mostra o que o `print` escreve. No `input`, a reprodução para e só continua depois da resposta. O quadro “O que o programa guardou” passa de `nome = ?` para o nome digitado, que não é gravado no banco.
+- **Erro para experimentar:** `print(Olá)`, sem aspas, mostra o `NameError` e a correção. Não conta como aula vista.
+- **Teoria:** o que é Python, sua história, quem usa, `print`, `input` e o erro das aspas, com as fontes no fim da página. É consulta, não obrigatória.
+- **Quiz:** seis questões de sintaxe; aprovação com cinco. Libera após ver a simulação até o fim.
+
+| Operação | Contrato |
+| --- | --- |
+| `GET /api/logic/print-input/state` | Etapas da abertura e do exemplo de erro; não inicia progresso |
+| `POST /api/logic/print-input/simulations` | Recebe `name` (1 a 30 caracteres, uma linha) e devolve as quatro etapas |
+
+O servidor não executa Python: calcula as etapas, e as saídas exibidas foram conferidas no interpretador real.
+
+### Aula 2 · Variáveis e tipos (Armários)
+
+Rota `/modulos/logica/variaveis-e-tipos`, liberada após a aprovação na aula 1. Cada variável é um armário com etiqueta (nome), conteúdo (valor) e tipo.
+
+- **Simulação:** quatro linhas enchem os armários `nome`, `idade`, `altura` e `caloura`; o `print` consulta dois deles sem esvaziá-los. Na linha 6, `idade = ____`, o programa para e o aluno completa o código com outro número inteiro. O valor novo entra no lugar do 18.
+- **Avisos ao completar:** decimal, texto, número fora de 1 a 120 e o próprio 18 recebem explicações diferentes, sem perder a simulação.
+- **Erro para experimentar:** `print("Idade: " + idade)` mostra o `TypeError` e a correção com vírgula. Não conta como aula vista.
+- **Teoria:** variável, troca de valor, os tipos `str`, `int`, `float` e `bool`, regras para nomes e, como curiosidade, os oito tipos primitivos de Java comparados com Python. A curiosidade não cai no quiz.
+- **Quiz:** seis questões de sintaxe; aprovação com cinco.
+
+| Operação | Contrato |
+| --- | --- |
+| `GET /api/logic/variables/state` | Etapas da abertura e do exemplo de erro; não inicia progresso |
+| `POST /api/logic/variables/simulations` | Recebe `age` (inteiro de 1 a 120, diferente de 18) e devolve as oito etapas |
+
+### Aula 3 · Operadores aritméticos (Cantina)
+
+Rota `/modulos/logica/operadores`, liberada após a aprovação na aula 2. O caixa soma dois sucos e um pastel, calcula o troco e divide a conta.
+
+- **Simulação:** o painel mostra a conta como na escola (`2 × 5 + 8`) enquanto o código usa `*` e `/`. A linha 3 tem duas etapas, primeiro a multiplicação e depois a soma. Na linha 5, `pago = ____`, o programa para e o aluno informa o pagamento, de 18 a 100. A divisão mostra `9.0`, porque `/` sempre devolve decimal.
+- **Avisos ao completar:** vazio, texto, decimal, valor que não cobre o total e valor acima de 100 recebem explicações diferentes.
+- **Erro para experimentar:** `print(total / pessoas)` com `pessoas = 0` mostra o `ZeroDivisionError` e a correção. Não conta como aula vista.
+- **Teoria:** os quatro operadores, ordem das contas, parênteses, contas com variáveis e divisão por zero. `//`, `%` e `**` aparecem como curiosidade, fora do quiz.
+- **Quiz:** seis questões de sintaxe; aprovação com cinco.
+
+| Operação | Contrato |
+| --- | --- |
+| `GET /api/logic/operators/state` | Etapas da abertura e do exemplo de erro; não inicia progresso |
+| `POST /api/logic/operators/simulations` | Recebe `paid` (inteiro de 18 a 100) e devolve as onze etapas |

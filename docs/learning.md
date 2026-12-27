@@ -1,6 +1,6 @@
 # Meu aprendizado e progresso
 
-A primeira trilha avaliativa publicada é **Backend v1**, com dez simulações obrigatórias. O [projeto final](case-backend/design.md) é liberado depois dela e tem regras próprias. A IA permanece como prévia autenticada, sem matrícula avaliativa ou percentual; outros módulos estão planejados. O mecanismo é compartilhado, mas não considera um módulo futuro concluído antes de ele ter critérios de avaliação publicados.
+A primeira trilha avaliativa publicada é **Backend v1**, com dez simulações obrigatórias. O [projeto final](case-backend/design.md) é liberado depois dela e tem regras próprias. **Lógica de Programação v3** tem, por enquanto, três aulas em sequência: `print` e `input`, variáveis e tipos, e operadores aritméticos. Quem conclui as três aparece com o módulo concluído em Meu aprendizado, embora o mapa mostre 3 de 8 aulas previstas. As próximas entram como adicionais, também em ordem, e a conclusão de uma adicional vale nas versões seguintes. Quem começou em uma versão menor continua nela. A IA permanece como prévia autenticada, sem matrícula avaliativa ou percentual; outros módulos estão planejados. O mecanismo é compartilhado, mas não considera um módulo futuro concluído antes de ele ter critérios de avaliação publicados.
 
 ## Jornada e estados
 
@@ -61,6 +61,8 @@ Todos exigem conta confirmada LEARNER/ADMIN. POST exige CSRF, origem e JSON. JWT
 | Método e rota | Corpo / resposta |
 | --- | --- |
 | GET `/api/learning` | Módulos, estado, versões, etapas, progresso próprio e continuação |
+| GET `/api/learning/character` | `character` salvo ou nulo e `suggestion`, sorteada entre os menos usados; não grava |
+| POST `/api/learning/character` | `{characterId}`, um dos dez do catálogo; guarda ou troca sem alterar progresso. ADMIN não grava |
 | POST `/api/learning/modules/{id}/activate` | `{confirmSwitch, expectedActiveEnrollmentId}`; resumo atualizado |
 | GET `/api/learning/lessons/{id}` | Aula, liberação do quiz, conclusão/melhor nota e questões públicas |
 | POST `/api/learning/runs/{run}/steps` | `{index, stepId}`; estado atualizado da aula |
