@@ -2,7 +2,73 @@
 
 ## Propósito e escopo
 
-O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvolvimento por meio de simulações interativas. Professores podem conduzir exemplos ao vivo e estudantes podem revisar cada etapa. A landing page apresenta o catálogo por áreas e a rota `/como-funciona` explica a proposta. O catálogo de Backend em `/modulos/backend` oferece dez simulações funcionais; o módulo de IA oferece Biblioteca e Hamburgueria.
+O NARA Lab ensina conceitos de programação, arquitetura e processos de desenvolvimento por meio de simulações interativas. Professores podem conduzir exemplos ao vivo e estudantes podem revisar cada etapa. A landing page apresenta o catálogo por áreas e a rota `/como-funciona` explica a proposta. O catálogo de Backend em `/modulos/backend` oferece dez simulações funcionais; o Nivelamento em `/modulos/nivelamento` tem o mapa e as três primeiras aulas de Lógica; o módulo de IA oferece Biblioteca e Hamburgueria.
+
+## Projeto final de Backend — 26/12/2026
+
+Aprovado pelo responsável e implementado nesta data. Rota `/modulos/backend/projeto-final`, liberada após as dez aulas. Regras, desafios e gabarito em [docs/case-backend/design.md](docs/case-backend/design.md).
+
+- **Regras:** seis estágios e 21 desafios; 3 chances por estágio; ao esgotar, pausa de 15 minutos e só aquele estágio recomeça; é preciso acertar tudo. Não altera o percentual das aulas. `ADMIN` explora sem limite e sem gravar.
+- **Backend:** `CaseController`, `CaseService`, `CaseCatalog` e `CaseChallenge` em `lab.learning`; conteúdo em `learning/cases/backend.json`; migração `V5__case_progress.sql`. O gabarito nunca sai do servidor antes do acerto.
+- **Frontend:** `projeto-final/` com as abas **Desafio** e **Mapa**, sempre visíveis no computador e no celular. `scripts/generate-case-map.py` gera a arte e `case-map-layers.mjs`; não editar esse arquivo à mão.
+- **Testes:** `CaseIntegrationTest`, `scripts/test-case-api.sh` (compila e executa a API que o estudante monta), `frontend/tests/case.test.mjs` e `NARA_TEST_BROWSER=case`.
+- **Mudar um desafio:** depois de publicado, criar uma versão nova; quem começou termina na versão em que entrou.
+- **Pendente:** testar com dois ou três colegas do NARA e observar se as perguntas são entendidas sem ajuda.
+
+## Nivelamento NARA · Lógica de Programação — 26/12/2026
+
+Segundo estágio do projeto, para calouros que não sabem programar; também aberto aos demais. Uma simulação por vez: a cada aula, testar, enviar um vídeo curto e aguardar o retorno do responsável.
+
+- **Pronto e aprovado:** aulas 1 (`print` e `input`), 2 (variáveis e tipos) e 3 (operadores aritméticos), e mapa `/modulos/nivelamento` com escolha do personagem. A trilha está na versão 3. Migração nova: `V6__learning_characters.sql`. Detalhes em [docs/simulations.md](docs/simulations.md).
+- **Aulas previstas:** `print` e `input` (Recepção), variáveis e tipos (Armários), operadores (Cantina), condicionais (Catraca), repetição (Impressora de crachás), estruturas de dados (Almoxarifado), funções (Oficina) e POO (Fábrica de robôs).
+- **Regras:** abas Simulação, Teoria e Quiz; quiz de sintaxe com seis questões e aprovação com cinco; sem mini aula e sem histórico.
+- **Mapa:** quatro paradas (Lógica, GitHub, FastAPI, Dados); o personagem é sugerido por sorteio, escolhido pelo aluno e guardado na conta; pode repetir entre pessoas. Avança para o GitHub só com as oito aulas concluídas. Código em `modulos/nivelamento/`, `CharacterService` e `scripts/generate-journey-map.py`.
+- **Código:** `LogicSimulationController`, `LogicVariablesController`, `LogicOperatorsController`, `logic-lesson.jsx` (base das aulas), `logic-*.jsx`, `logic-model.mjs` e `logic.css`. O formulário de quiz foi extraído para `lesson-quiz.jsx` e é o mesmo do Backend.
+- **Testes:** `LogicSimulationControllerTest`, `LogicVariablesControllerTest`, `LogicOperatorsControllerTest`, `AuthIntegrationTest`, `frontend/tests/logic.test.mjs`, `NARA_TEST_BROWSER=logic` (aulas 1 e 2) e `NARA_TEST_BROWSER=leveling` (mapa e aula 3). O ambiente dos testes de navegador fica em `scripts/browser-environment.mjs`.
+- **Próxima aula:** Condicionais (Catraca). Explicar a proposta e aguardar aprovação antes de implementar.
+- **Depois, em entregas separadas:** turmas com código opcional no cadastro; GitHub com entrega por link; FastAPI; análise de dados com case dos 217 municípios do Maranhão.
+
+## Retomada rápida — 23/12/2026
+
+**Onde paramos:** a área administrativa está completa (segundo fator, dashboard e gestão de contas) e publicada na `develop` até o commit `b05447f`. No último `git fetch` do dia, a `main` remota ainda estava em `058c486`: o merge é feito pelo responsável.
+
+**Foco dos próximos dias:** continuar o desenvolvimento do NARA Lab. Homologação e publicação estão **adiadas por decisão do responsável**; não iniciar SMTP real, HTTPS ou Coolify sem novo pedido.
+
+**Ordem sugerida, com escopo ainda a aprovar antes de implementar:**
+
+1. Testes automáticos no GitHub (CI) — implementados em 26/12/2026 em `.github/workflows/ci.yml`, aprovados pelo responsável. Quatro verificações (backend, banco, frontend, navegador), que só avisam. Na primeira execução, a jornada não começou porque o Maven Central recusou downloads (`429`); por isso banco e navegador esperam o cache do backend. A execução seguinte teve as quatro aprovadas; depois de alguns pull requests estáveis, um administrador pode exigir as verificações na proteção da `main`.
+2. Módulo de Inteligência Artificial no padrão do Backend: trilha, quiz corrigido no servidor e progresso. Hoje tem só Biblioteca e Hamburgueria, sem avaliação. Definir antes as aulas, as questões e a regra de conclusão; seguir `docs/learning-extension.md`.
+
+**Pendências conhecidas:**
+
+- `frontend/app/conta/page.jsx` ainda diz que o progresso “será integrado em uma próxima etapa”, mas ele já existe.
+- Prazo de retenção de `admin_actions` e exclusão de contas não foram definidos.
+- Os contêineres locais eram de 19/12/2026, anteriores a estas entregas. Reconstruir após o merge, com o comando em “Instalação local”.
+- E-mails só foram verificados em SMTP de teste.
+
+**Decisões de 23/12/2026:**
+
+| Tema | Decisão |
+| --- | --- |
+| Segundo fator | Código por e-mail, só para `ADMIN`; sem aplicativo autenticador |
+| Swagger | Fica como está, acessível apenas na rede interna do Docker; não criar `compose.dev.yaml` |
+| Suspensão | Motivo é interno e não vai no e-mail; progresso e notas são mantidos |
+| Contas `ADMIN` | Não podem ser alteradas em `/admin/contas` |
+| Senha de confirmação errada | Responder `403`, nunca `401`: o BFF interpreta `401` como sessão inválida e desconecta a pessoa |
+
+**Forma de trabalho:** apresentar proposta e aguardar aprovação nas etapas maiores; escrever os testes antes; enviar prints de telas novas; commit e push para a `develop` somente quando solicitados; merge na `main` é do responsável. Migrações V1 a V4 já foram publicadas: não editar. A V5 é a do projeto final; a V6 é a do personagem do mapa. Depois de publicadas, não editar; a próxima mudança é a V7.
+
+## Estado verificado — 23/12/2026
+
+Esta é a referência mais recente; em caso de divergência, prevalece sobre os registros datados de 19/12/2026 abaixo.
+
+- **Continuidade:** o desenvolvimento passou do Codex para o Claude Code. O fluxo padrão é único; subagentes só quando o responsável solicitar.
+- **Implementado:** dez aulas de Backend em trilha sequencial, progresso e quiz no servidor, “Meu aprendizado”, mapa interativo, contas reais, permissões e provisionamento do primeiro administrador. IA tem duas prévias sem avaliação; os outros seis módulos ainda não têm trilha.
+- **Verificado nesta data:** 50 testes gerais Java, 57 PostgreSQL, 32 Node, build do frontend e jornada Chromium passaram. As questões de `catalog.json` coincidem com as fontes do frontend. E-mails verificados em SMTP de teste, não em provedor real.
+- **Instalação local:** o banco estava no schema V2; o backend novo aplica a V3 e a V4 ao iniciar; a V3 encerra as sessões de administrador abertas sem segundo fator e a V4 não muda a situação de nenhuma conta. Atualizar backend e frontend juntos. A imagem do frontend em execução era anterior ao mapa e à nova marca, e o Mailpit estava parado. `docker compose --profile dev up --build -d` atualiza os serviços e preserva o volume.
+- **Git:** a `main` local acompanha `origin/develop`; ambas estavam em `b05447f` ao fim de 23/12/2026. Conferir o destino antes de cada push. `AGENTS.md` é ignorado pelo Git e existe apenas localmente.
+- **Configuração por `.env`:** `backend/.env` e `frontend/.env` (opcionais, execução manual) seguem os respectivos `.env.example`; o `.env` da raiz é só do Compose. CORS, porta e Swagger do Spring são configuráveis, e `SPRING_API_URL` é lida em tempo de execução. Detalhes em `docs/authentication-implementation.md`.
+- **Dívida técnica:** `LearningService.java` concentra regras e SQL; `LearningCatalog` relê os cursos do banco a cada identificação de endpoint. Separar o acesso a dados e usar cache dos snapshots imutáveis são sugestões, ainda não aprovadas nem implementadas.
 
 ## Como a demonstração é calculada
 
@@ -24,7 +90,7 @@ O fluxo de sucesso passa pelo Cliente, Controller, Service, Entity, Repository e
 - Validação e tratamento de erros (`/modulos/backend/validacao-e-erros`) usa `SchoolValidationSimulationController` em `POST /api/school/validation/simulations`. Recebe `operation` (`create`/`read`), `inputs` e `failure` (`none`/`database-unavailable`). Cada execução começa com a nota de Ana, ID 1, sem compartilhar a sessão do CRUD. Cadastro válido acrescenta ID 2; consulta não altera registros. Regras de entrada: aluno e disciplina não vazios, até 120 caracteres; nota obrigatória de 0 a 10. Violações são agregadas antes de acessar a secretaria, com prioridade sobre a indisponibilidade. ID positivo inexistente resulta em 404; acesso indisponível em 503. ID inválido ou JSON/configuração inválidos geram HTTP 400 na API real. Sequências calculadas retornam HTTP 200; resultado didático fica em `simulatedResponse` (201/200/400/404/503).
 - Cada etapa desse cenário tem os campos escolares de movimento/legenda/histórico/código e `state` com `requestBody`, `records`, `fieldErrors`, `exception`, `handled`, `responseBody`, `responseStatus`. Os snapshots separam validação, sinalização da exceção, tratamento centralizado e envio. O corpo de erro usa `status`, `code`, `message`, `path`, `fieldErrors`. Anotações e exceções Java são apenas exemplos didáticos, não executados pelo simulador. `school-validation-simulator.jsx` reutiliza sala e reprodução, oferece seis presets, ficha de retorno, Contexto/Objetivo e quiz de 8 perguntas. `school-validation-content.mjs` concentra lição e quiz. Preferências usam `nara-lab.school.validation.settings.v1`. Catálogo escolar inclui `school-validation`.
 
-- Cada simulação de Backend tem um quiz de 8 questões ao lado do título, renderizado por `backend-simulation-heading.jsx` em diálogo modal com respostas preservadas enquanto o componente estiver montado. O botão começa bloqueado. `use-simulation-playback.js` marca como visualizadas apenas as etapas cuja reprodução termina; saltos no histórico não marcam etapas. `completed` só é verdadeiro depois de todas as etapas terminarem, e `reset` limpa esse acompanhamento. `use-backend-quiz-access.js` mantém a liberação durante a visita à simulação, inclusive ao executar novos exemplos; recarregar ou sair da rota bloqueia novamente. A liberação não exige sucesso de negócio: um fluxo de erro concluído também é uma simulação válida. O quiz pausa a reprodução ao abrir. `backend-quiz-data.mjs` define perguntas, gabarito, explicações e recomendações por tema, sem API nem armazenamento de notas. A correção exige todas as respostas; 6/8 (75%) ou mais mostra parabéns. Erros geram recomendações deduplicadas por assunto mesmo quando o objetivo foi atingido. É possível tentar novamente. Não há quiz no módulo de IA.
+- Cada simulação de Backend tem um quiz de 8 questões ao lado do título, renderizado por `backend-simulation-heading.jsx` em diálogo modal com respostas preservadas enquanto o componente estiver montado. O botão começa bloqueado. `use-simulation-playback.js` marca como visualizadas apenas as etapas cuja reprodução termina; saltos no histórico não marcam etapas. `completed` só é verdadeiro depois de todas as etapas terminarem, e `reset` limpa esse acompanhamento. A liberação vem do servidor (`quizUnlocked`, lido por `learning-provider.jsx`) e permanece ao recarregar ou trocar de dispositivo. `use-backend-quiz-access.js` ainda é chamado pelos simuladores, mas o cabeçalho não usa mais esse valor local para liberar o quiz. A liberação não exige sucesso de negócio: um fluxo de erro concluído também é uma simulação válida. O quiz pausa a reprodução ao abrir. `backend-quiz-data.mjs` é a fonte editorial de perguntas, gabarito, explicações e recomendações; `scripts/export-learning-catalog.mjs` a exporta para `backend/src/main/resources/learning/catalog.json`. O navegador recebe as questões sem gabarito, e o servidor corrige e grava as tentativas (ver `docs/learning.md`). A correção exige todas as respostas; 6/8 (75%) ou mais mostra parabéns. Erros geram recomendações deduplicadas por assunto mesmo quando o objetivo foi atingido. É possível tentar novamente. Não há quiz no módulo de IA.
 - As simulações de Backend oferecem a aba `Contexto/Objetivo` ao lado de `Histórico`, disponível antes de executar. `backend-learning-context.jsx` concentra o conteúdo específico de Cadastro (`products`), CRUD (`crud`) e DTO (`dto`): conceito, motivação, correspondência entre elementos da cena e programação, conhecimentos prévios explicados, orientação sobre o inspetor e objetivos de aprendizagem. O conteúdo é estático e não depende da sequência, não altera a reprodução e não é usado no módulo de IA. O estilo responsivo fica em `backend-learning-context.css`.
 - O catálogo em `/modulos/backend` oferece Cadastro de produtos e CRUD na escola (`/modulos/backend/crud-escolar`), ambos funcionais. A exclusão escolar remove apenas o registro da nota, não o aluno.
 - O catálogo também oferece DTO e boletim escolar (`/modulos/backend/dto-escolar`). `SchoolDtoSimulationController` expõe `POST /api/school/dto/simulations`, com `inputs` (`student`, `subject`, `grade`) e `failure` (`none`, `database-unavailable`). O catálogo escolar inclui `school-dto`. A sequência determinística retorna `schemaVersion`, `steps` e `simulatedResponse`; cada etapa traz `state.inputDto`, `state.entity`, `state.persisted` e `state.outputDto`, além dos campos de animação, código e explicação usados na escola. Campos internos da entidade são `createdBy` e `internalNote`; a saída seleciona apenas `id`, `student`, `subject`, `grade`. O ID começa em 0 na entidade preparada e passa a 1 ao salvar. A entidade fica ausente antes do mapeamento, a saída fica ausente antes da projeção, e erros não emitem boletim. HTTP da API é 200 para sequências calculadas; HTTP didático é 201/400/503. Configurações inválidas geram HTTP 400 real.
@@ -86,7 +152,7 @@ O fluxo de sucesso passa pelo Cliente, Controller, Service, Entity, Repository e
 
 ### Spring Security na portaria do CCT
 
-- `/modulos/backend/spring-security` fecha o catálogo do Backend. API GET `/api/security/scenarios` e POST `/api/security/simulations`, com documentação OpenAPI no mesmo módulo. Roteiros retornam HTTP 200 real com simulatedResponse 200/401/403. Configuração inválida retorna 400 real. Credentials fictícias: A001/aluno123, P001/prof123; visitante não se autentica. Valores permitidos e exemplo constam no README e no schema da API.
+- `/modulos/backend/spring-security` fecha o catálogo do Backend. API GET `/api/security/scenarios` e POST `/api/security/simulations`, com documentação OpenAPI no mesmo módulo. Roteiros retornam HTTP 200 real com simulatedResponse 200/401/403. Configuração inválida retorna 400 real. Credentials fictícias: A001/aluno123, P001/prof123; visitante não se autentica. Valores permitidos e exemplo constam em `docs/simulations.md` e no schema da API.
 - Política: aulas e laboratório geral para aluno/professor autenticados; laboratório específico para o professor responsável ou aluno com autorização prévia específica. Emitir autorização exige professor responsável pelo laboratório. Matrícula, senha, perfil e condições são dados do cenário, não segurança de produção. O simulador não altera a proteção das APIs existentes.
 - Snapshots separam identificação de permissão, que começa nula. Não autenticado fica na portaria; identificado sem permissão fica diante da porta fechada. Apenas autorizado entra. Emissão gera Grant para A001 com laboratório e emissor, só no roteiro atual. Respostas aparecem na conclusão; senhas nunca entram nos estados, históricos ou preferências.
 - security-scene.mjs define corredores, posições, tamanhos e duração (2,2 s de caminhada + mínimo de 4,5 s de leitura ou 1,8 s + 350 ms/palavra). Elenco com solicitante e porteiro sem repetição imediata, presente desde o início. Canvas revela só a catraca e porta liberadas com regiões da arte de portas abertas. Revisão restaura o snapshot sem chamadas. security-content.mjs registra Contexto/Objetivo, Teoria, panorama/recorte e quiz de oito questões nos componentes comuns.
@@ -133,11 +199,11 @@ A sala, os racks e o notebook ficam em [frontend/public/scenarios](frontend/publ
 
 ## Contas reais e sessões
 
-A implementação opt-in de JWT/sessão está em `backend/src/main/java/lab/auth`, migrations Flyway e handlers BFF em `frontend/app/api/auth`. `/conta` oferece fluxos de identidade reais, separados dos perfis didáticos das simulações. Tokens ficam cifrados em `web_sessions`, cookie opaco no browser, CSRF/origem no BFF e validação Bearer/sessão revogada no Spring. Ver `docs/authentication-implementation.md` para contratos, variáveis, scripts, Docker e limites. PBKDF2 v1 é o encoder atual. Progresso de visualização e quizzes do Backend já persiste por conta; mapa visual é futuro.
+A implementação opt-in de JWT/sessão está em `backend/src/main/java/lab/auth`, migrations Flyway e handlers BFF em `frontend/app/api/auth`. `/conta` oferece fluxos de identidade reais, separados dos perfis didáticos das simulações. Tokens ficam cifrados em `web_sessions`, cookie opaco no browser, CSRF/origem no BFF e validação Bearer/sessão revogada no Spring. Ver `docs/authentication-implementation.md` para contratos, variáveis, scripts, Docker e limites. PBKDF2 v1 é o encoder atual. Progresso de visualização e quizzes do Backend já persiste por conta, e o mapa visual do Backend está implementado (ver “Mapa Backend e marca”).
 
 ## Permissões e acesso — etapa 1
 
-Catálogos públicos; as 12 páginas de aula validam sessão/papel no servidor e são dinâmicas. APIs de execução/estado exigem Bearer de LEARNER/ADMIN, com papéis atuais consultados no PostgreSQL por JwtAuthenticationConverter. BFF exige CSRF/origem em POST e encaminha somente JWT do servidor. `NARA_AUTH_ENABLED=false` não libera aulas. `/admin` e `/api/admin/access` exigem ADMIN e não contêm dashboard/gestão ainda; o bootstrap inicial foi posteriormente autorizado e está em `scripts/create-admin.sh`/`AdminBootstrap`, sem endpoint web. Retorno ao destino usa whitelist `access-policy.mjs`. `simulation-fetch.mjs` prepara CSRF e retorna ao login em 401. Ver `docs/access-control.md`. A etapa de aprendizado já entrega progresso e quiz persistentes; ver docs/learning.md.
+Catálogos públicos; as 12 páginas de aula validam sessão/papel no servidor e são dinâmicas. APIs de execução/estado exigem Bearer de LEARNER/ADMIN, com papéis atuais consultados no PostgreSQL por JwtAuthenticationConverter. BFF exige CSRF/origem em POST e encaminha somente JWT do servidor. `NARA_AUTH_ENABLED=false` não libera aulas. `/admin` e `/api/admin/access` exigem ADMIN com segundo fator (dashboard e gestão de contas em “Cronograma de referência”); o bootstrap inicial foi posteriormente autorizado e está em `scripts/create-admin.sh`/`AdminBootstrap`, sem endpoint web. Retorno ao destino usa whitelist `access-policy.mjs`. `simulation-fetch.mjs` prepara CSRF e retorna ao login em 401. Ver `docs/access-control.md`. A etapa de aprendizado já entrega progresso e quiz persistentes; ver docs/learning.md.
 
 Provisionamento administrativo: CLI lê JSON privado via stdin e reutiliza o encoder PBKDF2. Cria somente o primeiro ADMIN, confirmado por ação explícita do operador, com transação/advisory lock; repetições equivalentes não alteram conta e conflitos não promovem nem sobrescrevem credenciais. Script reconstrói backend e remove o JSON após sucesso. Nenhuma senha real está nos arquivos versionados.
 
@@ -147,28 +213,29 @@ Provisionamento administrativo: CLI lê JSON privado via stdin e reutiliza o enc
 
 - Autenticação real implementada: cadastro, confirmação por código de e-mail, login, recuperação/troca de senha, sessão persistente e logout atual/global. JWT de até dez minutos e refresh rotativo ficam no servidor/BFF; cookie opaco HttpOnly identifica a sessão, cujo limite absoluto é sete dias. Senha de 8–128 caracteres com letras, números e símbolo; encoder atual PBKDF2 do Spring, não a sugestão preliminar de Argon2id.
 - Etapa 1 (permissões e acesso) concluída e validada. Apresentação e catálogos públicos; as 10 aulas Backend e 2 de IA, execução e estados exigem conta confirmada e papel LEARNER ou ADMIN. Negativas são verificadas no Spring e BFF, não apenas na interface. Papéis atuais são consultados no banco; alterar perfil da simulação do CCT não concede privilégio real. Login preserva somente um destino interno conhecido. Contas desabilitadas/serviço indisponível não liberam acesso.
-- Área `/admin` já é restrita e permite explorar as aulas. Ainda não contém dashboard, gestão de usuários ou segundo fator. Usuários públicos não podem escolher ADMIN.
+- Área `/admin` já é restrita e permite explorar as aulas. Exige sessão aberta com senha e código por e-mail (`auth_sessions.mfa_verified`). Mostra o dashboard agregado e, em `/admin/contas`, a gestão de contas de estudantes. Usuários públicos não podem escolher ADMIN.
 - A pedido do responsável, foi acrescentado o provisionamento local do primeiro administrador: `./scripts/create-admin.sh`. Lê entrada privada em `.secrets/` por stdin, aplica hash, confirma a conta por ação explícita do operador e remove a entrada após sucesso. Nunca registrar senha no contexto, README, código ou Git. Criação é uma vez por banco; reinício/rebuild preserva a conta. Não usar `docker compose down -v` para reiniciar uma instalação com dados que devam ser preservados.
-- A sessão do agente não tem acesso ao daemon Docker. O script de provisionamento foi preparado e testado em banco temporário, mas a criação no banco da instalação do usuário depende da execução local do script; não houve confirmação de sucesso do usuário. Não afirmar que a conta administrativa já existe nessa instalação.
+- O script de provisionamento foi testado em banco temporário. A criação na instalação do usuário depende da execução local do script e ainda não foi confirmada: não afirmar que a conta administrativa já existe nessa instalação.
 - Docker Compose encapsula PostgreSQL 16, Spring Boot e Next.js/BFF. Mailpit é exclusivo de desenvolvimento. Banco `nara_lab`, host interno `postgres:5432`, papéis distintos `nara_owner`, `nara_backend` e `nara_bff`, volume persistente `postgres_data`. Backend/banco não têm portas públicas no Compose. O Swagger `http://localhost:8080/swagger-ui/index.html` só é diretamente acessível quando a porta do Spring está acessível localmente; o Compose atual não publica 8080.
 - SMTP externo, HTTPS/Coolify e deploy real ainda precisam de configuração. Sem contas habilitadas nos dois serviços, só o catálogo fica utilizável. Não confundir testes locais/SMTP de teste com funcionamento validado na VPS.
 
 ### Regras de aprendizagem e indicadores acordadas
 
-- Próxima entrega: persistência de progresso por conta e área “Meu aprendizado”, com “Continuar de onde parei”, para continuar em outro dispositivo. Ainda não implementada.
-- Estados planejados: não iniciada, em andamento e concluída; registrar visualização completa, tentativas, melhor nota/aprovação e datas. Backend deve corrigir quiz e validar desbloqueio; não confiar em pontuação ou conclusão declaradas pelo navegador.
-- Regra de conclusão acordada para simulações com quiz: visualização completa e pelo menos 75% de acertos. Módulo exige suas simulações obrigatórias; etapas concluídas continuam disponíveis para revisão. Antes de implementar, definir ordem/obrigatoriedade e efeito de novas aulas adicionadas a módulos já concluídos. IA ainda não tem o padrão de quiz do Backend: definir sua conclusão sem presumir que essa migração já ocorreu.
-- Dashboard administrativo planejado: estudantes cadastrados (pendentes e confirmados separados), estudantes distintos que iniciaram cada módulo, concluintes, em andamento e taxa de conclusão. Repetições de uma aula não multiplicam estudantes. Atividades de ADMIN devem ficar fora das estatísticas dos alunos. Começar com dados agregados.
+- Implementado: progresso por conta e área “Meu aprendizado”, com “Continuar de onde parei”, inclusive em outro dispositivo.
+- Estados implementados por aula: não iniciada, em andamento, quiz disponível e concluída, com visualização completa, tentativas, melhor nota/aprovação e datas. O backend corrige o quiz e valida o desbloqueio; não confiar em pontuação ou conclusão declaradas pelo navegador.
+- Regra de conclusão acordada para simulações com quiz: visualização completa e pelo menos 75% de acertos. Módulo exige suas simulações obrigatórias; etapas concluídas continuam disponíveis para revisão. As dez aulas do Backend são obrigatórias e sequenciais; aulas novas aparecem como adicionais para quem já concluiu. IA ainda não tem o padrão de quiz do Backend: definir sua conclusão sem presumir que essa migração já ocorreu.
+- Dashboard administrativo (implementado em 23/12/2026, com detalhe por aula): estudantes cadastrados (pendentes e confirmados separados), estudantes distintos que iniciaram cada módulo, concluintes, em andamento e taxa de conclusão. Repetições de uma aula não multiplicam estudantes. Atividades de ADMIN devem ficar fora das estatísticas dos alunos. Começar com dados agregados.
 - Filtro aceito: ano e semestre de cadastro (janeiro–junho / julho–dezembro), com opção todos os períodos. É coorte de entrada na plataforma, não período acadêmico do aluno. Acompanhar a evolução desses cadastrados mesmo quando concluem depois do semestre. Filtro separado por período de atividade foi sugerido como melhoria posterior, não está implementado.
 
 ### Cronograma de referência e forma de trabalho
 
 1. Permissões e acesso — concluído.
-2. Progresso por conta, quiz no servidor, pré-requisitos e “Meu aprendizado” — próximo trabalho.
-3. Administração protegida: MFA e recuperação, confirmação adicional em ações sensíveis e auditoria. O bootstrap inicial de ADMIN foi antecipado por solicitação explícita; o restante continua pendente.
-4. Dashboard por módulo e filtro de ano/semestre.
-5. Gestão de contas (pendente/ativa/suspensa, suspensão/reativação com motivo) e listagem/encerramento de sessões individuais.
-6. Homologação/publicação: SMTP real, HTTPS, Coolify, Docker, backup com restauração e teste em computador/celular.
+2. Progresso por conta, quiz no servidor, pré-requisitos e “Meu aprendizado” — concluído, assim como o mapa do Backend.
+3. Administração protegida. Prontos: bootstrap inicial de ADMIN, segundo fator por e-mail e auditoria do login administrativo. Também prontas: confirmação por senha em ações sensíveis e auditoria (`admin_actions`). Decisão: código por e-mail em vez de TOTP, somente para ADMIN; estudantes continuam em uma etapa.
+4. Dashboard por módulo e filtro de ano/semestre — concluído (`AdminDashboardService`, `frontend/app/admin`). Sem migração nem biblioteca de gráficos.
+5. Gestão de contas (pendente/ativa/suspensa, suspensão/reativação com motivo) e encerramento de sessões — concluída (`AdminAccountService`, `frontend/app/admin/contas`). Fora por decisão: excluir contas, promover administradores, editar dados do estudante e ações em massa.
+6. **Próximo trabalho** — continuidade do desenvolvimento; ver “Retomada rápida”.
+7. **Adiada** — homologação/publicação: SMTP real, HTTPS, Coolify, Docker, backup com restauração e teste em computador/celular.
 
 As seis semanas apresentadas são estimativa organizacional, sem datas comprometidas. Trabalhar uma funcionalidade por vez: definir regra, implementar, testar, documentar README/Javadocs/JSDoc e revisar. Não antecipar implementação das etapas seguintes só por constarem no planejamento. Preservar mudanças locais já existentes e não criar commit/push sem solicitação.
 
@@ -189,7 +256,7 @@ Endpoints `/api/learning` e subrotas de ativação, aula, recibos e tentativas p
 
 README foi reduzido com fluxogramas; guia anterior preservado em `docs/simulations.md`. Regras/API em `docs/learning.md` e expansão em `docs/learning-extension.md`. A fonte ilustrativa da Biblioteca agora aponta para o guia de simulações. Build de produção usa Webpack, alinhado ao desenvolvimento, após espera excessiva de I/O com Turbopack neste ambiente. O projeto final permanece expressamente fora da implementação; regras e eventual protótipo de frontend serão definidos depois.
 
-Validação da entrega de aprendizado: 50 testes gerais Java, 21 testes únicos de autenticação/aprendizado PostgreSQL (19 em uma execução, dois de versão adicionais; concorrência e OpenAPI conferidos novamente), 27 testes Node, build Webpack e jornada Chromium passaram. A jornada verificou reprodução real pelo relógio do player, quiz corrigido no servidor, aprovação persistida após reload e em outro contexto de navegador, liberação da próxima aula e bloqueio da posterior. Não foi feito deploy nem aplicada a migração no banco do usuário nesta sessão; atualizar com Docker Compose preserva contas e aplica V2 no backend.
+Validação da entrega de aprendizado (registro de 19/12/2026): 50 testes gerais Java, 21 testes únicos de autenticação/aprendizado PostgreSQL (19 em uma execução, dois de versão adicionais; concorrência e OpenAPI conferidos novamente), 27 testes Node, build Webpack e jornada Chromium passaram. A jornada verificou reprodução real pelo relógio do player, quiz corrigido no servidor, aprovação persistida após reload e em outro contexto de navegador, liberação da próxima aula e bloqueio da posterior. Não foi feito deploy nem aplicada a migração no banco do usuário nesta sessão; atualizar com Docker Compose preserva contas e aplica V2 no backend.
 
 ## Header e Sobre — 19/12/2026
 

@@ -7,7 +7,7 @@ O mecanismo de aprendizagem é independente de Backend. Cada módulo publicado p
 | Local | Papel |
 | --- | --- |
 | `frontend/app/learning-catalog.mjs` | Metadados públicos da trilha/rotas; não contém gabarito |
-| `frontend/app/*content.mjs` e `backend-quiz-data.mjs` | Fontes editoriais atuais das questões |
+| `frontend/app/*content.mjs`, `backend-quiz-data.mjs` e `logic-quiz-data.mjs` | Fontes editoriais atuais das questões |
 | `scripts/export-learning-catalog.mjs` | Exportação editorial revisada para recurso do backend |
 | `backend/src/main/resources/learning/catalog.json` | Definição publicada e gabarito usados pelo servidor |
 | `LearningCatalog` | Validação e persistência imutável dos snapshots |
@@ -18,10 +18,11 @@ O mecanismo de aprendizagem é independente de Backend. Cada módulo publicado p
 O exportador não roda automaticamente no build. Sua saída é fonte versionada: revisar perguntas, ordens e metadados antes de publicar. Para uma nova versão editorial:
 
 ```bash
-node scripts/export-learning-catalog.mjs 2
+# versão do Backend, versão de Lógica
+node scripts/export-learning-catalog.mjs 1 3
 ```
 
-Esse script hoje exporta o Backend e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
+Esse script hoje exporta Backend e Lógica e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
 
 ## Passos para um módulo novo
 
@@ -42,8 +43,18 @@ Nunca editar silenciosamente um snapshot publicado nem apagar IDs usados em matr
 
 Preservar rotas, contrato do simulador e material compatível para versões em uso. Versionar o currículo garante critérios/notas e não armazena uma cópia completa de cada componente React ou imagem. Uma mudança incompatível de cena precisa de renderer/rota compatível, não apenas incrementar o número no JSON.
 
+## Próximas aulas de Lógica
+
+Cada aula nova entra em `logicTrail`, ganha seu quiz em `logic-quiz-data.mjs` e exige aumentar a versão de Lógica se a atual já tiver sido publicada. A base é `logic-lesson.jsx`: abas, reprodução, quiz e a vez do aluno. Cada aula informa sala, Teoria, memória e textos, como em `logic-print-lesson.jsx`, `logic-variables-lesson.jsx` e `logic-operators-lesson.jsx`. O aluno pode responder na tela do programa ou completar uma linha do código (`inCode`). A sala usa `logic-room.jsx`; a arte vem de `scripts/generate-logic-scenes.py`; não editar `logic-scenes.mjs` à mão.
+
+O mapa (`modulos/nivelamento`) já lista as oito aulas em `journey-model.mjs`: ao entrar em `logicTrail`, a aula deixa de aparecer como “Em breve”. A ordem e o título precisam coincidir, e um teste confere. Depois de criar a cena da aula, trocar o desenho provisório pela cena em `ROOMS`, no `scripts/generate-journey-map.py`, e gerar de novo. Ao publicar GitHub, FastAPI ou Dados, incluir o id em `OPEN` no mesmo script e ampliar `journeyState`, que hoje só leva o personagem até a segunda parada.
+
+Os personagens vêm de `room-motion.mjs`; o exportador do catálogo envia os ids ao servidor. Retirar um deles faz a escolha ser pedida de novo a quem o usava.
+
+Quando a aula espera uma resposta do aluno, como no `input`, a execução avaliada só nasce no envio da resposta. As etapas vistas antes disso são enviadas nesse momento, e `LearningProvider` respeita o intervalo mínimo entre recibos exigido pelo servidor.
+
 ## IA e outros módulos
 
-IA possui dois cenários navegáveis, mas ainda não tem avaliação publicada. Não recebe percentuais nem matrícula da trilha neste estágio. Sua navegação de prévia não é uma segunda trilha ativa. Lógica, Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis têm metadados planejados sem operações de matrícula habilitadas.
+IA possui dois cenários navegáveis, mas ainda não tem avaliação publicada. Não recebe percentuais nem matrícula da trilha neste estágio. Sua navegação de prévia não é uma segunda trilha ativa. Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis têm metadados planejados sem operações de matrícula habilitadas.
 
-Não incluir projeto final ao publicar estas trilhas por suposição: suas regras serão definidas separadamente, inicialmente com um protótipo de frontend.
+Não incluir projeto final nestas trilhas por suposição: cada um precisa de escopo aprovado. O de Backend usa um mecanismo próprio (`CaseService` e `learning/cases/<módulo>.json`). Para outro módulo, o conteúdo pode seguir o mesmo formato, mas a condição de entrada, as rotas da página e a arte do mapa ainda são específicas de Backend.

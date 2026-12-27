@@ -38,8 +38,20 @@ public class LearningService {
         var current=catalog.currentContaining(lessonId);return new Access(current,catalog.findLesson(current,lessonId),Map.of(),false);
     }
     private boolean completed(UUID user,JsonNode c,String id){return progress(user,c,id).get("completed_at")!=null;}
+    /** Aulas adicionais são concluídas na versão vigente da época; a conquista vale em todas as seguintes. */
+    private boolean completedInAnyVersion(UUID user,String module,String id){return db.queryForObject("SELECT count(*) FROM learning_progress WHERE user_id=? AND module_id=? AND lesson_id=? AND completed_at IS NOT NULL",Integer.class,user,module,id)>0;}
+    /** Aulas publicadas depois da conclusão também abrem em ordem. */
+    private boolean additionalLocked(UUID user,JsonNode course,String id){
+        String module=course.path("moduleId").asText();if(completedInAnyVersion(user,module,id))return false;
+        for(var previous:course.path("lessons")){
+            if(previous.path("id").asText().equals(id))return false;
+            if(previous.path("required").asBoolean()&&!completedInAnyVersion(user,module,previous.path("id").asText()))return true;
+        }
+        return false;
+    }
     /** Revisão de etapas concluídas não pausa outra trilha nem desfaz conquistas. */
     private void ensure(UUID user,Access a,boolean admin){
+        if(!admin && a.additional() && additionalLocked(user,a.course(),a.lesson().path("id").asText()))throw new LearningProblem(403,"LESSON_LOCKED","Conclua as etapas anteriores para liberar esta simulação.");
         if(admin || a.additional() || "COMPLETED".equals(a.enrollment().get("state")) || completed(user,a.course(),a.lesson().path("id").asText()))return;
         var running=active(user);String module=a.course().path("moduleId").asText();
         if(!running.isEmpty()&&!module.equals(running.get("module_id")))throw new LearningProblem(409,"ACTIVE_MODULE_EXISTS","Você já possui outra trilha ativa. Confirme a troca em Meu aprendizado.",activeInfo(running));
@@ -99,7 +111,7 @@ public class LearningService {
     public Map<String,Object> lesson(UUID user,String lessonId,boolean admin){
         var a=resolve(user,lessonId,admin);ensure(user,a,admin);var p=admin?Map.<String,Object>of():progress(user,a.course(),lessonId);
         var quiz=new ArrayList<Object>();for(var q:a.lesson().path("questions"))quiz.add(data("id",q.path("id").asText(),"question",q.path("question").asText(),"options",q.path("options")));
-        return data("id",lessonId,"moduleId",a.course().path("moduleId").asText(),"version",a.course().path("version").asInt(),"title",a.lesson().path("title").asText(),"preview",admin,"additional",a.additional(),"quizUnlocked",admin||p.get("viewed_at")!=null,"completed",p.get("completed_at")!=null,"bestCorrect",p.getOrDefault("best_correct",0),"quiz",quiz);
+        return data("id",lessonId,"moduleId",a.course().path("moduleId").asText(),"version",a.course().path("version").asInt(),"title",a.lesson().path("title").asText(),"preview",admin,"additional",a.additional(),"quizUnlocked",admin||p.get("viewed_at")!=null,"completed",p.get("completed_at")!=null||a.additional()&&completedInAnyVersion(user,a.course().path("moduleId").asText(),lessonId),"bestCorrect",p.getOrDefault("best_correct",0),"quiz",quiz);
     }
     /** A nota é calculada pelo snapshot do servidor; UUID de tentativa impede dupla correção por retry. */
     public Map<String,Object> submit(UUID user,String lessonId,UUID request,List<Integer> answers,boolean admin){
@@ -135,7 +147,11 @@ public class LearningService {
                 var item=data("id",lid,"title",l.path("title").asText(),"path",l.path("path").asText(),"position",l.path("position").asInt(),"required",l.path("required").asBoolean(),"state",state,"locked",locked,"bestCorrect",admin?null:p.getOrDefault("best_correct",0),"totalQuestions",l.path("questions").size());lessons.add(item);
                 if(continuation==null&&!locked&&!finished)continuation=item;
             }
-            var additional=new ArrayList<Object>();if(!e.isEmpty()&&"COMPLETED".equals(e.get("state")))for(var l:catalog.currentCourse(id).path("lessons"))if(catalog.findLesson(c,l.path("id").asText())==null)additional.add(data("id",l.path("id").asText(),"title",l.path("title").asText(),"path",l.path("path").asText()));
+            var additional=new ArrayList<Object>();if(!e.isEmpty()&&"COMPLETED".equals(e.get("state"))){
+                var latest=catalog.currentCourse(id);
+                for(var l:latest.path("lessons")){String lid=l.path("id").asText();if(catalog.findLesson(c,lid)!=null)continue;var p=progress(user,latest,lid);
+                    additional.add(data("id",lid,"title",l.path("title").asText(),"path",l.path("path").asText(),"position",l.path("position").asInt(),"state",completedInAnyVersion(user,id,lid)?"COMPLETED":p.get("viewed_at")!=null?"QUIZ_READY":p.isEmpty()?"NOT_STARTED":"IN_PROGRESS","locked",additionalLocked(user,latest,lid)));}
+            }
             card.putAll(data("version",c.path("version").asInt(),"state",admin?"PREVIEW":e.getOrDefault("state","NOT_STARTED"),"started",e.get("started_at")!=null,"completedLessons",admin?null:done,"totalLessons",requiredTotal,"percentage",admin?null:done*100/Math.max(1,requiredTotal),"lessons",lessons,"additionalLessons",additional));
             if(!running.isEmpty()&&id.equals(running.get("module_id")))resume=continuation;
             if(resume==null&&running.isEmpty()&&!e.isEmpty()&&continuation!=null)resume=continuation;

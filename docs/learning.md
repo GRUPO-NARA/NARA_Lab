@@ -1,6 +1,6 @@
 # Meu aprendizado e progresso
 
-A primeira trilha avaliativa publicada é **Backend v1**, com dez simulações obrigatórias. O projeto final não faz parte dela. A IA permanece como prévia autenticada, sem matrícula avaliativa ou percentual; outros módulos estão planejados. O mecanismo é compartilhado, mas não considera um módulo futuro concluído antes de ele ter critérios de avaliação publicados.
+A primeira trilha avaliativa publicada é **Backend v1**, com dez simulações obrigatórias. O [projeto final](case-backend/design.md) é liberado depois dela e tem regras próprias. **Lógica de Programação v3** tem, por enquanto, três aulas em sequência: `print` e `input`, variáveis e tipos, e operadores aritméticos. Quem conclui as três aparece com o módulo concluído em Meu aprendizado, embora o mapa mostre 3 de 8 aulas previstas. As próximas entram como adicionais, também em ordem, e a conclusão de uma adicional vale nas versões seguintes. Quem começou em uma versão menor continua nela. A IA permanece como prévia autenticada, sem matrícula avaliativa ou percentual; outros módulos estão planejados. O mecanismo é compartilhado, mas não considera um módulo futuro concluído antes de ele ter critérios de avaliação publicados.
 
 ## Jornada e estados
 
@@ -18,7 +18,7 @@ stateDiagram-v2
 - Escolher “Começar trilha” pode selecionar a matrícula ativa, ainda sem `started_at`. O início efetivo para indicadores só ocorre quando a API calcula uma sequência válida de simulação.
 - Falha de configuração da API real (HTTP 400) não inicia progresso. Uma execução que demonstra erro de negócio, como 503 didático, é uma sequência válida e pode liberar avaliação.
 - Etapa seguinte exige aprovação de todas as anteriores obrigatórias. Estado “concluída” e melhor nota nunca regridem por repetir ou errar uma nova tentativa.
-- O módulo conclui quando todas as suas aulas obrigatórias foram visualizadas e aprovadas. Não há projeto final escondido na contagem.
+- O módulo conclui quando todas as suas aulas obrigatórias foram visualizadas e aprovadas. O projeto final é uma conquista à parte e não entra na contagem.
 
 A página `/meu-aprendizado` mostra trilha ativa, etapas, bloqueios, melhor nota, percentual e “Continuar de onde parei”. O botão abre a primeira etapa ainda não concluída disponível da trilha ativa; não restaura frame/posição da animação. As conclusões/notas são por conta, independentes do dispositivo.
 
@@ -61,6 +61,8 @@ Todos exigem conta confirmada LEARNER/ADMIN. POST exige CSRF, origem e JSON. JWT
 | Método e rota | Corpo / resposta |
 | --- | --- |
 | GET `/api/learning` | Módulos, estado, versões, etapas, progresso próprio e continuação |
+| GET `/api/learning/character` | `character` salvo ou nulo e `suggestion`, sorteada entre os menos usados; não grava |
+| POST `/api/learning/character` | `{characterId}`, um dos dez do catálogo; guarda ou troca sem alterar progresso. ADMIN não grava |
 | POST `/api/learning/modules/{id}/activate` | `{confirmSwitch, expectedActiveEnrollmentId}`; resumo atualizado |
 | GET `/api/learning/lessons/{id}` | Aula, liberação do quiz, conclusão/melhor nota e questões públicas |
 | POST `/api/learning/runs/{run}/steps` | `{index, stepId}`; estado atualizado da aula |
@@ -86,12 +88,24 @@ O BFF não ganha acesso direto a essas tabelas; tudo passa pelo Spring. V2 não 
 
 Publicar nova versão não muda a matrícula já existente. Concluintes mantêm sua versão e percentual; aulas novas aparecem como conteúdo adicional, sem retirar conquista. Alunos novos recebem a versão publicada atual. O histórico antigo de quiz permanece vinculado ao snapshot da época. Versionar a trilha não congela automaticamente imagens/código de renderização das cenas: manter compatibilidade de rotas/IDs e conteúdo ao evoluir.
 
+## Projeto final de Backend
+
+Tabelas da V5: `case_definitions` (conteúdo por versão), `case_progress` (início e conclusão), `case_stages` (rodada, chances, pausa e conclusão) e `case_answers` (respostas, com `requestId` para repetição segura). Nada é gravado em `learning_progress`.
+
+| Rota | Função |
+| --- | --- |
+| `GET /api/learning/cases/backend` | Situação, desafio atual sem gabarito, chances, pausa e código montado |
+| `POST /api/learning/cases/backend/start` | Inicia o projeto |
+| `POST /api/learning/cases/backend/answers` | Corrige uma resposta e devolve consequência, dica ou explicação |
+
+Erros de regra usam `403` (aulas pendentes) e `409` (pausa, desafio fora de ordem, rodada alterada ou alternativa já testada). A alternativa é enviada pela posição exibida, que muda a cada rodada.
+
 ## Verificação e limites de entrega
 
 Testes PostgreSQL verificam bloqueio, dono do run, recibos, correção/idempotência, melhor nota, conclusão das dez aulas, troca e modo ADMIN. Chromium cobre execução pelo player, quiz, persistência, retorno e outro contexto de navegador. Testes de animação/contratos continuam disponíveis.
 
-Ainda fora: MFA/dashboard administrativo, gestão de turmas, instituições, certificados, projeto final e publicação efetiva na VPS. Não há novo sistema de assinaturas ou cobrança nesta etapa.
+Ainda fora: gestão de turmas, instituições, certificados e publicação efetiva na VPS. Não há novo sistema de assinaturas ou cobrança nesta etapa.
 
 O build de produção utiliza Webpack, assim como o desenvolvimento, para evitar a espera excessiva de I/O observada com Turbopack neste ambiente. O teste PostgreSQL usa `initdb --no-sync` apenas no diretório temporário que será removido; ele verifica transações/regras e não ensaia recuperação após queda da máquina. As configurações do banco de produção não são alteradas.
 
-Resultado desta entrega: 50 testes gerais Java + 21 testes únicos PostgreSQL, 27 testes Node, build de produção Webpack e fluxo Chromium passaram. Versão antiga concluída, conteúdo adicional, troca concorrente e contrato Swagger foram verificados. A migração da instalação do usuário não foi executada nesta sessão; será aplicada ao atualizar o backend com sua configuração real.
+Resultado da entrega em 19/12/2026: 50 testes gerais Java + 21 testes únicos PostgreSQL, 27 testes Node, build de produção Webpack e fluxo Chromium passaram. Versão antiga concluída, conteúdo adicional, troca concorrente e contrato Swagger foram verificados. Em 23/12/2026, os testes Java e PostgreSQL passaram novamente, assim como 30 testes Node e o build; a jornada Chromium foi repetida com sucesso após o segundo fator administrativo. A migração V2 é aplicada na inicialização do backend, e os logs da instalação local do grupo já indicam o schema na versão 2.

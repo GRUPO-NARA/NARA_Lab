@@ -20,6 +20,13 @@ A marca geométrica aprovada está em `frontend/public/brand/nara-lab-new.png`, 
 - Visitantes podem conhecer as fases e recebem convite de login. Falha ao consultar progresso não libera acesso e permite tentar novamente. Administradores exploram conforme o modo retornado pelo servidor, sem métricas fictícias.
 - Apenas os números e pequenos ícones de estado permanecem visíveis. Hover e foco revelam o nome/status em um tooltip e elevam discretamente o marcador, sem caixa ou fundo amarelo sobre a construção. Clique, toque, Enter ou Espaço selecionam a fase e revelam o painel (oculto inicialmente) com a ação de abrir/revisar ou conferir pré-requisitos. Os botões mantêm a ordem pedagógica no teclado.
 - No celular, o cenário conserva proporções e permite rolagem horizontal dentro do quadro. A opção Lista oferece os mesmos dez destinos sem depender de hover. O restante da página não exige rolagem horizontal. O mapa entra com fade-in de um segundo. `prefers-reduced-motion` remove transições e o fade-in. No toque, o nome da fase selecionada permanece visível.
-- O personagem percorrendo as casas permanece como sugestão visual, ainda não implementada. Não há projeto final nesta entrega.
+- O personagem percorrendo as casas permanece como sugestão visual, ainda não implementada.
+## Projeto final de Backend
+
+`/modulos/backend/projeto-final` tem duas abas de mesmo peso, **Desafio** e **Mapa**, que continuam no topo durante a rolagem em qualquer tela.
+
+- **Desafio:** cena do estágio, placa, fala e status HTTP ao lado da pergunta; no celular, a cena vem antes e “Executar solução” fica fixo embaixo. O resultado também aparece em texto.
+- **Mapa:** camadas em `frontend/public/scenarios/case/` posicionadas em porcentagem. A ala recém-concluída é erguida com animação. No celular, abre aproximado na ala atual e “Ver mapa inteiro” mostra o prédio todo.
+- Ordenar funciona por arraste ou pelos botões ↑ e ↓. Com `prefers-reduced-motion`, não há animações.
 
 Validação do mapa: `npm run build` em `frontend/` e os 30 testes de `node --test frontend/tests/*.test.mjs` passaram. `scripts/test-backend-map-browser.mjs` verifica no Chromium visitante sem redirecionamento automático, progresso concluído/bloqueado, ação de revisão, teclado/hover, lista e rolagem em 1440/768/390/320 px, falha/retry, preview de administrador e movimento reduzido. O teste intercepta o resumo com fixtures; não altera contas reais e não substitui os testes de integração do aprendizado. Após o build, executar da raiz com `PLAYWRIGHT_MODULE` apontando para uma instalação de Playwright (ou `@playwright/test` disponível).

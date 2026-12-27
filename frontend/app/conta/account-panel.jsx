@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { loginDestination, isAdmin } from '../lib/access-policy.mjs';
 
-const titles = { login: 'Entrar na plataforma', register: 'Criar sua conta', verify: 'Confirmar e-mail', forgot: 'Recuperar acesso', reset: 'Definir nova senha', change: 'Alterar senha' };
+const titles = { login: 'Entrar na plataforma', register: 'Criar sua conta', verify: 'Confirmar e-mail', forgot: 'Recuperar acesso', reset: 'Definir nova senha', change: 'Alterar senha', admin: 'Confirmar acesso administrativo' };
 const passwordHint = 'De 8 a 128 caracteres, com letras, números e um símbolo.';
 
 /** Formulários acessíveis; nenhuma credencial é persistida no armazenamento do navegador. */
@@ -40,12 +40,13 @@ export default function AccountPanel({ next }) {
   async function submit(event) {
     event.preventDefault(); const form = event.currentTarget;
     const body = Object.fromEntries(new FormData(form));
-    const actions = { login: 'login', register: 'register', verify: 'verify-email', forgot: 'forgot-password', reset: 'reset-password', change: 'change-password' };
+    const actions = { login: 'login', register: 'register', verify: 'verify-email', forgot: 'forgot-password', reset: 'reset-password', change: 'change-password', admin: 'verify-admin-login' };
     setBusy(true); setFeedback(null);
     try {
       const data = await send(actions[mode], body);
       form.reset();
-      if (mode === 'login') { window.location.assign(loginDestination(data.user, next)); return; }
+      if (data.mfaRequired) { setMode('admin'); return; }
+      if (mode === 'login' || mode === 'admin') { window.location.assign(loginDestination(data.user, next)); return; }
       else {
         if (mode === 'register') setMode('verify');
         if (mode === 'forgot') setMode('reset');
@@ -58,6 +59,12 @@ export default function AccountPanel({ next }) {
   async function signOut(all) {
     setBusy(true); setFeedback(null);
     try { const data = await send(all ? 'logout-all' : 'logout', {}); setUser(null); setMode('login'); setFeedback({ message: data.message }); }
+    catch (error) { setFeedback({ error: true, message: error.message }); }
+    finally { setBusy(false); }
+  }
+  async function resendAdmin() {
+    setBusy(true); setFeedback(null);
+    try { const data = await send('resend-admin-code', {}); setFeedback({ message: data.message }); }
     catch (error) { setFeedback({ error: true, message: error.message }); }
     finally { setBusy(false); }
   }
@@ -80,19 +87,20 @@ export default function AccountPanel({ next }) {
         <button className="account-link" disabled={busy} onClick={() => signOut(true)}>Sair de todos os dispositivos</button>
       </> : <>
         <span className="account-kicker">APRENDA NO SEU RITMO</span><h2>{titles[mode]}</h2>
-        {['verify', 'reset'].includes(mode) ? <p>Digite o código de seis dígitos enviado ao seu e-mail. Ele vale por dez minutos.</p> : null}
+        {['verify', 'reset', 'admin'].includes(mode) ? <p>Digite o código de seis dígitos enviado ao seu e-mail. Ele vale por dez minutos.</p> : null}
         <form key={mode} onSubmit={submit}>
           <fieldset disabled={busy}>
             {mode === 'register' ? <label>Nome<input name="name" autoComplete="name" required maxLength={120} /></label> : null}
-            {mode !== 'change' ? <label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254} /></label> : null}
-            {['verify', 'reset'].includes(mode) ? <label>Código de confirmação<input name="code" inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} /></label> : null}
+            {!['change', 'admin'].includes(mode) ? <label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={254} /></label> : null}
+            {['verify', 'reset', 'admin'].includes(mode) ? <label>Código de confirmação<input name="code" inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} /></label> : null}
             {mode === 'change' ? <label>Senha atual<input name="currentPassword" type="password" autoComplete="current-password" required maxLength={128} /></label> : null}
             {['login', 'register', 'reset', 'change'].includes(mode) ? <label>{mode === 'login' ? 'Senha' : 'Nova senha'}
               <input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'login' ? 1 : 8} maxLength={128} aria-describedby={mode !== 'login' ? 'password-hint' : undefined} />
             </label> : null}
             {['register', 'reset', 'change'].includes(mode) ? <small id="password-hint">{passwordHint}</small> : null}
-            <button className="account-primary" type="submit">{busy ? 'Aguarde…' : { login: 'Entrar', register: 'Criar conta', verify: 'Confirmar e-mail', forgot: 'Enviar código', reset: 'Salvar nova senha', change: 'Alterar senha e sair' }[mode]}</button>
+            <button className="account-primary" type="submit">{busy ? 'Aguarde…' : { login: 'Entrar', register: 'Criar conta', verify: 'Confirmar e-mail', forgot: 'Enviar código', reset: 'Salvar nova senha', change: 'Alterar senha e sair', admin: 'Confirmar acesso' }[mode]}</button>
             {mode === 'verify' ? <button type="button" className="account-link" onClick={resend}>Reenviar código</button> : null}
+            {mode === 'admin' ? <button type="button" className="account-link" onClick={resendAdmin}>Reenviar código</button> : null}
           </fieldset>
         </form>
         <div className="account-actions">

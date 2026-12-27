@@ -1,0 +1,1147 @@
+{
+  "id": "backend",
+  "version": 1,
+  "module": "backend",
+  "title": "Central de Seleção do NARA",
+  "attempts": 3,
+  "pauseMinutes": 15,
+  "story": [
+    "O NARA abriu 20 vagas para o nivelamento. As inscrições chegam por mensagem, há nomes repetidos e ninguém sabe quantas vagas restam.",
+    "Você foi chamado para construir a API que vai organizar tudo. Hoje, a Central de Seleção é só um terreno. Cada parte da API que você resolver ergue uma ala do prédio."
+  ],
+  "stages": [
+    {
+      "id": "abrir-as-portas",
+      "position": 1,
+      "title": "Abrir as portas",
+      "intro": "O terreno está vazio. Antes das regras, a API precisa existir e responder.",
+      "done": "A portaria está de pé: a API inicia e responde à primeira visita.",
+      "lessons": [
+        "backend-api",
+        "backend-boot"
+      ],
+      "challenges": [
+        {
+          "id": "1.1",
+          "type": "choice",
+          "lesson": "backend-boot",
+          "question": "Qual é o primeiro passo para colocar a API no ar?",
+          "start": {
+            "sign": "FECHADO",
+            "say": "A porta não abre. A API já está no ar?"
+          },
+          "options": [
+            {
+              "code": "@SpringBootApplication\npublic class SelecaoApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(SelecaoApplication.class, args);\n    }\n}",
+              "correct": true,
+              "outcome": "O servidor acende e a porta abre.",
+              "scene": {
+                "sign": "ABERTO",
+                "say": "A porta abriu!"
+              }
+            },
+            {
+              "code": "public class SelecaoApplication {\n    public static void main(String[] args) {\n        System.out.println(\"API no ar!\");\n    }\n}",
+              "outcome": "Aparece “API no ar!” na tela, mas a porta continua fechada. O programa só escreveu uma frase e terminou.",
+              "scene": {
+                "sign": "FECHADO",
+                "say": "Diz “API no ar!”, mas não abre."
+              }
+            },
+            {
+              "code": "@SpringBootApplication\npublic class SelecaoApplication {\n    public static void main(String[] args) {\n    }\n}",
+              "outcome": "A placa foi instalada e nada acendeu. A anotação configura, mas ninguém mandou o Spring iniciar.",
+              "scene": {
+                "sign": "FECHADO",
+                "say": "Tem placa, mas está tudo apagado."
+              }
+            }
+          ],
+          "hint": "Escrever que a API está no ar é diferente de iniciá-la. Qual código entrega o controle ao Spring?",
+          "explanation": "SpringApplication.run inicia o Spring, que prepara a aplicação e fica aguardando requisições.",
+          "pieces": [
+            {
+              "file": "SelecaoApplication.java",
+              "layer": "Inicialização",
+              "code": "@SpringBootApplication\npublic class SelecaoApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(SelecaoApplication.class, args);\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "type": "choice",
+          "lesson": "backend-api",
+          "question": "Um visitante quer consultar as turmas. Como responder a GET /turmas?",
+          "start": {
+            "sign": "GET /turmas",
+            "say": "Quais turmas estão abertas?"
+          },
+          "options": [
+            {
+              "code": "@RestController\nclass TurmaController {\n    @GetMapping(\"/turmas\")\n    List<String> listar() { return List.of(\"Nivelamento 2027.1\"); }\n}",
+              "correct": true,
+              "outcome": "O visitante pergunta no balcão e recebe 200 com a turma.",
+              "scene": {
+                "sign": "GET /turmas",
+                "say": "Achei: Nivelamento 2027.1!",
+                "status": "200"
+              }
+            },
+            {
+              "code": "class TurmaController {\n    @GetMapping(\"/turmas\")\n    List<String> listar() { return List.of(\"Nivelamento 2027.1\"); }\n}",
+              "outcome": "Não há atendente no balcão: 404. Sem @RestController, o Spring não sabe que a classe atende requisições.",
+              "scene": {
+                "sign": "GET /turmas",
+                "say": "Não tem ninguém aqui…",
+                "status": "404"
+              }
+            },
+            {
+              "code": "@RestController\nclass TurmaController {\n    @PostMapping(\"/turmas\")\n    List<String> listar() { return List.of(\"Nivelamento 2027.1\"); }\n}",
+              "outcome": "O atendente recusa: 405, método não permitido. A rota existe, mas só aceita POST, e o visitante queria consultar.",
+              "scene": {
+                "sign": "SÓ POST",
+                "say": "Eu só queria consultar.",
+                "status": "405"
+              }
+            }
+          ],
+          "hint": "Confira duas coisas: quem apresenta a classe ao Spring e qual método HTTP serve para consultar.",
+          "explanation": "@RestController apresenta a classe ao Spring, e @GetMapping liga o método à consulta em /turmas.",
+          "pieces": [
+            {
+              "file": "TurmaController.java",
+              "layer": "Controller",
+              "code": "@RestController\nclass TurmaController {\n    @GetMapping(\"/turmas\")\n    List<String> listar() { return List.of(\"Nivelamento 2027.1\"); }\n}"
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "type": "order",
+          "lesson": "backend-boot",
+          "question": "O que acontece ao iniciar a API e receber a primeira visita? Coloque na ordem.",
+          "start": {
+            "sign": "INICIANDO…",
+            "say": "Já posso entrar?"
+          },
+          "success": {
+            "outcome": "A casa ficou pronta na ordem certa, e o visitante foi atendido.",
+            "scene": {
+              "sign": "ABERTO",
+              "say": "Fui atendido na hora!",
+              "status": "200"
+            }
+          },
+          "items": [
+            {
+              "text": "SpringApplication.run inicia a aplicação."
+            },
+            {
+              "text": "O Spring cria o TurmaService.",
+              "early": "O TurmaService não pode surgir agora: o Spring ainda nem foi iniciado."
+            },
+            {
+              "text": "O Spring entrega o TurmaService ao construtor do TurmaController.",
+              "early": "O balcão tentou receber o TurmaService, mas ele ainda não foi criado."
+            },
+            {
+              "text": "O servidor fica pronto para receber requisições.",
+              "early": "A porta abriu com a casa incompleta: ainda faltava preparar quem atende."
+            },
+            {
+              "text": "Um visitante faz GET /turmas e recebe a resposta.",
+              "early": "O visitante bateu em uma porta fechada: o servidor ainda não estava pronto."
+            }
+          ],
+          "failScene": {
+            "sign": "AGUARDE",
+            "say": "Cheguei e ninguém estava pronto."
+          },
+          "hint": "Ninguém pode receber algo que ainda não foi criado, e o visitante só é atendido com a casa pronta.",
+          "explanation": "O Spring cria primeiro o que os outros precisam, conecta tudo pelo construtor e só então atende.",
+          "pieces": [
+            {
+              "file": "TurmaController.java",
+              "layer": "Controller",
+              "code": "@RestController\nclass TurmaController {\n    private final TurmaService service;\n\n    TurmaController(TurmaService service) {\n        this.service = service;\n    }\n\n    @GetMapping(\"/turmas\")\n    List<String> listar() { return service.listar(); }\n}"
+            },
+            {
+              "file": "TurmaService.java",
+              "layer": "Service",
+              "code": "@Service\nclass TurmaService {\n    List<String> listar() { return List.of(\"Nivelamento 2027.1\"); }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "organizar-as-turmas",
+      "position": 2,
+      "title": "Organizar as turmas",
+      "intro": "A API responde, mas as turmas estão escritas à mão no código. Elas precisam ser guardadas e administradas.",
+      "done": "O arquivo está organizado: as turmas são guardadas, consultadas e corrigidas.",
+      "lessons": [
+        "backend-products",
+        "backend-crud",
+        "backend-jpa"
+      ],
+      "challenges": [
+        {
+          "id": "2.1",
+          "type": "choice",
+          "lesson": "backend-jpa",
+          "question": "Qual classe pode virar uma tabela no banco?",
+          "start": {
+            "sign": "ARQUIVO",
+            "say": "Onde guardo as turmas?"
+          },
+          "options": [
+            {
+              "code": "@Entity\nclass Turma {\n    @Id @GeneratedValue\n    Long id;\n    String nome;\n    int vagas;\n}",
+              "correct": true,
+              "outcome": "O arquivo ganha a gaveta “Turma”, e cada ficha recebe um número.",
+              "scene": {
+                "sign": "TURMA Nº 1",
+                "say": "Agora cada ficha tem um número."
+              }
+            },
+            {
+              "code": "class Turma {\n    @Id @GeneratedValue\n    Long id;\n    String nome;\n    int vagas;\n}",
+              "outcome": "A aplicação não inicia: “Not a managed type: class Turma”. Falta dizer ao JPA que a classe é uma entidade.",
+              "scene": {
+                "sign": "NÃO INICIOU",
+                "say": "O arquivo não reconhece “Turma”."
+              }
+            },
+            {
+              "code": "@Entity\nclass Turma {\n    Long id;\n    String nome;\n    int vagas;\n}",
+              "outcome": "A aplicação não inicia: “Entity Turma has no identifier”. Sem identificador, não há como distinguir uma ficha da outra.",
+              "scene": {
+                "sign": "NÃO INICIOU",
+                "say": "Qual destas fichas é qual?"
+              }
+            }
+          ],
+          "hint": "O JPA precisa de duas informações: que a classe é uma entidade e qual campo identifica cada registro.",
+          "explanation": "@Entity liga a classe a uma tabela, e @Id marca o número que identifica cada registro.",
+          "pieces": [
+            {
+              "file": "Turma.java",
+              "layer": "Entity",
+              "code": "@Entity\nclass Turma {\n    @Id @GeneratedValue\n    private Long id;\n    private String nome;\n    private int vagas;\n    private int ocupadas;\n\n    protected Turma() {} // usado pelo JPA\n\n    Turma(String nome, int vagas) {\n        this.nome = nome;\n        this.vagas = vagas;\n    }\n\n    boolean semVagas() { return ocupadas >= vagas; }\n    void ocuparVaga() { ocupadas++; }\n    void liberarVaga() { ocupadas--; }\n\n    Long getId() { return id; }\n    String getNome() { return nome; }\n    int getVagas() { return vagas; }\n    int getOcupadas() { return ocupadas; }\n    void setNome(String nome) { this.nome = nome; }\n    void setVagas(int vagas) { this.vagas = vagas; }\n}"
+            },
+            {
+              "file": "TurmaRepository.java",
+              "layer": "Repository",
+              "code": "interface TurmaRepository extends JpaRepository<Turma, Long> {}"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "type": "choice",
+          "lesson": "backend-products",
+          "question": "Chegou um pedido de turma com -5 vagas. Onde conferir isso?",
+          "start": {
+            "sign": "PEDIDO: -5 VAGAS",
+            "say": "Quero abrir esta turma."
+          },
+          "options": [
+            {
+              "code": "public Turma criar(DadosTurma dados) {\n    if (dados.vagas() < 1) throw new VagasInvalidasException();\n    return turmas.save(new Turma(dados.nome(), dados.vagas()));\n}",
+              "correct": true,
+              "outcome": "O pedido com -5 vagas é devolvido, e o mural continua limpo.",
+              "scene": {
+                "sign": "MURAL LIMPO",
+                "say": "Devolvido: corrija as vagas."
+              }
+            },
+            {
+              "code": "public Turma criar(DadosTurma dados) {\n    Turma turma = turmas.save(new Turma(dados.nome(), dados.vagas()));\n    if (dados.vagas() < 1) throw new VagasInvalidasException();\n    return turma;\n}",
+              "outcome": "O erro aparece, mas a ficha com -5 vagas já está no arquivo. Conferir depois de salvar é tarde.",
+              "scene": {
+                "sign": "TURMA: -5 VAGAS",
+                "say": "Deu erro, mas ela está no mural!"
+              }
+            },
+            {
+              "code": "public Turma criar(DadosTurma dados) {\n    if (dados.vagas() < 1) throw new VagasInvalidasException();\n    return new Turma(dados.nome(), dados.vagas());\n}",
+              "outcome": "O pedido inválido é recusado, mas nem as turmas corretas ficam guardadas: elas somem na próxima consulta. Criar o objeto não é salvar.",
+              "scene": {
+                "sign": "ARQUIVO VAZIO",
+                "say": "Cadastrei uma turma certa e ela sumiu."
+              }
+            }
+          ],
+          "hint": "Siga a ficha até o arquivo. Em que momento ela é conferida e em que momento é guardada?",
+          "explanation": "A regra fica no Service e vem antes do save: dado inválido nunca chega ao banco.",
+          "pieces": [
+            {
+              "file": "DadosTurma.java",
+              "layer": "DTO",
+              "code": "record DadosTurma(String nome, int vagas) {}"
+            },
+            {
+              "file": "TurmaService.java",
+              "layer": "Service",
+              "code": "@Service\nclass TurmaService {\n    private final TurmaRepository turmas;\n\n    TurmaService(TurmaRepository turmas) {\n        this.turmas = turmas;\n    }\n\n    public List<Turma> listar() { return turmas.findAll(); }\n\n    public Turma buscar(Long id) {\n        return turmas.findById(id)\n            .orElseThrow(() -> new NaoEncontradoException(\"Turma não encontrada\"));\n    }\n\n    public Turma criar(DadosTurma dados) {\n        if (dados.vagas() < 1) throw new VagasInvalidasException();\n        return turmas.save(new Turma(dados.nome(), dados.vagas()));\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "2.3",
+          "type": "match",
+          "lesson": "backend-crud",
+          "question": "Qual requisição faz cada tarefa?",
+          "start": {
+            "sign": "4 TAREFAS",
+            "say": "Preciso organizar o mural."
+          },
+          "success": {
+            "outcome": "Cada pedido chegou à gaveta certa.",
+            "scene": {
+              "sign": "MURAL EM DIA",
+              "say": "Tudo no lugar!",
+              "status": "200"
+            }
+          },
+          "pairs": [
+            {
+              "left": "Abrir uma turma nova",
+              "right": "POST /turmas",
+              "wrong": "O arquivista fez outra coisa, e a turma nova não foi aberta."
+            },
+            {
+              "left": "Ver os dados da turma 1",
+              "right": "GET /turmas/1",
+              "wrong": "Era só para olhar a ficha, mas o arquivista fez outra coisa com ela."
+            },
+            {
+              "left": "Corrigir os dados da turma 1",
+              "right": "PUT /turmas/1",
+              "wrong": "A ficha da turma 1 continua com os dados antigos."
+            },
+            {
+              "left": "Remover a turma 1",
+              "right": "DELETE /turmas/1",
+              "wrong": "A turma 1 continua no mural."
+            }
+          ],
+          "failScene": {
+            "sign": "PEDIDO TROCADO",
+            "say": "Não foi isso que eu pedi."
+          },
+          "hint": "Só uma tarefa cria algo que ainda não tem número. As outras precisam dizer qual turma.",
+          "explanation": "O método diz a ação, e o número na URL diz qual turma. Ao criar, o número ainda não existe.",
+          "pieces": [
+            {
+              "file": "TurmaResposta.java",
+              "layer": "DTO",
+              "code": "record TurmaResposta(Long id, String nome, int vagasLivres) {\n    static TurmaResposta de(Turma turma) {\n        return new TurmaResposta(turma.getId(), turma.getNome(), turma.getVagas() - turma.getOcupadas());\n    }\n}"
+            },
+            {
+              "file": "TurmaController.java",
+              "layer": "Controller",
+              "code": "@RestController\n@RequestMapping(\"/turmas\")\nclass TurmaController {\n    private final TurmaService service;\n\n    TurmaController(TurmaService service) {\n        this.service = service;\n    }\n\n    @GetMapping\n    List<TurmaResposta> listar() {\n        return service.listar().stream().map(TurmaResposta::de).toList();\n    }\n\n    @GetMapping(\"/{id}\")\n    TurmaResposta buscar(@PathVariable Long id) {\n        return TurmaResposta.de(service.buscar(id));\n    }\n\n    @PostMapping\n    @ResponseStatus(HttpStatus.CREATED)\n    TurmaResposta criar(@RequestBody DadosTurma dados) {\n        return TurmaResposta.de(service.criar(dados));\n    }\n\n    @PutMapping(\"/{id}\")\n    TurmaResposta editar(@PathVariable Long id, @RequestBody DadosTurma dados) {\n        return TurmaResposta.de(service.editar(id, dados));\n    }\n\n    @DeleteMapping(\"/{id}\")\n    @ResponseStatus(HttpStatus.NO_CONTENT)\n    void remover(@PathVariable Long id) { service.remover(id); }\n}"
+            }
+          ]
+        },
+        {
+          "id": "2.4",
+          "type": "line",
+          "lesson": "backend-crud",
+          "question": "Corrigiram a turma 1, e o mural passou a mostrar duas. Qual linha causou isso?",
+          "start": {
+            "sign": "2 TURMAS",
+            "say": "Eu só corrigi o nome!"
+          },
+          "success": {
+            "outcome": "Isso mesmo: a linha 3 cria outra turma e nunca usa o id.",
+            "scene": {
+              "sign": "1 TURMA",
+              "say": "Agora corrigiu a ficha certa."
+            }
+          },
+          "lines": [
+            "@Transactional",
+            "public Turma editar(Long id, DadosTurma dados) {",
+            "    Turma turma = new Turma();",
+            "    turma.setNome(dados.nome());",
+            "    turma.setVagas(dados.vagas());",
+            "    return turmas.save(turma);",
+            "}"
+          ],
+          "answer": 3,
+          "notes": {
+            "4": "Este valor está certo, mas está indo para a ficha errada.",
+            "5": "Este valor está certo, mas está indo para a ficha errada.",
+            "6": "Salvar é necessário. O problema é qual ficha chegou até aqui."
+          },
+          "otherLine": "Esta linha define o método ou a transação. Ela não cria a ficha repetida.",
+          "failScene": {
+            "sign": "2 TURMAS",
+            "say": "Ainda aparecem duas."
+          },
+          "hint": "O método recebe um id. Procure onde ele é usado.",
+          "explanation": "Para corrigir, é preciso buscar a ficha que já existe: Turma turma = buscar(id);",
+          "pieces": [
+            {
+              "file": "TurmaService.java",
+              "layer": "Service",
+              "code": "@Service\nclass TurmaService {\n    private final TurmaRepository turmas;\n\n    TurmaService(TurmaRepository turmas) {\n        this.turmas = turmas;\n    }\n\n    public List<Turma> listar() { return turmas.findAll(); }\n\n    public Turma buscar(Long id) {\n        return turmas.findById(id)\n            .orElseThrow(() -> new NaoEncontradoException(\"Turma não encontrada\"));\n    }\n\n    public Turma criar(DadosTurma dados) {\n        if (dados.vagas() < 1) throw new VagasInvalidasException();\n        return turmas.save(new Turma(dados.nome(), dados.vagas()));\n    }\n\n    @Transactional\n    public Turma editar(Long id, DadosTurma dados) {\n        Turma turma = buscar(id);\n        // Não pode haver menos vagas do que pessoas já aprovadas.\n        if (dados.vagas() < Math.max(1, turma.getOcupadas())) throw new VagasInvalidasException();\n        turma.setNome(dados.nome());\n        turma.setVagas(dados.vagas());\n        return turmas.save(turma);\n    }\n\n    public void remover(Long id) { turmas.delete(buscar(id)); }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receber-inscricoes",
+      "position": 3,
+      "title": "Receber inscrições",
+      "intro": "As turmas estão no mural e a fila começou. A API precisa aceitar só dados corretos e ligar cada pessoa a uma turma.",
+      "done": "O balcão funciona: só entram fichas corretas, ligadas a uma turma real.",
+      "lessons": [
+        "backend-dto",
+        "backend-validation",
+        "backend-relationships"
+      ],
+      "challenges": [
+        {
+          "id": "3.1",
+          "type": "choice",
+          "lesson": "backend-dto",
+          "question": "Que dados o candidato pode enviar na inscrição?",
+          "start": {
+            "sign": "INSCRIÇÕES",
+            "say": "O que preciso preencher?"
+          },
+          "options": [
+            {
+              "code": "record NovaInscricao(\n    @NotBlank String nome,\n    @NotBlank @Email String email,\n    @NotNull Long turmaId) {}",
+              "correct": true,
+              "outcome": "A ficha tem só o que o candidato deve informar.",
+              "scene": {
+                "sign": "FICHA CERTA",
+                "say": "Nome, e-mail e turma. Pronto!"
+              }
+            },
+            {
+              "code": "record NovaInscricao(\n    @NotBlank String nome,\n    @NotBlank @Email String email,\n    @NotNull Long turmaId,\n    String situacao) {}",
+              "outcome": "Um candidato envia “situacao: APROVADA”. A situação é decisão do avaliador e não pode vir na ficha.",
+              "scene": {
+                "sign": "SITUAÇÃO: ?",
+                "say": "Vou me marcar como aprovado…"
+              }
+            },
+            {
+              "code": "record NovaInscricao(\n    @NotBlank String nome,\n    @NotBlank @Email String email) {}",
+              "outcome": "A ficha chega, mas ninguém sabe para qual turma.",
+              "scene": {
+                "sign": "TURMA: ?",
+                "say": "Em qual turma eu entrei?"
+              }
+            }
+          ],
+          "hint": "Separe o que o candidato informa do que o NARA decide.",
+          "explanation": "O DTO de entrada tem só o que o candidato informa. @Email confere o formato do e-mail, e @NotNull exige que o campo venha preenchido.",
+          "pieces": [
+            {
+              "file": "NovaInscricao.java",
+              "layer": "DTO",
+              "code": "record NovaInscricao(\n    @NotBlank String nome,\n    @NotBlank @Email String email,\n    @NotNull Long turmaId) {}"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "type": "choice",
+          "lesson": "backend-validation",
+          "question": "A ficha chegou em JSON com o e-mail “ana”. Como conferir os dados antes de usá-los?",
+          "start": {
+            "sign": "E-MAIL: “ana”",
+            "say": "Minha ficha está certa?"
+          },
+          "options": [
+            {
+              "code": "criar(@Valid @RequestBody NovaInscricao dados)",
+              "correct": true,
+              "outcome": "“ana” no lugar do e-mail volta com 400, e a fila segue.",
+              "scene": {
+                "sign": "CORRIJA O E-MAIL",
+                "say": "Ah, faltou o endereço completo.",
+                "status": "400"
+              }
+            },
+            {
+              "code": "criar(@RequestBody NovaInscricao dados)",
+              "outcome": "“ana” foi aceito como e-mail. As regras estão escritas na ficha, mas ninguém mandou conferi-las.",
+              "scene": {
+                "sign": "E-MAIL: “ana”",
+                "say": "Passou! Mas como vão me avisar?",
+                "status": "201"
+              }
+            },
+            {
+              "code": "criar(@Valid NovaInscricao dados)",
+              "outcome": "Até a ficha correta volta com 400. Sem @RequestBody, o JSON não é lido e os campos chegam vazios.",
+              "scene": {
+                "sign": "CAMPOS VAZIOS",
+                "say": "Mas eu preenchi tudo!",
+                "status": "400"
+              }
+            }
+          ],
+          "hint": "São duas tarefas: ler o corpo da requisição e conferir as regras.",
+          "explanation": "@RequestBody lê o JSON, e @Valid confere as regras escritas no DTO.",
+          "pieces": [
+            {
+              "file": "InscricaoController.java",
+              "layer": "Controller",
+              "code": "@RestController\n@RequestMapping(\"/inscricoes\")\nclass InscricaoController {\n    private final InscricaoService service;\n    private final AprovacaoService aprovacao;\n\n    InscricaoController(InscricaoService service, AprovacaoService aprovacao) {\n        this.service = service;\n        this.aprovacao = aprovacao;\n    }\n\n    @PostMapping\n    @ResponseStatus(HttpStatus.CREATED)\n    InscricaoResposta criar(@Valid @RequestBody NovaInscricao dados, Authentication login) {\n        return service.inscrever(dados, login.getName());\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "type": "choice",
+          "lesson": "backend-relationships",
+          "question": "Uma turma tem muitos inscritos. Como ligar a inscrição à turma?",
+          "start": {
+            "sign": "TURMA 2027.1",
+            "say": "Somos dois para a mesma turma."
+          },
+          "options": [
+            {
+              "code": "@ManyToOne\n@JoinColumn(name = \"turma_id\")\nprivate Turma turma;",
+              "correct": true,
+              "outcome": "Várias fichas apontam para a mesma turma.",
+              "scene": {
+                "sign": "2 INSCRITOS",
+                "say": "Entramos na mesma turma!"
+              }
+            },
+            {
+              "code": "@OneToOne\n@JoinColumn(name = \"turma_id\")\nprivate Turma turma;",
+              "outcome": "A primeira pessoa se inscreve, e a segunda é recusada pelo banco. “Um para um” permite só uma inscrição por turma.",
+              "scene": {
+                "sign": "SÓ 1 INSCRITO",
+                "say": "Por que fui recusado?"
+              }
+            },
+            {
+              "code": "private String turma;",
+              "outcome": "Surgem “2027.1”, “2027-1” e “turma que não existe”. Um texto livre não garante ligação com uma turma real.",
+              "scene": {
+                "sign": "“2027-1”?",
+                "say": "Escrevi diferente. É a mesma turma?"
+              }
+            }
+          ],
+          "hint": "Leia em voz alta: “muitas inscrições pertencem a uma turma”.",
+          "explanation": "@ManyToOne quer dizer “muitas inscrições, uma turma”. A coluna turma_id guarda essa ligação.",
+          "pieces": [
+            {
+              "file": "Inscricao.java",
+              "layer": "Entity",
+              "code": "@Entity\nclass Inscricao {\n    enum Situacao { PENDENTE, APROVADA, CANCELADA }\n\n    @Id @GeneratedValue\n    private Long id;\n    private String nome;\n    private String email;\n    private String candidato; // conta de quem se inscreveu\n    private String observacaoInterna; // só para a equipe\n    @Enumerated(EnumType.STRING)\n    private Situacao situacao = Situacao.PENDENTE;\n\n    @ManyToOne\n    @JoinColumn(name = \"turma_id\")\n    private Turma turma;\n\n    protected Inscricao() {} // usado pelo JPA\n\n    Inscricao(NovaInscricao dados, Turma turma, String candidato) {\n        this.nome = dados.nome();\n        this.email = dados.email();\n        this.turma = turma;\n        this.candidato = candidato;\n    }\n\n    boolean estaPendente() { return situacao == Situacao.PENDENTE; }\n    boolean estaAprovada() { return situacao == Situacao.APROVADA; }\n    void aprovar() { situacao = Situacao.APROVADA; }\n    void cancelar() { situacao = Situacao.CANCELADA; }\n\n    Long getId() { return id; }\n    String getNome() { return nome; }\n    Turma getTurma() { return turma; }\n    Situacao getSituacao() { return situacao; }\n}"
+            },
+            {
+              "file": "InscricaoRepository.java",
+              "layer": "Repository",
+              "code": "interface InscricaoRepository extends JpaRepository<Inscricao, Long> {\n    boolean existsByTurmaIdAndEmail(Long turmaId, String email);\n    List<Inscricao> findByCandidato(String candidato);\n    Optional<Inscricao> findByIdAndCandidato(Long id, String candidato);\n}"
+            }
+          ]
+        },
+        {
+          "id": "3.4",
+          "type": "order",
+          "lesson": "backend-validation",
+          "question": "Qual é o caminho de uma inscrição válida? Coloque na ordem.",
+          "start": {
+            "sign": "PRÓXIMO!",
+            "say": "Aqui está minha ficha."
+          },
+          "success": {
+            "outcome": "A ficha passou por todas as conferências e foi guardada.",
+            "scene": {
+              "sign": "PENDENTE",
+              "say": "Inscrição recebida!",
+              "status": "201"
+            }
+          },
+          "items": [
+            {
+              "text": "O Controller recebe o JSON e monta o NovaInscricao."
+            },
+            {
+              "text": "@Valid confere os campos.",
+              "early": "Ainda não há ficha montada para conferir."
+            },
+            {
+              "text": "O Service busca a turma e verifica se o e-mail já está inscrito nela.",
+              "early": "Uma ficha com campos inválidos chegou ao Service sem conferência."
+            },
+            {
+              "text": "O Repository salva a inscrição como pendente.",
+              "early": "A ficha foi guardada antes de todas as conferências, e um e-mail repetido entrou no arquivo."
+            },
+            {
+              "text": "A API responde 201 com o DTO de saída.",
+              "early": "A API disse “inscrição criada”, mas ela ainda não estava salva."
+            }
+          ],
+          "failScene": {
+            "sign": "FICHA PERDIDA",
+            "say": "Minha ficha foi para onde?"
+          },
+          "hint": "Dados malformados nem devem chegar ao Service, e nada é guardado antes de todas as conferências.",
+          "explanation": "Primeiro o formato, depois as regras, por último o banco. E-mail repetido na mesma turma recebe 409: conflito com algo que já existe.",
+          "pieces": [
+            {
+              "file": "InscricaoResposta.java",
+              "layer": "DTO",
+              "code": "record InscricaoResposta(Long id, String nome, String turma, String situacao) {\n    static InscricaoResposta de(Inscricao inscricao) {\n        return new InscricaoResposta(inscricao.getId(), inscricao.getNome(),\n            inscricao.getTurma().getNome(), inscricao.getSituacao().name());\n    }\n}"
+            },
+            {
+              "file": "InscricaoService.java",
+              "layer": "Service",
+              "code": "@Service\nclass InscricaoService {\n    private final InscricaoRepository inscricoes;\n    private final TurmaService turmas;\n\n    InscricaoService(InscricaoRepository inscricoes, TurmaService turmas) {\n        this.inscricoes = inscricoes;\n        this.turmas = turmas;\n    }\n\n    @Transactional\n    public InscricaoResposta inscrever(NovaInscricao dados, String candidato) {\n        Turma turma = turmas.buscar(dados.turmaId());\n        if (inscricoes.existsByTurmaIdAndEmail(turma.getId(), dados.email()))\n            throw new EmailRepetidoException();\n        return InscricaoResposta.de(inscricoes.save(new Inscricao(dados, turma, candidato)));\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-ultima-vaga",
+      "position": 4,
+      "title": "A última vaga",
+      "intro": "A placa mostra uma vaga e há dois candidatos. Aprovar muda duas coisas: a vaga e a inscrição.",
+      "done": "A sala de avaliação está pronta: nenhuma vaga some, sobra ou é ocupada duas vezes.",
+      "lessons": [
+        "backend-transactions"
+      ],
+      "challenges": [
+        {
+          "id": "4.1",
+          "type": "choice",
+          "lesson": "backend-transactions",
+          "question": "Resta uma vaga e há dois candidatos. Como aprovar sem passar do limite?",
+          "start": {
+            "sign": "VAGAS 01",
+            "say": "Somos dois. E agora?"
+          },
+          "options": [
+            {
+              "code": "Turma turma = inscricao.getTurma();\nturma.ocuparVaga();\ninscricao.aprovar();",
+              "outcome": "Os dois foram aprovados, e a placa mostra -1.",
+              "scene": {
+                "sign": "VAGAS -1",
+                "say": "Aprovados! Mas cabe todo mundo?",
+                "status": "200"
+              }
+            },
+            {
+              "code": "Turma turma = inscricao.getTurma();\nif (turma.semVagas()) throw new TurmaSemVagasException();\nturma.ocuparVaga();\ninscricao.aprovar();",
+              "correct": true,
+              "outcome": "O primeiro é aprovado. O segundo recebe “Turma sem vagas” e continua pendente.",
+              "scene": {
+                "sign": "VAGAS 00",
+                "say": "Entendi: a turma encheu.",
+                "status": "409"
+              }
+            },
+            {
+              "code": "Turma turma = inscricao.getTurma();\nif (turma.semVagas()) return inscricao;\nturma.ocuparVaga();\ninscricao.aprovar();",
+              "outcome": "A API responde que deu certo, mas o segundo continua pendente e ninguém é avisado. Um erro silencioso é difícil de descobrir.",
+              "scene": {
+                "sign": "VAGAS 00",
+                "say": "Disseram que deu certo…",
+                "status": "200"
+              }
+            }
+          ],
+          "hint": "A regra precisa impedir a aprovação e avisar quem pediu.",
+          "explanation": "O if impede a mudança, e a exceção avisa quem pediu. A inscrição do segundo continua pendente.",
+          "pieces": [
+            {
+              "file": "AprovacaoService.java",
+              "layer": "Service",
+              "code": "@Service\nclass AprovacaoService {\n    private final InscricaoRepository inscricoes;\n    private final TurmaRepository turmas;\n\n    AprovacaoService(InscricaoRepository inscricoes, TurmaRepository turmas) {\n        this.inscricoes = inscricoes;\n        this.turmas = turmas;\n    }\n\n    public InscricaoResposta aprovar(Long id) {\n        Inscricao inscricao = buscar(id);\n        // Aprovar duas vezes a mesma pessoa ocuparia duas vagas.\n        if (!inscricao.estaPendente()) throw new InscricaoJaAvaliadaException();\n        Turma turma = inscricao.getTurma();\n        if (turma.semVagas()) throw new TurmaSemVagasException();\n        turma.ocuparVaga();\n        turmas.save(turma);\n        inscricao.aprovar();\n        return InscricaoResposta.de(inscricoes.save(inscricao));\n    }\n\n    private Inscricao buscar(Long id) {\n        return inscricoes.findById(id)\n            .orElseThrow(() -> new NaoEncontradoException(\"Inscrição não encontrada\"));\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "type": "choice",
+          "lesson": "backend-transactions",
+          "question": "O banco falha depois de ocupar a vaga. Qual código não deixa a operação pela metade?",
+          "start": {
+            "sign": "VAGAS 05",
+            "say": "O sistema caiu bem na minha vez!"
+          },
+          "note": "Nos três códigos, os métodos auxiliares salvam no banco.",
+          "options": [
+            {
+              "code": "@Transactional\npublic void aprovar(Long id) {\n    Inscricao inscricao = buscar(id);\n    ocuparVaga(inscricao.getTurma());\n    marcarAprovada(inscricao);\n}",
+              "correct": true,
+              "outcome": "A falha desfaz tudo. A vaga volta, e a inscrição continua pendente.",
+              "scene": {
+                "sign": "VAGAS 05",
+                "say": "Nada se perdeu. Vamos de novo!"
+              }
+            },
+            {
+              "code": "public void aprovar(Long id) {\n    Inscricao inscricao = buscar(id);\n    ocuparVaga(inscricao.getTurma());\n    marcarAprovada(inscricao);\n}",
+              "outcome": "A vaga sumiu e ninguém foi aprovado. Cada gravação foi confirmada sozinha.",
+              "scene": {
+                "sign": "VAGAS 04",
+                "say": "Sumiu uma vaga, e não é minha."
+              }
+            },
+            {
+              "code": "// O Controller chama os dois métodos, um depois do outro.\n@Transactional\npublic void ocuparVaga(Long turmaId) { /* salva a vaga */ }\n\n@Transactional\npublic void marcarAprovada(Long id) { /* salva a inscrição */ }",
+              "outcome": "A vaga sumiu e ninguém foi aprovado. São duas transações, e a primeira já tinha terminado quando a segunda falhou.",
+              "scene": {
+                "sign": "VAGAS 04",
+                "say": "Sumiu uma vaga, e não é minha."
+              }
+            }
+          ],
+          "hint": "As duas mudanças precisam estar dentro da mesma transação.",
+          "explanation": "@Transactional no Service une as duas gravações: ou as duas valem, ou nenhuma vale.",
+          "pieces": [
+            {
+              "file": "AprovacaoService.java",
+              "layer": "Service",
+              "code": "@Service\nclass AprovacaoService {\n    private final InscricaoRepository inscricoes;\n    private final TurmaRepository turmas;\n\n    AprovacaoService(InscricaoRepository inscricoes, TurmaRepository turmas) {\n        this.inscricoes = inscricoes;\n        this.turmas = turmas;\n    }\n\n    @Transactional\n    public InscricaoResposta aprovar(Long id) {\n        Inscricao inscricao = buscar(id);\n        // Aprovar duas vezes a mesma pessoa ocuparia duas vagas.\n        if (!inscricao.estaPendente()) throw new InscricaoJaAvaliadaException();\n        Turma turma = inscricao.getTurma();\n        if (turma.semVagas()) throw new TurmaSemVagasException();\n        turma.ocuparVaga();\n        turmas.save(turma);\n        inscricao.aprovar();\n        return InscricaoResposta.de(inscricoes.save(inscricao));\n    }\n\n    private Inscricao buscar(Long id) {\n        return inscricoes.findById(id)\n            .orElseThrow(() -> new NaoEncontradoException(\"Inscrição não encontrada\"));\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "4.3",
+          "type": "line",
+          "lesson": "backend-transactions",
+          "question": "Cancelaram uma inscrição ainda pendente, e a placa mostrou 21 vagas de 20. Qual linha causou isso?",
+          "start": {
+            "sign": "VAGAS 21/20",
+            "say": "De onde veio essa vaga?"
+          },
+          "success": {
+            "outcome": "Isso mesmo: a linha 5 devolve uma vaga que nunca foi ocupada.",
+            "scene": {
+              "sign": "VAGAS 20/20",
+              "say": "Agora a conta fecha."
+            }
+          },
+          "lines": [
+            "@Transactional",
+            "public void cancelar(Long id) {",
+            "    Inscricao inscricao = buscar(id);",
+            "    Turma turma = inscricao.getTurma();",
+            "    turma.liberarVaga();",
+            "    inscricao.cancelar();",
+            "}"
+          ],
+          "answer": 5,
+          "notes": {
+            "3": "Esta linha encontra a inscrição correta.",
+            "4": "Esta linha encontra a turma correta.",
+            "6": "Cancelar era o objetivo. Esta linha está certa."
+          },
+          "otherLine": "Esta linha define o método ou a transação. A operação foi gravada por inteiro; a regra é que está errada.",
+          "failScene": {
+            "sign": "VAGAS 21/20",
+            "say": "A placa continua errada."
+          },
+          "hint": "Quem está pendente já ocupava uma vaga?",
+          "explanation": "Só quem foi aprovado ocupava vaga: if (inscricao.estaAprovada()) turma.liberarVaga();",
+          "pieces": [
+            {
+              "file": "AprovacaoService.java",
+              "layer": "Service",
+              "code": "@Service\nclass AprovacaoService {\n    private final InscricaoRepository inscricoes;\n    private final TurmaRepository turmas;\n\n    AprovacaoService(InscricaoRepository inscricoes, TurmaRepository turmas) {\n        this.inscricoes = inscricoes;\n        this.turmas = turmas;\n    }\n\n    @Transactional\n    public InscricaoResposta aprovar(Long id) {\n        Inscricao inscricao = buscar(id);\n        // Aprovar duas vezes a mesma pessoa ocuparia duas vagas.\n        if (!inscricao.estaPendente()) throw new InscricaoJaAvaliadaException();\n        Turma turma = inscricao.getTurma();\n        if (turma.semVagas()) throw new TurmaSemVagasException();\n        turma.ocuparVaga();\n        turmas.save(turma);\n        inscricao.aprovar();\n        return InscricaoResposta.de(inscricoes.save(inscricao));\n    }\n\n    @Transactional\n    public InscricaoResposta cancelar(Long id) {\n        Inscricao inscricao = buscar(id);\n        Turma turma = inscricao.getTurma();\n        if (inscricao.estaAprovada()) turma.liberarVaga();\n        turmas.save(turma);\n        inscricao.cancelar();\n        return InscricaoResposta.de(inscricoes.save(inscricao));\n    }\n\n    private Inscricao buscar(Long id) {\n        return inscricoes.findById(id)\n            .orElseThrow(() -> new NaoEncontradoException(\"Inscrição não encontrada\"));\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "4.4",
+          "type": "match",
+          "lesson": "backend-validation",
+          "question": "O avaliador tenta aprovar. O que a API responde em cada situação?",
+          "start": {
+            "sign": "QUAL RESPOSTA?",
+            "say": "O que digo ao avaliador?"
+          },
+          "success": {
+            "outcome": "O avaliador entende cada resposta e sabe o que fazer.",
+            "scene": {
+              "sign": "TUDO CLARO",
+              "say": "Agora sei o que aconteceu."
+            }
+          },
+          "pairs": [
+            {
+              "left": "Há vaga",
+              "right": "200",
+              "wrong": "Havia vaga, mas o avaliador achou que a aprovação falhou."
+            },
+            {
+              "left": "Não há vagas",
+              "right": "409",
+              "wrong": "A turma está cheia, mas o avaliador entendeu outra coisa."
+            },
+            {
+              "left": "A inscrição 99 não existe",
+              "right": "404",
+              "wrong": "O avaliador não percebeu que a ficha 99 não existe."
+            },
+            {
+              "left": "O banco está fora do ar",
+              "right": "503",
+              "wrong": "O avaliador não percebeu que era só tentar mais tarde."
+            }
+          ],
+          "failScene": {
+            "sign": "MENSAGEM TROCADA",
+            "say": "E agora, o que eu faço?"
+          },
+          "hint": "Separe três perguntas: a ficha existe? A regra permite? O sistema está disponível?",
+          "explanation": "O código da resposta diz a quem pediu o que fazer: seguir, corrigir, procurar outra ficha ou tentar mais tarde.",
+          "pieces": [
+            {
+              "file": "InscricaoController.java",
+              "layer": "Controller",
+              "code": "@RestController\n@RequestMapping(\"/inscricoes\")\nclass InscricaoController {\n    private final InscricaoService service;\n    private final AprovacaoService aprovacao;\n\n    InscricaoController(InscricaoService service, AprovacaoService aprovacao) {\n        this.service = service;\n        this.aprovacao = aprovacao;\n    }\n\n    @PostMapping\n    @ResponseStatus(HttpStatus.CREATED)\n    InscricaoResposta criar(@Valid @RequestBody NovaInscricao dados, Authentication login) {\n        return service.inscrever(dados, login.getName());\n    }\n\n    @PostMapping(\"/{id}/aprovar\")\n    InscricaoResposta aprovar(@PathVariable Long id) { return aprovacao.aprovar(id); }\n\n    @PostMapping(\"/{id}/cancelar\")\n    InscricaoResposta cancelar(@PathVariable Long id) { return aprovacao.cancelar(id); }\n}"
+            },
+            {
+              "file": "Excecoes.java",
+              "layer": "Erros",
+              "code": "class NaoEncontradoException extends RuntimeException {\n    NaoEncontradoException(String mensagem) { super(mensagem); }\n}\nclass VagasInvalidasException extends RuntimeException {\n    VagasInvalidasException() { super(\"Quantidade de vagas inválida\"); }\n}\nclass EmailRepetidoException extends RuntimeException {\n    EmailRepetidoException() { super(\"E-mail já inscrito nesta turma\"); }\n}\nclass TurmaSemVagasException extends RuntimeException {\n    TurmaSemVagasException() { super(\"Turma sem vagas\"); }\n}\nclass InscricaoJaAvaliadaException extends RuntimeException {\n    InscricaoJaAvaliadaException() { super(\"Inscrição já avaliada\"); }\n}"
+            },
+            {
+              "file": "TratadorDeErros.java",
+              "layer": "Erros",
+              "code": "@RestControllerAdvice\nclass TratadorDeErros {\n    @ExceptionHandler(NaoEncontradoException.class)\n    @ResponseStatus(HttpStatus.NOT_FOUND)\n    Map<String, String> naoEncontrado(RuntimeException erro) {\n        return Map.of(\"erro\", erro.getMessage());\n    }\n\n    @ExceptionHandler(VagasInvalidasException.class)\n    @ResponseStatus(HttpStatus.BAD_REQUEST)\n    Map<String, String> valorInvalido(RuntimeException erro) {\n        return Map.of(\"erro\", erro.getMessage());\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    @ResponseStatus(HttpStatus.BAD_REQUEST)\n    Map<String, List<String>> camposInvalidos(MethodArgumentNotValidException erro) {\n        return Map.of(\"fieldErrors\", erro.getFieldErrors().stream()\n            .map(campo -> campo.getField() + \": \" + campo.getDefaultMessage()).toList());\n    }\n\n    @ExceptionHandler({TurmaSemVagasException.class, EmailRepetidoException.class,\n        InscricaoJaAvaliadaException.class})\n    @ResponseStatus(HttpStatus.CONFLICT)\n    Map<String, String> conflito(RuntimeException erro) {\n        return Map.of(\"erro\", erro.getMessage());\n    }\n\n    @ExceptionHandler(DataIntegrityViolationException.class)\n    @ResponseStatus(HttpStatus.CONFLICT)\n    Map<String, String> registroEmUso() {\n        return Map.of(\"erro\", \"Há outros registros ligados a este\");\n    }\n\n    @ExceptionHandler({DataAccessResourceFailureException.class, CannotCreateTransactionException.class})\n    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)\n    Map<String, String> bancoIndisponivel() {\n        return Map.of(\"erro\", \"Sistema indisponível. Tente mais tarde\");\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quem-pode-aprovar",
+      "position": 5,
+      "title": "Quem pode aprovar",
+      "intro": "Tudo funciona, até para quem não deveria. Falta controlar o acesso.",
+      "done": "A catraca está instalada: cada pessoa faz só o que tem permissão para fazer.",
+      "lessons": [
+        "backend-security"
+      ],
+      "challenges": [
+        {
+          "id": "5.1",
+          "type": "match",
+          "lesson": "backend-security",
+          "question": "O que acontece com cada pessoa que tenta aprovar uma inscrição?",
+          "start": {
+            "sign": "IDENTIFIQUE-SE",
+            "say": "Posso passar?"
+          },
+          "success": {
+            "outcome": "A catraca respondeu certo para as três pessoas.",
+            "scene": {
+              "sign": "CATRACA OK",
+              "say": "Cada um no seu lugar."
+            }
+          },
+          "pairs": [
+            {
+              "left": "Visitante sem login",
+              "right": "401",
+              "wrong": "A catraca errou com o visitante: ninguém sabe quem ele é."
+            },
+            {
+              "left": "Candidata com login",
+              "right": "403",
+              "wrong": "A catraca errou com a candidata: sabemos quem ela é, mas ela pode aprovar?"
+            },
+            {
+              "left": "Avaliador com login",
+              "right": "200",
+              "wrong": "A catraca errou com o avaliador: aprovar é o trabalho dele."
+            }
+          ],
+          "failScene": {
+            "sign": "CATRACA COM ERRO",
+            "say": "Essa resposta era para mim?"
+          },
+          "hint": "Primeiro: sabemos quem é? Depois: essa pessoa pode?",
+          "explanation": "401 quer dizer “não sei quem você é”. 403 quer dizer “sei quem você é, mas você não pode”.",
+          "pieces": []
+        },
+        {
+          "id": "5.2",
+          "type": "choice",
+          "lesson": "backend-security",
+          "question": "Qual regra deixa só o avaliador aprovar?",
+          "start": {
+            "sign": "SÓ AVALIADOR",
+            "say": "Tenho login. Posso aprovar?"
+          },
+          "options": [
+            {
+              "code": ".requestMatchers(GET, \"/turmas\").permitAll()\n.requestMatchers(POST, \"/inscricoes/*/aprovar\").hasRole(\"AVALIADOR\")\n.anyRequest().authenticated()",
+              "correct": true,
+              "outcome": "A catraca libera o avaliador e recusa a candidata com 403.",
+              "scene": {
+                "sign": "SÓ AVALIADOR",
+                "say": "Certo, essa parte não é comigo.",
+                "status": "403"
+              }
+            },
+            {
+              "code": ".requestMatchers(GET, \"/turmas\").permitAll()\n.requestMatchers(POST, \"/inscricoes/*/aprovar\").authenticated()\n.anyRequest().authenticated()",
+              "outcome": "A candidata aprovou a si mesma. Ter login não é ter permissão.",
+              "scene": {
+                "sign": "PASSAGEM LIVRE",
+                "say": "Eu mesma me aprovei!",
+                "status": "200"
+              }
+            },
+            {
+              "code": ".requestMatchers(GET, \"/turmas\").permitAll()\n.anyRequest().authenticated()\n.requestMatchers(POST, \"/inscricoes/*/aprovar\").hasRole(\"AVALIADOR\")",
+              "outcome": "A aplicação não inicia. anyRequest significa “todo o resto” e precisa ser a última regra.",
+              "scene": {
+                "sign": "NÃO INICIOU",
+                "say": "A catraca está desligada."
+              }
+            }
+          ],
+          "hint": "Vá das regras específicas para a geral. E “está logado” responde à pergunta certa?",
+          "explanation": "hasRole exige o perfil, e anyRequest vem por último. No arquivo final, abrir e corrigir turmas também ficou só com o avaliador.",
+          "pieces": [
+            {
+              "file": "SegurancaConfig.java",
+              "layer": "Segurança",
+              "code": "@Configuration\nclass SegurancaConfig {\n    // As contas e os perfis vêm do cadastro de usuários do NARA.\n    @Bean\n    SecurityFilterChain regras(HttpSecurity http) throws Exception {\n        return http\n            // Cada pedido traz as próprias credenciais; não há cookie de sessão.\n            .csrf(csrf -> csrf.disable())\n            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n            .httpBasic(Customizer.withDefaults())\n            .authorizeHttpRequests(regra -> regra\n                .requestMatchers(GET, \"/turmas\", \"/turmas/*\").permitAll()\n                .requestMatchers(\"/turmas\", \"/turmas/*\").hasRole(\"AVALIADOR\")\n                .requestMatchers(POST, \"/inscricoes/*/aprovar\").hasRole(\"AVALIADOR\")\n                .requestMatchers(POST, \"/inscricoes/*/cancelar\").hasRole(\"AVALIADOR\")\n                .anyRequest().authenticated())\n            .build();\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "5.3",
+          "type": "choice",
+          "lesson": "backend-security",
+          "question": "Como a candidata vê só a própria inscrição?",
+          "start": {
+            "sign": "CONSULTAS",
+            "say": "Quero ver minha inscrição."
+          },
+          "options": [
+            {
+              "code": "@GetMapping(\"/inscricoes/minha\")\nList<InscricaoResposta> minha(Authentication login) {\n    return service.doCandidato(login.getName());\n}",
+              "correct": true,
+              "outcome": "A candidata recebe só a própria ficha.",
+              "scene": {
+                "sign": "1 FICHA",
+                "say": "É a minha. Obrigada!",
+                "status": "200"
+              }
+            },
+            {
+              "code": "@GetMapping(\"/inscricoes/minha\")\nList<InscricaoResposta> minha(@RequestParam String email) {\n    return service.doEmail(email);\n}",
+              "outcome": "Ela trocou o e-mail no endereço e leu a ficha de outra pessoa.",
+              "scene": {
+                "sign": "FICHA DO LUCA",
+                "say": "Troquei o e-mail e vi a dele!",
+                "status": "200"
+              }
+            },
+            {
+              "code": "@GetMapping(\"/inscricoes/minha\")\nList<InscricaoResposta> minha() {\n    return service.todas();\n}",
+              "outcome": "Ela recebeu as fichas de todos. Esconder na tela não resolve: os dados já saíram do servidor.",
+              "scene": {
+                "sign": "TODAS AS FICHAS",
+                "say": "Por que estou vendo todo mundo?",
+                "status": "200"
+              }
+            }
+          ],
+          "hint": "Qual informação a pessoa não consegue inventar?",
+          "explanation": "A identidade vem do login já conferido pelo servidor, nunca de um campo que a pessoa pode trocar.",
+          "pieces": [
+            {
+              "file": "InscricaoService.java",
+              "layer": "Service",
+              "code": "@Service\nclass InscricaoService {\n    private final InscricaoRepository inscricoes;\n    private final TurmaService turmas;\n\n    InscricaoService(InscricaoRepository inscricoes, TurmaService turmas) {\n        this.inscricoes = inscricoes;\n        this.turmas = turmas;\n    }\n\n    @Transactional\n    public InscricaoResposta inscrever(NovaInscricao dados, String candidato) {\n        Turma turma = turmas.buscar(dados.turmaId());\n        if (inscricoes.existsByTurmaIdAndEmail(turma.getId(), dados.email()))\n            throw new EmailRepetidoException();\n        return InscricaoResposta.de(inscricoes.save(new Inscricao(dados, turma, candidato)));\n    }\n\n    public List<InscricaoResposta> doCandidato(String candidato) {\n        return inscricoes.findByCandidato(candidato).stream().map(InscricaoResposta::de).toList();\n    }\n}"
+            },
+            {
+              "file": "InscricaoController.java",
+              "layer": "Controller",
+              "code": "@RestController\n@RequestMapping(\"/inscricoes\")\nclass InscricaoController {\n    private final InscricaoService service;\n    private final AprovacaoService aprovacao;\n\n    InscricaoController(InscricaoService service, AprovacaoService aprovacao) {\n        this.service = service;\n        this.aprovacao = aprovacao;\n    }\n\n    @PostMapping\n    @ResponseStatus(HttpStatus.CREATED)\n    InscricaoResposta criar(@Valid @RequestBody NovaInscricao dados, Authentication login) {\n        return service.inscrever(dados, login.getName());\n    }\n\n    @PostMapping(\"/{id}/aprovar\")\n    InscricaoResposta aprovar(@PathVariable Long id) { return aprovacao.aprovar(id); }\n\n    @PostMapping(\"/{id}/cancelar\")\n    InscricaoResposta cancelar(@PathVariable Long id) { return aprovacao.cancelar(id); }\n\n    @GetMapping(\"/minha\")\n    List<InscricaoResposta> minha(Authentication login) {\n        return service.doCandidato(login.getName());\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dia-da-selecao",
+      "position": 6,
+      "title": "Dia da seleção",
+      "intro": "O prédio está de pé. Antes de abrir ao público, uma última revisão com tudo funcionando junto.",
+      "done": "O prédio abriu ao público, e todas as regras valem ao mesmo tempo.",
+      "lessons": [
+        "backend-api",
+        "backend-dto",
+        "backend-transactions",
+        "backend-security"
+      ],
+      "challenges": [
+        {
+          "id": "6.1",
+          "type": "order",
+          "lesson": "backend-transactions",
+          "question": "Do envio à aprovação, o que acontece com a inscrição da Ana? Coloque na ordem.",
+          "start": {
+            "sign": "INSCRIÇÃO DA ANA",
+            "say": "Como está minha inscrição?"
+          },
+          "success": {
+            "outcome": "A inscrição da Ana percorreu a API inteira.",
+            "scene": {
+              "sign": "ANA: APROVADA",
+              "say": "Fui aprovada!",
+              "status": "200"
+            }
+          },
+          "items": [
+            {
+              "text": "Ana envia seus dados com POST /inscricoes."
+            },
+            {
+              "text": "@Valid confere os campos.",
+              "early": "Ainda não chegou nenhuma ficha para conferir."
+            },
+            {
+              "text": "O Service salva a inscrição como pendente.",
+              "early": "A ficha foi salva sem ninguém conferir os campos."
+            },
+            {
+              "text": "O avaliador, com login, pede a aprovação.",
+              "early": "O avaliador procurou a inscrição da Ana, mas ela ainda não estava salva."
+            },
+            {
+              "text": "A vaga e a inscrição são atualizadas na mesma transação.",
+              "early": "A vaga foi ocupada sem o avaliador pedir a aprovação."
+            },
+            {
+              "text": "Ana consulta a própria inscrição e vê “Aprovada”.",
+              "early": "Ana consultou cedo demais e ainda não viu “Aprovada”."
+            }
+          ],
+          "failScene": {
+            "sign": "ANA: ?",
+            "say": "Ainda não entendi minha situação."
+          },
+          "hint": "Acompanhe a situação da ficha: enviada, conferida, pendente, aprovada, consultada.",
+          "explanation": "Cada parte que você construiu entrou em cena: DTO, validação, banco, segurança e transação.",
+          "pieces": []
+        },
+        {
+          "id": "6.2",
+          "type": "line",
+          "lesson": "backend-dto",
+          "question": "Ana leu na resposta uma observação interna do avaliador. Qual linha permitiu isso?",
+          "start": {
+            "sign": "NOTA INTERNA",
+            "say": "Isto aqui era para eu ler?"
+          },
+          "success": {
+            "outcome": "Isso mesmo: a linha 2 devolve a entidade inteira, com a observação interna.",
+            "scene": {
+              "sign": "SÓ DADOS PÚBLICOS",
+              "say": "Agora vejo só o que é meu.",
+              "status": "200"
+            }
+          },
+          "lines": [
+            "@GetMapping(\"/inscricoes/{id}\")",
+            "public Inscricao consultar(@PathVariable Long id, Authentication login) {",
+            "    return service.buscarDoCandidato(id, login.getName());",
+            "}"
+          ],
+          "answer": 2,
+          "notes": {
+            "1": "A rota está correta para consultar uma inscrição.",
+            "3": "Esta linha busca só a inscrição da própria Ana. O acesso está certo; os campos é que sobram."
+          },
+          "otherLine": "Esta linha só encerra o método.",
+          "failScene": {
+            "sign": "NOTA INTERNA",
+            "say": "A observação ainda aparece."
+          },
+          "hint": "Ana podia ver a ficha, mas não a ficha inteira. O que define os campos da resposta?",
+          "explanation": "A resposta deve ser um DTO só com os campos públicos: InscricaoResposta no lugar de Inscricao.",
+          "pieces": [
+            {
+              "file": "InscricaoService.java",
+              "layer": "Service",
+              "code": "@Service\nclass InscricaoService {\n    private final InscricaoRepository inscricoes;\n    private final TurmaService turmas;\n\n    InscricaoService(InscricaoRepository inscricoes, TurmaService turmas) {\n        this.inscricoes = inscricoes;\n        this.turmas = turmas;\n    }\n\n    @Transactional\n    public InscricaoResposta inscrever(NovaInscricao dados, String candidato) {\n        Turma turma = turmas.buscar(dados.turmaId());\n        if (inscricoes.existsByTurmaIdAndEmail(turma.getId(), dados.email()))\n            throw new EmailRepetidoException();\n        return InscricaoResposta.de(inscricoes.save(new Inscricao(dados, turma, candidato)));\n    }\n\n    public List<InscricaoResposta> doCandidato(String candidato) {\n        return inscricoes.findByCandidato(candidato).stream().map(InscricaoResposta::de).toList();\n    }\n\n    public InscricaoResposta buscarDoCandidato(Long id, String candidato) {\n        return inscricoes.findByIdAndCandidato(id, candidato).map(InscricaoResposta::de)\n            .orElseThrow(() -> new NaoEncontradoException(\"Inscrição não encontrada\"));\n    }\n}"
+            },
+            {
+              "file": "InscricaoController.java",
+              "layer": "Controller",
+              "code": "@RestController\n@RequestMapping(\"/inscricoes\")\nclass InscricaoController {\n    private final InscricaoService service;\n    private final AprovacaoService aprovacao;\n\n    InscricaoController(InscricaoService service, AprovacaoService aprovacao) {\n        this.service = service;\n        this.aprovacao = aprovacao;\n    }\n\n    @PostMapping\n    @ResponseStatus(HttpStatus.CREATED)\n    InscricaoResposta criar(@Valid @RequestBody NovaInscricao dados, Authentication login) {\n        return service.inscrever(dados, login.getName());\n    }\n\n    @PostMapping(\"/{id}/aprovar\")\n    InscricaoResposta aprovar(@PathVariable Long id) { return aprovacao.aprovar(id); }\n\n    @PostMapping(\"/{id}/cancelar\")\n    InscricaoResposta cancelar(@PathVariable Long id) { return aprovacao.cancelar(id); }\n\n    @GetMapping(\"/minha\")\n    List<InscricaoResposta> minha(Authentication login) {\n        return service.doCandidato(login.getName());\n    }\n\n    @GetMapping(\"/{id}\")\n    InscricaoResposta consultar(@PathVariable Long id, Authentication login) {\n        return service.buscarDoCandidato(id, login.getName());\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "6.3",
+          "type": "match",
+          "lesson": "backend-security",
+          "question": "Resta uma vaga. O que a API responde a cada pedido, nesta ordem?",
+          "start": {
+            "sign": "VAGAS 01",
+            "say": "Chegou o grande dia!"
+          },
+          "success": {
+            "outcome": "Ana foi aprovada, a turma encheu e nenhuma regra foi quebrada.",
+            "scene": {
+              "sign": "APROVADOS",
+              "say": "A seleção terminou!",
+              "status": "200"
+            }
+          },
+          "pairs": [
+            {
+              "left": "O avaliador aprova Ana",
+              "right": "200",
+              "wrong": "A Ana tinha direito à última vaga, e o avaliador podia aprovar."
+            },
+            {
+              "left": "O avaliador aprova Luca em seguida",
+              "right": "409",
+              "wrong": "A Ana acabou de ocupar a última vaga."
+            },
+            {
+              "left": "Luca, com login de candidato, tenta aprovar a si mesmo",
+              "right": "403",
+              "wrong": "Luca está identificado, mas aprovar não é o papel dele."
+            },
+            {
+              "left": "Uma candidata com login se inscreve com o e-mail “ana”",
+              "right": "400",
+              "wrong": "O problema está nos dados enviados, antes de qualquer regra da turma."
+            }
+          ],
+          "failScene": {
+            "sign": "REVISE",
+            "say": "Essa resposta não combina."
+          },
+          "hint": "Responda a cada pedido lembrando do que o anterior mudou.",
+          "explanation": "Validação, permissão e regra de negócio trabalharam juntas. É isso que uma API de verdade faz.",
+          "pieces": []
+        }
+      ]
+    }
+  ]
+}

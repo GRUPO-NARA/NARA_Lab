@@ -1,9 +1,10 @@
-import { csrf, validateMutation, readJson, login, authenticated, anonymous, WebAuthError, clearSession } from '../../../lib/auth-server.mjs';
+import { csrf, validateMutation, readJson, login, verifyAdminLogin, resendAdminCode, authenticated, anonymous, WebAuthError, clearSession } from '../../../lib/auth-server.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const anonymousActions = new Set(['register', 'verify-email', 'resend-verification', 'forgot-password', 'reset-password']);
 const authenticatedActions = new Set(['refresh', 'logout', 'logout-all', 'change-password']);
+const loginActions = { login, 'verify-admin-login': verifyAdminLogin, 'resend-admin-code': resendAdminCode };
 function response(data, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'Pragma': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Vary': 'Cookie, Origin' } });
 }
@@ -25,10 +26,10 @@ export async function GET(request, context) {
 export async function POST(request, context) {
   try {
     const { action } = await context.params;
-    if (action !== 'login' && !anonymousActions.has(action) && !authenticatedActions.has(action)) return response({ code: 'NOT_FOUND', message: 'Operação não encontrada.' }, 404);
+    if (!Object.hasOwn(loginActions, action) && !anonymousActions.has(action) && !authenticatedActions.has(action)) return response({ code: 'NOT_FOUND', message: 'Operação não encontrada.' }, 404);
     await validateMutation(request);
     const body = await readJson(request);
-    if (action === 'login') return response(await login(body));
+    if (Object.hasOwn(loginActions, action)) return response(await loginActions[action](body), action === 'resend-admin-code' ? 202 : 200);
     if (anonymousActions.has(action)) return response(await anonymous(action, body), ['register', 'resend-verification', 'forgot-password'].includes(action) ? 202 : 200);
     try { return response(await authenticated(action, body)); }
     catch (e) {

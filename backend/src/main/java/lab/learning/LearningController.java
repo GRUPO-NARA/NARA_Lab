@@ -26,8 +26,9 @@ import org.springframework.web.bind.annotation.*;
 })
 @ConditionalOnProperty(name="nara.auth.enabled",havingValue="true")
 public class LearningController {
-    private final LearningService service;
-    public LearningController(LearningService service){this.service=service;}
+    private final LearningService service;private final CharacterService characters;
+    public LearningController(LearningService service,CharacterService characters){this.service=service;this.characters=characters;}
+    public record CharacterChoice(@NotBlank @Size(max=32) String characterId){}
     public record Activation(boolean confirmSwitch,UUID expectedActiveEnrollmentId){}
     public record Receipt(@Min(0) int index,@NotBlank @Size(max=120) String stepId){}
     public record Submission(@NotNull UUID requestId,@NotNull @Size(min=6,max=12) List<@NotNull @Min(0) Integer> answers){}
@@ -35,6 +36,10 @@ public class LearningController {
     private boolean admin(Authentication a){return a.getAuthorities().stream().anyMatch(x->x.getAuthority().equals("ROLE_ADMIN"));}
     @GetMapping @Operation(summary="Retorna trilhas, versão fixada, progresso próprio e próximo passo; ADMIN recebe prévia sem estatísticas.")
     public Map<String,Object> summary(@AuthenticationPrincipal Jwt jwt,Authentication auth){return service.summary(uid(jwt),admin(auth));}
+    @GetMapping("/character") @Operation(summary="Personagem do mapa salvo na conta; sem escolha, character é nulo e suggestion traz um sorteio entre os menos usados.")
+    public Map<String,Object> character(@AuthenticationPrincipal Jwt jwt,Authentication auth){return characters.state(uid(jwt),admin(auth));}
+    @PostMapping("/character") @Operation(summary="Guarda ou troca o personagem do mapa. Não altera progresso; ADMIN não grava.")
+    public Map<String,Object> chooseCharacter(@AuthenticationPrincipal Jwt jwt,Authentication auth,@Valid @RequestBody CharacterChoice r){return characters.choose(uid(jwt),r.characterId(),admin(auth));}
     @PostMapping("/modules/{module}/activate") @Operation(summary="Ativa/retoma trilha; troca concorrente exige confirmação do ID ativo. 409 em conflito.")
     public Map<String,Object> activate(@AuthenticationPrincipal Jwt jwt,Authentication auth,@PathVariable String module,@Valid @RequestBody Activation r){return service.activate(uid(jwt),module,r.confirmSwitch(),r.expectedActiveEnrollmentId(),admin(auth));}
     @GetMapping("/lessons/{lesson}") @Operation(summary="Verifica pré-requisitos e retorna questões sem gabarito. 403 se bloqueada; 409 se precisa retomar/trocar trilha.")

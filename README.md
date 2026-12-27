@@ -28,7 +28,8 @@ O Backend tem **10 etapas obrigatórias**, de API/HTTP até Spring Security. Cad
 | --- | --- |
 | Backend | Trilha sequencial com progresso e avaliação no servidor |
 | Inteligência Artificial | Biblioteca e Hamburgueria disponíveis como prévias, sem percentual de conclusão |
-| Lógica, Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis | Estrutura preparada; trilhas ainda não publicadas |
+| Nivelamento NARA (Python) | Mapa em `/modulos/nivelamento` com personagem escolhido pelo aluno. Lógica de Programação: aulas 1 (`print` e `input`), 2 (variáveis e tipos) e 3 (operadores aritméticos), com Simulação, Teoria e Quiz; outras cinco, GitHub, FastAPI e Dados em breve |
+| Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis | Estrutura preparada; trilhas ainda não publicadas |
 | Projeto/desafio final | Fora desta entrega; regras e protótipo de frontend serão definidos depois |
 
 A trilha do Backend segue: **API/HTTP → Inicialização e injeção de dependência → Cadastro de produtos → CRUD → DTO → Validação → JPA → Relacionamentos → Transações → Spring Security**.
@@ -63,7 +64,7 @@ docker compose --profile dev up --build -d
 
 Crie a conta, confirme o código recebido no Mailpit e entre. O Compose executa frontend, backend e PostgreSQL; backend e banco ficam na rede interna. Atualizações usam o mesmo comando `up --build`, preservando o volume. **Não use `down -v` para reiniciar uma instalação com dados que deseja manter.**
 
-Sem configuração de contas (`NARA_AUTH_ENABLED=false`), os processos e o catálogo podem iniciar, mas aulas e progresso permanecem bloqueados. Execução manual, SMTP real, HTTPS e Coolify estão no [guia de autenticação e operação](docs/authentication-implementation.md).
+Sem configuração de contas (`NARA_AUTH_ENABLED=false`), os processos e o catálogo podem iniciar, mas aulas e progresso permanecem bloqueados. Para execução manual, há modelos em `backend/.env.example` e `frontend/.env.example`. Variáveis, SMTP real, HTTPS e Coolify estão no [guia de autenticação e operação](docs/authentication-implementation.md).
 
 ## Contas e acesso
 
@@ -81,7 +82,7 @@ O primeiro administrador é provisionado **uma vez por banco**, com entrada priv
 ./scripts/create-admin.sh
 ```
 
-Consulte o [procedimento de provisionamento](docs/access-control.md#provisionar-o-primeiro-administrador). A página `/admin` ainda não é o dashboard de indicadores; MFA e gestão administrativa são próximas entregas.
+Consulte o [procedimento de provisionamento](docs/access-control.md#provisionar-o-primeiro-administrador). O administrador entra com senha e um código de seis dígitos enviado ao seu e-mail; por isso, use um endereço ao qual tenha acesso e mantenha o SMTP funcionando. A página `/admin` mostra os [indicadores dos estudantes](docs/access-control.md#dashboard-administrativo) por semestre de cadastro, e `/admin/contas` permite [suspender, reativar e encerrar sessões](docs/access-control.md#gestão-de-contas) de estudantes.
 
 ## Arquitetura e documentação
 
@@ -90,6 +91,7 @@ Next.js/React oferece a interface e o BFF; Java 21/Spring Boot atende APIs e reg
 | Quero entender… | Documento |
 | --- | --- |
 | Progresso, troca de trilha e avaliação | [Aprendizado](docs/learning.md) |
+| Projeto final de Backend: regras, desafios e testes (contém o gabarito) | [Central de Seleção](docs/case-backend/design.md) |
 | Como preparar outro módulo | [Guia de expansão](docs/learning-extension.md) |
 | Cenários, recursos e referências de cada aula | [Simulações](docs/simulations.md) |
 | Login, JWT, banco, Docker e deploy | [Autenticação e operação](docs/authentication-implementation.md) |
@@ -104,13 +106,29 @@ mvn -f backend/pom.xml test
 node --test frontend/tests/*.test.mjs
 (cd frontend && npm run build)
 ./scripts/test-auth-integration.sh
+./scripts/test-case-api.sh
 ```
 
-A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. Nesta entrega passaram 50 testes gerais Java, 21 testes PostgreSQL, 27 testes Node, build e jornada no Chromium.
+A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. `NARA_TESTS=CaseIntegrationTest` antes do script executa só a suíte indicada. Em 26/12/2026 passaram 50 testes gerais Java, 69 testes PostgreSQL (21 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard, 14 da gestão de contas e 12 do projeto final), 12 da API montada no projeto final, 40 testes Node, o build do frontend e, no Chromium, o projeto final em computador e celular, o mapa do Backend e a jornada completa, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
+
+### Verificação automática no GitHub
+
+Cada push na `develop` e cada pull request para `main` ou `develop` executa [`.github/workflows/ci.yml`](.github/workflows/ci.yml) em máquinas Linux do GitHub, seja qual for o sistema de quem enviou:
+
+| Verificação | Conteúdo |
+| --- | --- |
+| Backend | Testes gerais Java e a API montada no projeto final |
+| Banco | Contas, segundo fator, dashboard, aprendizado e projeto final em PostgreSQL 16 |
+| Frontend | Testes Node e build |
+| Navegador | Jornada completa, projeto final, aulas de Lógica, mapa do Nivelamento e mapa do Backend no Chromium |
+
+Banco e Navegador começam depois do Backend, para reaproveitar as bibliotecas Java que ele baixou; rodam mesmo se ele falhar. O resultado aparece no pull request e na aba **Actions**, com o log da etapa que falhou. A verificação não publica nada, não usa segredos e, por enquanto, apenas avisa: o merge só é bloqueado se a proteção da `main` for ativada no GitHub.
+
+No Windows, use o Docker Desktop para executar o projeto; os testes de banco exigem Linux ou WSL. O `.gitattributes` mantém os scripts `.sh` com quebras de linha compatíveis.
 
 ## Passos futuros
 
-MFA e gestão de contas/sessões; dashboard agregado com filtro por ano/semestre; homologação com SMTP real, HTTPS, backup e Coolify. O projeto final será planejado separadamente, inicialmente como frontend.
+A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. No Nivelamento NARA, a próxima aula é Condicionais; turmas entram em entrega separada.
 
 ## Créditos
 

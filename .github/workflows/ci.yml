@@ -1,0 +1,144 @@
+# Verifica cada envio à develop e cada pull request. Não publica nada e não usa segredos.
+name: CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um novo envio cancela a verificação anterior da mesma branch ou pull request.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (testes gerais)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/case-check/pom.xml
+            .github/workflows/ci.yml
+      # "package" roda os testes e deixa no cache também os plugins de empacotamento usados pela jornada.
+      - name: Testes gerais
+        run: mvn -B -ntp -f backend/pom.xml package
+      # Fica aqui para o mesmo cache guardar também as bibliotecas deste projeto de conferência.
+      - name: API do projeto final (código que o estudante monta)
+        run: ./scripts/test-case-api.sh -B -ntp
+
+  banco:
+    name: Banco (PostgreSQL)
+    # Espera o backend salvar o cache: baixar tudo em paralelo fez o Maven Central recusar pedidos (429).
+    needs: backend
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/case-check/pom.xml
+            .github/workflows/ci.yml
+      # O script cria e remove um banco temporário com o PostgreSQL 16 já instalado na máquina.
+      - name: Contas, segundo fator, dashboard, aprendizado e projeto final
+        run: ./scripts/test-auth-integration.sh -B -ntp
+
+  frontend:
+    name: Frontend (testes e build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dependências
+        run: npm ci --prefix frontend
+      - name: Testes Node
+        run: node --test frontend/tests/*.test.mjs
+      - name: Build
+        run: npm run build --prefix frontend
+
+  navegador:
+    name: Navegador (Chromium)
+    needs: backend
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      # Instalado só nesta máquina; não é dependência do projeto.
+      PLAYWRIGHT_VERSION: 1.63.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/case-check/pom.xml
+            .github/workflows/ci.yml
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dependências
+        run: npm ci --prefix frontend
+      - name: Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/playwright/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Build
+        run: npm run build --prefix frontend
+      - name: Jornada completa
+        env:
+          NARA_TEST_BROWSER: 'true'
+        run: ./scripts/test-auth-integration.sh -B -ntp -DskipTests
+      - name: Projeto final
+        env:
+          NARA_TEST_BROWSER: case
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Aulas de Lógica
+        env:
+          NARA_TEST_BROWSER: logic
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Mapa do Nivelamento
+        env:
+          NARA_TEST_BROWSER: leveling
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Mapa do Backend
+        run: node scripts/test-backend-map-browser.mjs

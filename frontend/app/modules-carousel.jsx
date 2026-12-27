@@ -12,7 +12,7 @@ import 'swiper/css/effect-coverflow';
 import 'swiper/css/pagination';
 
 const modules = [
-  { title: 'Lógica de Programação', category: 'O primeiro passo', description: 'Aprenda a organizar ideias e transformar problemas em soluções.', tags: ['Sua porta de entrada', 'Fundamentos da programação'], art: 'logic' },
+  { title: 'Nivelamento NARA', category: 'Do primeiro programa ao projeto final', description: 'Nunca programou? Comece pela Lógica com Python e avance pelo mapa, uma parada de cada vez.', tags: ['Sua porta de entrada', 'Lógica', 'Python'], art: 'logic', href: '/modulos/nivelamento' },
   { title: 'Frontend', category: 'Interfaces e experiências', description: 'Explore a construção de interfaces que conectam pessoas e tecnologia.', tags: ['Design de interfaces'], art: 'frontend' },
   { title: 'Backend', category: 'Java e Spring Boot', description: 'Explore requisições, persistência de dados e operações CRUD em cenários interativos.', tags: ['Java', 'Spring Boot', 'Requisições HTTP', 'APIs'], art: 'backend', href: '/modulos/backend' },
   { title: 'Banco de Dados', category: 'Dados com propósito', description: 'Conheça o lugar onde as informações do sistema são organizadas e armazenadas.', tags: ['PostgreSQL', 'Armazenamento de informações'], art: 'database' },

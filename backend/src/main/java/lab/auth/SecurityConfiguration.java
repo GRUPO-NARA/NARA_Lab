@@ -39,7 +39,7 @@ public class SecurityConfiguration {
             .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a->a
                 .requestMatchers("/internal/auth/me","/internal/auth/logout","/internal/auth/logout-all","/internal/auth/change-password").authenticated()
-                .requestMatchers(HttpMethod.POST,"/internal/auth/register","/internal/auth/verify-email","/internal/auth/resend-verification","/internal/auth/login","/internal/auth/refresh","/internal/auth/forgot-password","/internal/auth/reset-password").permitAll()
+                .requestMatchers(HttpMethod.POST,"/internal/auth/register","/internal/auth/verify-email","/internal/auth/resend-verification","/internal/auth/login","/internal/auth/verify-admin-login","/internal/auth/resend-admin-code","/internal/auth/refresh","/internal/auth/forgot-password","/internal/auth/reset-password").permitAll()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o->o.jwt(j->j.decoder(decoder).jwtAuthenticationConverter(converter))
                 .authenticationEntryPoint((q,r,e)->json(r,401,"UNAUTHORIZED","Sessão inválida ou expirada.")))
@@ -58,8 +58,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET,"/api/scenarios","/api/*/scenarios","/swagger-ui/**","/v3/api-docs/**","/health").permitAll()
                 .requestMatchers("/internal/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/learning", "/api/learning/**").hasAnyRole("LEARNER","ADMIN")
-                .requestMatchers(HttpMethod.GET,"/api/school/relationships/state","/api/school/transactions/state").hasAnyRole("LEARNER","ADMIN")
-                .requestMatchers(HttpMethod.POST,"/api/simulations","/api/*/simulations","/api/school/*/simulations").hasAnyRole("LEARNER","ADMIN")
+                .requestMatchers(HttpMethod.GET,"/api/school/relationships/state","/api/school/transactions/state","/api/logic/*/state").hasAnyRole("LEARNER","ADMIN")
+                .requestMatchers(HttpMethod.POST,"/api/simulations","/api/*/simulations","/api/school/*/simulations","/api/logic/*/simulations").hasAnyRole("LEARNER","ADMIN")
                 .anyRequest().denyAll())
             .exceptionHandling(e->e.authenticationEntryPoint((q,r,x)->json(r,401,"UNAUTHORIZED","Entre na sua conta para acessar as simulações."))
                 .accessDeniedHandler((q,r,x)->json(r,403,"FORBIDDEN","Sua conta não tem permissão para esta operação.")));

@@ -16,7 +16,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.*;
@@ -26,45 +25,9 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Integração com PostgreSQL real. O script de teste cria e remove uma instância isolada. */
-@SpringBootTest(properties="nara.auth.enabled=true")
-@AutoConfigureMockMvc
+/** Contas, sessões, papéis e aprendizado sobre PostgreSQL real. */
 @EnabledIfEnvironmentVariable(named="NARA_AUTH_TEST_DATABASE_URL",matches=".+")
-class AuthIntegrationTest {
-    static final String INTERNAL="test-only-internal-secret-at-least-32-characters";
-    @Autowired AuthService service;
-    @Autowired JdbcTemplate db;
-    @Autowired PasswordEncoder passwords;
-    @Autowired JwtDecoder decoder;
-    @Autowired JwtEncoder encoder;
-    @Autowired MockMvc api;
-    @Autowired lab.learning.LearningService learning;
-    @Autowired lab.learning.LearningCatalog learningCatalog;
-    @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
-    @MockitoBean JavaMailSender mail;
-    String code;
-    static Path directory;
-    @DynamicPropertySource static void config(DynamicPropertyRegistry r) throws Exception {
-        directory=Files.createTempDirectory("nara-auth-test-keys-");
-        var gen=KeyPairGenerator.getInstance("RSA"); gen.initialize(2048); var keys=gen.generateKeyPair();
-        var encoder=Base64.getMimeEncoder(64,new byte[]{'\n'});
-        Files.writeString(directory.resolve("private.pem"),"-----BEGIN PRIVATE KEY-----\n"+encoder.encodeToString(keys.getPrivate().getEncoded())+"\n-----END PRIVATE KEY-----\n");
-        Files.writeString(directory.resolve("public.pem"),"-----BEGIN PUBLIC KEY-----\n"+encoder.encodeToString(keys.getPublic().getEncoded())+"\n-----END PUBLIC KEY-----\n");
-        r.add("JWT_PRIVATE_KEY_FILE",()->directory.resolve("private.pem").toString()); r.add("JWT_PUBLIC_KEY_FILE",()->directory.resolve("public.pem").toString());
-        r.add("DATABASE_URL",()->System.getenv("NARA_AUTH_TEST_DATABASE_URL")); r.add("DATABASE_USER",()->"nara_test"); r.add("DATABASE_PASSWORD",()->"test-only-database-password");
-        r.add("BFF_INTERNAL_SECRET",()->INTERNAL); r.add("EMAIL_CHALLENGE_SECRET",()->"test-only-email-secret-at-least-32-characters");
-        r.add("SMTP_HOST",()->"127.0.0.1"); r.add("MAIL_FROM",()->"tests@nara.local");
-    }
-    @BeforeEach void clear() {
-        db.execute("TRUNCATE users,web_sessions,auth_rate_limits CASCADE");
-        doAnswer(inv->{ var message=(SimpleMailMessage)inv.getArgument(0); var matcher=Pattern.compile("[0-9]{6}").matcher(message.getText()); assertTrue(matcher.find()); code=matcher.group(); return null; }).when(mail).send(any(SimpleMailMessage.class));
-    }
-    @AfterAll static void cleanKeys() throws Exception {
-        if(directory!=null) { Files.deleteIfExists(directory.resolve("private.pem")); Files.deleteIfExists(directory.resolve("public.pem")); Files.deleteIfExists(directory); }
-    }
-    AuthService.Credentials registered(String email) {
-        service.register("Pessoa teste",email,"Senha123!"); service.verify(email,code); return service.login(email,"Senha123!");
-    }
+class AuthIntegrationTest extends AccountsIntegrationBase {
     @Test void requiresConfirmationAndStoresOnlyAdaptivePasswordHash() {
         service.register("Bruno"," BRUNO@EXAMPLE.COM ","Senha123!");
         assertThrows(AuthFailure.class,()->service.login("bruno@example.com","Senha123!"));
@@ -72,7 +35,7 @@ class AuthIntegrationTest {
         assertNotEquals("Senha123!",hash); assertTrue(passwords.matches("Senha123!",hash));
         service.verify("bruno@example.com",code);
         assertThrows(AuthFailure.class,()->service.verify("bruno@example.com",code));
-        var login=service.login("BRUNO@example.com","Senha123!"); var jwt=decoder.decode(login.accessToken());
+        var login=signIn("BRUNO@example.com","Senha123!"); var jwt=decoder.decode(login.accessToken());
         assertEquals(login.user().id().toString(),jwt.getSubject()); assertFalse(jwt.hasClaim("email")); assertFalse(jwt.hasClaim("password"));
         assertEquals(List.of("LEARNER"),login.user().roles());
         assertEquals(600,java.time.Duration.between(jwt.getIssuedAt(),jwt.getExpiresAt()).getSeconds());
@@ -113,7 +76,7 @@ class AuthIntegrationTest {
         assertThrows(JwtException.class,()->decoder.decode(first.accessToken()));
     }
     @Test void logoutAndLogoutAllRevokeImmediatelyWithoutAffectingOtherAccounts() {
-        var a=registered("a@example.com"); var b=service.login("a@example.com","Senha123!"); var other=registered("other@example.com");
+        var a=registered("a@example.com"); var b=signIn("a@example.com","Senha123!"); var other=registered("other@example.com");
         service.logout(a.user().id(),UUID.fromString(decoder.decode(a.accessToken()).getClaimAsString("sid")));
         assertThrows(JwtException.class,()->decoder.decode(a.accessToken())); decoder.decode(b.accessToken());
         service.logoutAll(b.user().id()); assertThrows(JwtException.class,()->decoder.decode(b.accessToken())); decoder.decode(other.accessToken());
@@ -124,8 +87,10 @@ class AuthIntegrationTest {
         assertThrows(JwtException.class,()->decoder.decode(a.accessToken()));
         assertThrows(AuthFailure.class,()->service.resetPassword("reset@example.com",reset,"OutraSenha123!"));
         assertThrows(AuthFailure.class,()->service.login("reset@example.com","Senha123!"));
-        var b=service.login("reset@example.com","OutraSenha123!");
-        assertThrows(AuthFailure.class,()->service.changePassword(b.user().id(),"errada","NovaSenha456!"));
+        var b=signIn("reset@example.com","OutraSenha123!");
+        // 403 e não 401: o BFF interpreta 401 como sessão inválida e desconectaria quem apenas errou a senha atual.
+        var wrong=assertThrows(AuthFailure.class,()->service.changePassword(b.user().id(),"errada","NovaSenha456!"));
+        assertEquals(403,wrong.status); assertEquals("INVALID_PASSWORD",wrong.code);
         decoder.decode(b.accessToken()); service.changePassword(b.user().id(),"OutraSenha123!","NovaSenha456!");
         assertThrows(JwtException.class,()->decoder.decode(b.accessToken())); service.login("reset@example.com","NovaSenha456!");
     }
@@ -156,10 +121,10 @@ class AuthIntegrationTest {
     @Test void allLearningOperationsRequireConfirmedIdentityAndSupportedRole() throws Exception {
         var paths=List.of("/api/simulations","/api/ia/simulations","/api/school/simulations","/api/school/dto/simulations",
             "/api/school/jpa/simulations","/api/school/validation/simulations","/api/school/relationships/simulations",
-            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations");
+            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations");
         for(String path:paths) api.perform(post(path).contentType("application/json").content("{}").header("X-Role","ADMIN"))
             .andExpect(status().isUnauthorized());
-        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state"))
+        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state"))
             api.perform(get(path)).andExpect(status().isUnauthorized());
         api.perform(get("/api/scenarios")).andExpect(status().isOk());
         service.register("Pendente","pending@example.com","Senha123!");
@@ -180,8 +145,11 @@ class AuthIntegrationTest {
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken()).header("X-Role","ADMIN"))
             .andExpect(status().isForbidden());
         db.update("INSERT INTO user_roles(user_id,role) VALUES (?,'ADMIN')",c.user().id());
+        // A promoção vale somente em uma nova sessão, aberta com o segundo fator.
+        api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isForbidden());
+        c=signInAdmin("permissions@example.com","Senha123!");
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken()))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.dashboardAvailable").value(false));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.dashboardAvailable").value(true));
         api.perform(get("/api/school/transactions/state").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isOk());
         db.update("DELETE FROM user_roles WHERE user_id=? AND role='ADMIN'",c.user().id());
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isForbidden());
@@ -192,7 +160,7 @@ class AuthIntegrationTest {
         var provisioning=new AdminProvisioning(db,passwords,new org.springframework.jdbc.support.JdbcTransactionManager(db.getDataSource()));
         var input=new AuthController.Register("Admin teste","admin-bootstrap@example.com","SenhaAdmin123!");
         assertTrue(provisioning.create(input)); assertFalse(provisioning.create(input));
-        var c=service.login(input.email(),input.password()); assertEquals(List.of("ADMIN"),c.user().roles());
+        var c=signInAdmin(input.email(),input.password()); assertEquals(List.of("ADMIN"),c.user().roles());
         api.perform(get("/internal/admin/access").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isOk());
         api.perform(get("/api/school/relationships/state").header("Authorization","Bearer "+c.accessToken())).andExpect(status().isOk());
         String stored=db.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,c.user().id());
@@ -202,7 +170,7 @@ class AuthIntegrationTest {
         assertEquals(stored,db.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,c.user().id()));
         var learner=registered("preserve@example.com");
         assertThrows(AuthFailure.class,()->provisioning.create(new AuthController.Register("Alterar","preserve@example.com","Senha123!")));
-        assertEquals(List.of("LEARNER"),service.me(learner.user().id()).roles());
+        assertEquals(List.of("LEARNER"),service.me(learner.user().id(),UUID.fromString(decoder.decode(learner.accessToken()).getClaimAsString("sid"))).roles());
     }
     @Test void adminCliReadsStdinWithoutStartingWebServerOrPrintingCredentials() throws Exception {
         var input=new AuthController.Register("CLI teste","admin-cli@example.com","SenhaCli123!");
@@ -219,7 +187,7 @@ class AuthIntegrationTest {
             String output=new String(child.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
             assertEquals(0,child.exitValue()); assertTrue(output.contains("Conta administrativa criada."));
             assertFalse(output.contains(input.password())); assertFalse(output.contains("password_hash"));
-            assertEquals(List.of("ADMIN"),service.login(input.email(),input.password()).user().roles());
+            assertEquals(List.of("ADMIN"),signInAdmin(input.email(),input.password()).user().roles());
         } finally { if(child.isAlive()) child.destroyForcibly(); }
     }
     private UUID watchedRun(UUID uid,String lesson) {
@@ -280,6 +248,91 @@ class AuthIntegrationTest {
         assertTrue(json.valueToTree(learning.summary(uid,true)).path("preview").asBoolean());
         for(String table:List.of("learning_enrollments","learning_progress","learning_runs","learning_attempts"))assertEquals(0,db.queryForObject("SELECT count(*) FROM "+table+" WHERE user_id=?",Integer.class,uid));
     }
+    /** Abrir a aula e ver o erro não contam; só a sequência com a resposta, vista até o fim, libera o quiz. */
+    @Test void logicLessonNeedsTheAnsweredProgramAndFiveOfSixSyntaxQuestions() throws Exception {
+        var c=registered("logic@example.com");UUID uid=c.user().id();String id="logic-print-input",bearer="Bearer "+c.accessToken();
+        api.perform(get("/api/logic/print-input/state").header("Authorization",bearer)).andExpect(status().isOk());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_runs WHERE user_id=?",Integer.class,uid));
+        var body=json.readTree(api.perform(post("/api/logic/print-input/simulations").header("Authorization",bearer).contentType("application/json").content("{\"name\":\"Bia\"}"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertEquals("tracked",body.path("learning").path("mode").asText());UUID run=UUID.fromString(body.path("learning").path("runId").asText());
+        assertFalse(db.queryForObject("SELECT step_ids::text FROM learning_runs WHERE id=?",String.class,run).contains("Bia"));
+        for(int i=0;i<4;i++){
+            assertEquals(false,learning.lesson(uid,id,false).get("quizUnlocked"));
+            db.update("UPDATE learning_runs SET next_allowed_at=now()-interval '1 second' WHERE id=?",run);
+            learning.acknowledge(uid,run,i,body.path("steps").get(i).path("id").asText());
+        }
+        assertEquals(true,learning.lesson(uid,id,false).get("quizUnlocked"));
+        var attempt=new ArrayList<>(answers(id,true));assertEquals(6,attempt.size());
+        for(int i=0;i<2;i++)attempt.set(i,(attempt.get(i)+1)%4);
+        assertEquals(false,learning.submit(uid,id,UUID.randomUUID(),attempt,false).get("passed"));
+        attempt.set(1,answers(id,true).get(1));
+        assertEquals(true,learning.submit(uid,id,UUID.randomUUID(),attempt,false).get("passed"));
+        // A segunda aula abre com a primeira aprovada; só as três concluem a trilha atual.
+        assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
+        var second=json.readTree(api.perform(post("/api/logic/variables/simulations").header("Authorization",bearer).contentType("application/json").content("{\"age\":\"21\"}"))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        UUID next=UUID.fromString(second.path("learning").path("runId").asText());assertEquals(8,second.path("steps").size());
+        for(int i=0;i<8;i++){
+            db.update("UPDATE learning_runs SET next_allowed_at=now()-interval '1 second' WHERE id=?",next);
+            learning.acknowledge(uid,next,i,second.path("steps").get(i).path("id").asText());
+        }
+        learning.submit(uid,"logic-variables",UUID.randomUUID(),answers("logic-variables",true),false);
+        assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
+        watchedRun(uid,"logic-operators");learning.submit(uid,"logic-operators",UUID.randomUUID(),answers("logic-operators",true),false);
+        assertEquals("COMPLETED",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
+        learning.activate(uid,"backend",false,null,false);
+        assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='backend'",String.class,uid));
+    }
+    @Test void secondLogicLessonStaysLockedUntilTheFirstIsPassed() throws Exception {
+        var c=registered("logic-locked@example.com");String bearer="Bearer "+c.accessToken();learning.activate(c.user().id(),"logic",false,null,false);
+        api.perform(post("/api/logic/variables/simulations").header("Authorization",bearer).contentType("application/json").content("{\"age\":\"21\"}")).andExpect(status().is4xxClientError());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_runs WHERE user_id=?",Integer.class,c.user().id()));
+    }
+    /** Quem terminou uma versão menor recebe as aulas novas em ordem, e a conquista sobrevive à versão seguinte. */
+    @Test void lessonsAddedAfterCompletionOpenInOrderAndStayCompleted() throws Exception {
+        var c=registered("grows@example.com");UUID uid=c.user().id();var original=learningCatalog.currentCourse("logic");int base=original.path("version").asInt();
+        for(String id:List.of("logic-print-input","logic-variables","logic-operators")){watchedRun(uid,id);learning.submit(uid,id,UUID.randomUUID(),answers(id,true),false);}
+        var module=(com.fasterxml.jackson.databind.node.ObjectNode)learningCatalog.module("logic");var lessons=((com.fasterxml.jackson.databind.node.ArrayNode)original.path("lessons").deepCopy());
+        try {
+            for(int extra=1;extra<=2;extra++){
+                var lesson=(com.fasterxml.jackson.databind.node.ObjectNode)original.path("lessons").get(0).deepCopy();
+                lessons.add(lesson.put("id","logic-extra-"+extra).put("endpoint","/api/logic/extra-"+extra+"/simulations").put("stateEndpoint","/api/logic/extra-"+extra+"/state").put("position",3+extra));
+            }
+            for(int version=base+1;version<=base+2;version++){
+                var next=(com.fasterxml.jackson.databind.node.ObjectNode)original.deepCopy();next.put("version",version);next.set("lessons",lessons.deepCopy());
+                db.update("INSERT INTO learning_courses(module_id,version,definition) VALUES ('logic',?,?::jsonb)",version,next.toString());
+            }
+            module.put("currentVersion",base+1);
+            var added=additional(uid);assertEquals("NOT_STARTED",added.get(0).path("state").asText());assertFalse(added.get(0).path("locked").asBoolean());assertTrue(added.get(1).path("locked").asBoolean());
+            assertEquals("LESSON_LOCKED",assertThrows(lab.learning.LearningProblem.class,()->learning.requireExecution(uid,"logic-extra-2",false)).code);
+            watchedRun(uid,"logic-extra-1");learning.submit(uid,"logic-extra-1",UUID.randomUUID(),answers("logic-extra-1",true),false);
+            module.put("currentVersion",base+2);
+            added=additional(uid);assertEquals("COMPLETED",added.get(0).path("state").asText());assertFalse(added.get(1).path("locked").asBoolean());
+            assertEquals(true,learning.lesson(uid,"logic-extra-1",false).get("completed"));
+        } finally {module.put("currentVersion",base);for(String table:List.of("learning_enrollments","learning_attempts","learning_runs","learning_progress","learning_courses"))db.update("DELETE FROM "+table+" WHERE module_id='logic' AND version>?",base);}
+    }
+    private com.fasterxml.jackson.databind.JsonNode additional(UUID uid){
+        for(var m:json.valueToTree(learning.summary(uid,false)).path("modules"))if(m.path("id").asText().equals("logic"))return m.path("additionalLessons");
+        throw new AssertionError("Lógica ausente do resumo.");
+    }
+    /** O sorteio só sugere; a conta guarda a escolha, e a sugestão seguinte evita os já usados. */
+    @Test void characterIsSuggestedChosenOncePerAccountAndCanBeChanged() throws Exception {
+        db.update("DELETE FROM learning_characters");String path="/api/learning/character";
+        var c=registered("character@example.com");UUID uid=c.user().id();String bearer="Bearer "+c.accessToken();
+        api.perform(get(path)).andExpect(status().isUnauthorized());
+        api.perform(get(path).header("Authorization",bearer)).andExpect(status().isOk()).andExpect(jsonPath("$.character").isEmpty()).andExpect(jsonPath("$.suggestion").isNotEmpty());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_characters",Integer.class));
+        for(String invalid:List.of("{}","{\"characterId\":\"\"}","{\"characterId\":\"outro\"}"))
+            api.perform(post(path).header("Authorization",bearer).contentType("application/json").content(invalid)).andExpect(status().isBadRequest());
+        for(String chosen:List.of("andre","ana-elisa"))
+            api.perform(post(path).header("Authorization",bearer).contentType("application/json").content("{\"characterId\":\""+chosen+"\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.character").value(chosen));
+        assertEquals("ana-elisa",db.queryForObject("SELECT character_id FROM learning_characters WHERE user_id=?",String.class,uid));
+        var other=registered("other-character@example.com").user().id();
+        for(int i=0;i<40;i++)assertNotEquals("ana-elisa",characters.state(other,false).get("suggestion"));
+        assertEquals("andre",characters.choose(other,"andre",true).get("character"));
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_characters WHERE user_id=?",Integer.class,other),"ADMIN não grava");
+    }
     @Test void moduleSwitchIsExplicitAtomicAndPreservesVersionedProgress() throws Exception {
         var definition=(com.fasterxml.jackson.databind.node.ObjectNode)learningCatalog.currentCourse("backend").deepCopy();definition.put("moduleId","frontend");
         var lessons=json.createArrayNode();var copy=(com.fasterxml.jackson.databind.node.ObjectNode)definition.path("lessons").get(0).deepCopy();copy.put("id","frontend-first");copy.put("path","/modulos/frontend/first");copy.put("endpoint","/api/frontend/simulations");lessons.add(copy);definition.set("lessons",lessons);
@@ -327,7 +380,7 @@ class AuthIntegrationTest {
             assertEquals("COMPLETED",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=?",String.class,uid));
             var newer=registered("new-version@example.com");learning.activate(newer.user().id(),"backend",false,null,false);
             assertEquals(2,db.queryForObject("SELECT version FROM learning_enrollments WHERE user_id=?",Integer.class,newer.user().id()));
-        } finally {module.put("currentVersion",1);db.update("DELETE FROM learning_enrollments WHERE version=2");db.update("DELETE FROM learning_attempts WHERE version=2");db.update("DELETE FROM learning_runs WHERE version=2");db.update("DELETE FROM learning_progress WHERE version=2");db.update("DELETE FROM learning_courses WHERE version=2");}
+        } finally {module.put("currentVersion",1);for(String table:List.of("learning_enrollments","learning_attempts","learning_runs","learning_progress","learning_courses"))db.update("DELETE FROM "+table+" WHERE module_id='backend' AND version=2");}
     }
     @Test void existingCurriculumSnapshotCannotBeSilentlyOverwritten() {
         var original=learningCatalog.currentCourse("backend");var changed=(com.fasterxml.jackson.databind.node.ObjectNode)original.deepCopy();changed.put("title","Alteração sem nova versão");
@@ -349,7 +402,7 @@ class AuthIntegrationTest {
             .content("{\"name\":\"Teste\",\"email\":\"api@example.com\",\"password\":\"Senha123!\",\"role\":\"ADMIN\"}"))
             .andExpect(status().isAccepted()).andExpect(header().string("Cache-Control","no-store")).andExpect(jsonPath("$.password").doesNotExist());
         assertEquals(List.of("LEARNER"),db.queryForList("SELECT role FROM user_roles",String.class));
-        service.verify("api@example.com",code); var login=service.login("api@example.com","Senha123!");
+        service.verify("api@example.com",code); var login=signIn("api@example.com","Senha123!");
         api.perform(get("/internal/auth/me").header("X-Nara-Bff",INTERNAL).header("Authorization","Bearer "+login.accessToken())).andExpect(status().isOk()).andExpect(jsonPath("$.email").value("api@example.com"));
         api.perform(post("/internal/auth/login").header("X-Nara-Bff",INTERNAL).contentType("application/json").content("{\"email\":null}"))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.stackTrace").doesNotExist());

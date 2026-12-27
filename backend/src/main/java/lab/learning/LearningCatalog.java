@@ -14,10 +14,14 @@ public class LearningCatalog {
     private final ObjectMapper json;
     private final JdbcTemplate db;
     public final List<JsonNode> modules;
+    public final List<String> characters;
     public LearningCatalog(ObjectMapper json,JdbcTemplate db) throws java.io.IOException {
         this.json=json;this.db=db;
         JsonNode root;try(var in=new ClassPathResource("learning/catalog.json").getInputStream()){root=json.readTree(in);}
         modules=new ArrayList<>();root.get("modules").forEach(modules::add);
+        var people=new ArrayList<String>();root.path("characters").forEach(id->people.add(id.asText()));
+        if(people.isEmpty())throw new IllegalStateException("Catálogo sem personagens.");
+        characters=List.copyOf(people);
         for(JsonNode course:root.get("courses")) {
             validate(course);
             db.update("INSERT INTO learning_courses(module_id,version,definition) VALUES (?,?,?::jsonb) ON CONFLICT DO NOTHING",course.path("moduleId").asText(),course.path("version").asInt(),course.toString());
