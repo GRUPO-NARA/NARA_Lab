@@ -28,7 +28,7 @@ O Backend tem **10 etapas obrigatórias**, de API/HTTP até Spring Security. Cad
 | --- | --- |
 | Backend | Trilha sequencial com progresso e avaliação no servidor |
 | Inteligência Artificial | Biblioteca e Hamburgueria disponíveis como prévias, sem percentual de conclusão |
-| Nivelamento NARA (Python) | Mapa em `/modulos/nivelamento` com personagem escolhido pelo aluno. Lógica de Programação: aulas 1 (`print` e `input`), 2 (variáveis e tipos) e 3 (operadores aritméticos), com Simulação, Teoria e Quiz; outras cinco, GitHub, FastAPI e Dados em breve |
+| Nivelamento NARA (Python) | Mapa em `/modulos/nivelamento` com personagem escolhido pelo aluno. Lógica de Programação: aulas 1 (`print` e `input`), 2 (variáveis e tipos), 3 (operadores aritméticos), 4 (condicionais, com personagem que anda conforme o programa), 5 (repetição com `for`, `range` e `while`, com a fila andando), 6 (estruturas de dados: lista, dicionário e tupla, com palpite antes de executar), 7 (funções: parâmetros, valor padrão e `return`, com a máquina da oficina) e 8 (orientação a objetos: atributos, métodos e os quatro pilares, com robôs), com Simulação, Teoria e Quiz. GitHub, aberta para quem conclui Lógica: aulas 1 (primeiro commit, com um terminal simulado e o estúdio de fotos) e 2 (histórico e desfazer, com `git diff`, `git restore`, `git revert` e `.gitignore` no arquivo de fotos); aulas 3 a 5, FastAPI e Dados em breve |
 | Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis | Estrutura preparada; trilhas ainda não publicadas |
 | Projeto/desafio final | Fora desta entrega; regras e protótipo de frontend serão definidos depois |
 
@@ -109,7 +109,7 @@ node --test frontend/tests/*.test.mjs
 ./scripts/test-case-api.sh
 ```
 
-A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. `NARA_TESTS=CaseIntegrationTest` antes do script executa só a suíte indicada. Em 26/12/2026 passaram 50 testes gerais Java, 69 testes PostgreSQL (21 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard, 14 da gestão de contas e 12 do projeto final), 12 da API montada no projeto final, 40 testes Node, o build do frontend e, no Chromium, o projeto final em computador e celular, o mapa do Backend e a jornada completa, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
+A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. `NARA_TESTS=CaseIntegrationTest` antes do script executa só a suíte indicada. Em 28/12/2026 passaram 256 testes gerais Java, 74 testes PostgreSQL (26 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard, 14 da gestão de contas e 12 do projeto final), 12 da API montada no projeto final, 70 testes Node, o build do frontend e, no Chromium, as oito aulas de Lógica, as duas de GitHub, o projeto final em computador e celular, os mapas do Nivelamento e do Backend e a jornada completa, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
 
 ### Verificação automática no GitHub
 
@@ -120,7 +120,7 @@ Cada push na `develop` e cada pull request para `main` ou `develop` executa [`.g
 | Backend | Testes gerais Java e a API montada no projeto final |
 | Banco | Contas, segundo fator, dashboard, aprendizado e projeto final em PostgreSQL 16 |
 | Frontend | Testes Node e build |
-| Navegador | Jornada completa, projeto final, aulas de Lógica, mapa do Nivelamento e mapa do Backend no Chromium |
+| Navegador | Jornada completa, projeto final, aulas de Lógica e de GitHub, mapa do Nivelamento e mapa do Backend no Chromium |
 
 Banco e Navegador começam depois do Backend, para reaproveitar as bibliotecas Java que ele baixou; rodam mesmo se ele falhar. O resultado aparece no pull request e na aba **Actions**, com o log da etapa que falhou. A verificação não publica nada, não usa segredos e, por enquanto, apenas avisa: o merge só é bloqueado se a proteção da `main` for ativada no GitHub.
 
@@ -128,7 +128,7 @@ No Windows, use o Docker Desktop para executar o projeto; os testes de banco exi
 
 ## Passos futuros
 
-A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. No Nivelamento NARA, a próxima aula é Condicionais; turmas entram em entrega separada.
+A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. No Nivelamento NARA, faltam as aulas 3 a 5 de GitHub e a prática com entrega por link; turmas entram em entrega separada.
 
 ## Créditos
 

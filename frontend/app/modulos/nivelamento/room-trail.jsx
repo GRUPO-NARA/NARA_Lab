@@ -5,13 +5,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 
-const memory = 'nara:nivelamento-sala';
-/** Última sala mostrada neste navegador: serve só para animar o avanço; o progresso vem do servidor. */
-const recall = () => { try { return Number(localStorage.getItem(memory)) || 0; } catch { return 0; } };
-const remember = value => { try { localStorage.setItem(memory, value); } catch { /* sem armazenamento, só não há animação */ } };
+const memory = id => `nara:nivelamento-sala${id === 'logic' ? '' : `-${id}`}`;
+/** Última sala mostrada de cada parada neste navegador: serve só para animar o avanço; o progresso vem do servidor. */
+const recall = id => { try { return Number(localStorage.getItem(memory(id))) || 0; } catch { return 0; } };
+const remember = (id, value) => { try { localStorage.setItem(memory(id), value); } catch { /* sem armazenamento, só não há animação */ } };
 
-/** Trilha das oito salas. O personagem fica na sala atual e caminha quando uma aula foi concluída desde a última visita. */
-export default function RoomTrail({ rooms, here, character }) {
+/** Trilha das salas de uma parada. O personagem fica na sala atual e caminha quando uma aula foi concluída desde a última visita. */
+export default function RoomTrail({ id, rooms, here, character }) {
   const list = useRef(null), figure = useRef(null), shown = useRef(0);
   const [spot, setSpot] = useState(null), [walking, setWalking] = useState(false);
   useLayoutEffect(() => {
@@ -20,8 +20,8 @@ export default function RoomTrail({ rooms, here, character }) {
       const card = list.current.children[position - 1], { offsetWidth: width, offsetHeight: height } = figure.current;
       setSpot({ x: card.offsetLeft + card.offsetWidth - width - 14, y: card.offsetTop + card.offsetHeight - height - 10 });
     };
-    const before = shown.current || recall(), walk = before > 0 && before < here;
-    place(walk ? before : here); shown.current = here; remember(here);
+    const before = shown.current || recall(id), walk = before > 0 && before < here;
+    place(walk ? before : here); shown.current = here; remember(id, here);
     let timer;
     if (walk) timer = setTimeout(() => { setWalking(true); place(here); }, 700);
     // O observador também avisa ao iniciar; só reposiciona quando a largura muda de fato.
@@ -29,7 +29,7 @@ export default function RoomTrail({ rooms, here, character }) {
     const observer = new ResizeObserver(() => { if (list.current.offsetWidth === width) return; width = list.current.offsetWidth; clearTimeout(timer); setWalking(false); place(here); });
     observer.observe(list.current);
     return () => { clearTimeout(timer); observer.disconnect(); };
-  }, [here, character]);
+  }, [id, here, character]);
   return <div className="nivel-trail">
     <ol ref={list}>{rooms.map(room => <li key={room.position} className={`is-${room.kind} ${character && room.position === here ? 'has-character' : ''}`}>
       <b className="nivel-number" aria-hidden="true">{room.kind === 'done' ? <Check size={19} /> : room.position}</b>

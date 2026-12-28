@@ -4,7 +4,7 @@ export const learningPages = new Set([
   '/modulos/backend/relacionamentos', '/modulos/backend/cadastro-de-produtos', '/modulos/backend/crud-escolar',
   '/modulos/backend/dto-escolar', '/modulos/backend/validacao-e-erros', '/modulos/backend/persistencia-jpa',
   '/modulos/backend/spring-security', '/modulos/inteligencia-artificial/biblioteca', '/modulos/inteligencia-artificial/hamburgueria', '/modulos/logica/print-e-input', '/modulos/logica/variaveis-e-tipos',
-  '/modulos/logica/operadores'
+  '/modulos/logica/operadores', '/modulos/logica/condicionais', '/modulos/logica/repeticao', '/modulos/logica/estruturas-de-dados', '/modulos/logica/funcoes', '/modulos/logica/orientacao-a-objetos', '/modulos/github/primeiro-commit', '/modulos/github/historico-e-desfazer'
 ]);
 const destinations = new Set([...learningPages, '/modulos/backend', '/modulos/backend/projeto-final', '/modulos/nivelamento', '/modulos/inteligencia-artificial', '/admin', '/admin/contas', '/meu-aprendizado']);
 /** Lista exata bloqueia URLs externas, caminhos codificados e retorno para endpoints de API. */
@@ -13,8 +13,8 @@ export const canLearn = user => Array.isArray(user?.roles) && user.roles.some(ro
 export const isAdmin = user => Array.isArray(user?.roles) && user.roles.includes('ADMIN');
 export const loginDestination = (user, next) => safeReturnPath(next) || (isAdmin(user) ? '/admin' : '/meu-aprendizado');
 export const publicCatalogPaths = new Set(['scenarios', 'ia/scenarios', 'school/scenarios', 'boot/scenarios', 'security/scenarios', 'http-bridge/scenarios']);
-export const protectedStatePaths = new Set(['school/relationships/state', 'school/transactions/state', 'logic/print-input/state', 'logic/variables/state', 'logic/operators/state']);
-export const simulationPaths = new Set(['simulations', 'ia/simulations', 'school/simulations', 'school/dto/simulations', 'school/validation/simulations', 'school/jpa/simulations', 'school/relationships/simulations', 'school/transactions/simulations', 'boot/simulations', 'security/simulations', 'http-bridge/simulations', 'logic/print-input/simulations', 'logic/variables/simulations', 'logic/operators/simulations']);
+export const protectedStatePaths = new Set(['school/relationships/state', 'school/transactions/state', 'logic/print-input/state', 'logic/variables/state', 'logic/operators/state', 'logic/conditionals/state', 'logic/loops/state', 'logic/structures/state', 'logic/functions/state', 'logic/objects/state', 'git/commit/state', 'git/history/state']);
+export const simulationPaths = new Set(['simulations', 'ia/simulations', 'school/simulations', 'school/dto/simulations', 'school/validation/simulations', 'school/jpa/simulations', 'school/relationships/simulations', 'school/transactions/simulations', 'boot/simulations', 'security/simulations', 'http-bridge/simulations', 'logic/print-input/simulations', 'logic/variables/simulations', 'logic/operators/simulations', 'logic/conditionals/simulations', 'logic/loops-range/simulations', 'logic/loops/simulations', 'logic/structures-list/simulations', 'logic/structures/simulations', 'logic/functions-average/simulations', 'logic/functions/simulations', 'logic/objects-robot/simulations', 'logic/objects/simulations', 'git/commit-first/simulations', 'git/commit/simulations', 'git/history-ignore/simulations', 'git/history/simulations']);
 
 /** Rotas do progresso têm contrato fechado; nenhum identificador de estudante é aceito na URL. */
 export function learningRouteAllowed(path, method) {

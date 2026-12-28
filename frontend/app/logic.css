@@ -15,6 +15,8 @@
 .logic-tabs button span { font-size: 14px; }
 
 .logic-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); grid-template-areas: "stage code" "stage terminal" "stage memory" "stage actions"; grid-template-rows: auto auto auto 1fr; gap: 16px 22px; align-items: start; }
+.logic-side { display: contents; }
+@media (min-width: 901px) { .logic-grid.is-memory-first { grid-template-areas: "stage code" "stage terminal" "stage actions"; grid-template-rows: auto auto 1fr; } .is-memory-first .logic-side { display: grid; grid-area: stage; gap: 16px; } .is-memory-first .logic-side > * { grid-area: auto; } }
 .logic-stage { grid-area: stage; } .logic-source { grid-area: code; } .logic-terminal { grid-area: terminal; } .logic-memory { grid-area: memory; } .logic-actions { grid-area: actions; }
 .logic-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fffcf6; }
 .logic-card > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
@@ -30,7 +32,10 @@
 .logic-room text.is-plate { fill: var(--ink); } .logic-room text.is-value { fill: #fff; }
 .logic-door { fill: none; stroke: #ffd36b; stroke-width: 7; animation: logic-appear .3s ease-out; } .logic-door.is-error { stroke: #ff5a3c; }
 .logic-cursor { fill: #fff; animation: logic-blink 1.1s steps(2, jump-none) infinite; }
-.logic-visitor { position: absolute; inset: 0; }
+.logic-visitor { position: absolute; inset: 0; } .logic-walker { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logic-bar line { stroke: var(--ink); stroke-width: 17; stroke-linecap: round; } .logic-bar line + line { stroke: #e2553b; stroke-width: 10; } .logic-room svg .logic-bar { animation: logic-appear .3s ease-out; }
+.logic-light { fill: #8d8478; stroke: var(--ink); stroke-width: 3; } .logic-light.is-checking { fill: #ffd36b; animation: logic-blink .8s steps(2, jump-none) infinite; } .logic-light.is-open { fill: #58b947; } .logic-light.is-denied { fill: #ff5a3c; }
+.logic-tile rect { fill: #fffaf0; stroke: var(--ink); stroke-width: 2.5; transition: fill .25s; } .logic-tile.is-called rect { fill: var(--accent); } .logic-room .logic-tile text { animation: none; }
 .is-waiting .logic-visitor { animation: logic-hop 1.6s ease-in-out infinite; }
 .logic-bubble { position: absolute; max-width: 36%; margin: 0; padding: 8px 13px; border: 2px solid var(--ink); border-radius: 13px 13px 3px; background: #fff; font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; animation: logic-appear .3s ease-out; }
 .logic-bubble.is-right { border-radius: 13px 13px 13px 3px; }
@@ -46,9 +51,10 @@
 
 .logic-code { margin: 0; padding: 8px 0; list-style: none; counter-reset: line; background: #221d17; color: #f4ecdf; font: 16px/1.4 "DejaVu Sans Mono", Consolas, Menlo, monospace; }
 .logic-code li { display: flex; align-items: baseline; gap: 14px; padding: 9px 16px 9px 12px; border-left: 5px solid transparent; counter-increment: line; transition: background .25s; }
-.logic-code li::before { content: counter(line); color: #b3a690; }
+.logic-code li::before { content: counter(line); color: #b3a690; } .logic-code:has(li:nth-child(10)) li::before { min-width: 2ch; }
 .logic-code code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .logic-code small { flex-shrink: 0; margin-left: auto; color: #f1e4cd; font: 13px Arial, sans-serif; }
+.logic-code .is-skipped code { opacity: .45; }
 .logic-code .is-current { border-color: var(--accent); background: #5a4110; }
 .logic-code .is-command { color: #ffc64a; } .logic-code .is-text { color: #b9d99a; } .logic-code .is-number { color: #9cc9ff; }
 
@@ -62,7 +68,34 @@
 .logic-code .logic-answer { align-self: center; max-width: 260px; margin-block: -4px; }
 .logic-code li:has(.logic-answer) { align-items: center; }
 .logic-answer input:focus-visible, .logic-answer button:focus-visible, .logic-screen button:focus-visible { outline-color: #fff; }
-.logic-screen button, .logic-answer button, .logic-actions .is-primary, .logic-locked button, .logic-open { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 9px 18px; border: 1px solid #c98500; border-radius: 9px; background: var(--accent); color: var(--ink); font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 700; text-decoration: none; }
+.logic-code li:has(.logic-range) { flex-wrap: wrap; } .logic-code li:has(.logic-range) code { flex: 1; }
+.logic-range { flex: 1 0 100%; min-width: 0; margin: 0; padding: 4px 0 2px; color: #fff; font: 15px/1.4 Arial, Helvetica, sans-serif; }
+.logic-range fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } .logic-range legend { margin-bottom: 7px; padding: 0; font-weight: 700; }
+.logic-range fieldset div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 390px; }
+.logic-range fieldset button { min-height: 44px; padding: 6px; border: 1px solid #a48a55; border-radius: 9px; background: #2f281f; color: #fff; font-size: 15px; font-weight: 700; }
+.logic-range fieldset button[aria-pressed=true] { border-color: #fff; background: #fff; color: var(--ink); }
+.logic-range-fields { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; margin-top: 12px; }
+.logic-range label { display: grid; gap: 4px; width: 92px; } .logic-range label small { margin: 0; color: #f1e4cd; font-size: 14px; line-height: 1.25; }
+.logic-range input { width: 100%; min-height: 46px; padding: 7px 12px; border: 3px solid var(--accent); border-radius: 9px; background: #fff; color: var(--ink); font-size: 17px; scroll-margin-block: 150px 90px; }
+.logic-range .is-send { margin-top: 25px; }
+.logic-guess-field { display: grid; gap: 14px; } .logic-guess-field fieldset div { display: flex; flex-wrap: wrap; max-width: none; } .logic-guess-field fieldset button { padding-inline: 15px; min-width: 48px; }
+.logic-range .is-line { display: flex; align-items: center; gap: 12px; width: auto; } .logic-range .is-line input { width: 84px; }
+.logic-guess-field button { scroll-margin-block: 150px 250px; }
+.logic-guess-field .is-send { justify-self: start; margin-top: 0; }
+.logic-caption .logic-guess { margin-top: 10px; padding: 9px 13px; border-left: 4px solid var(--accent); border-radius: 0 9px 9px 0; background: #fff5dd; font-size: 16px; } .logic-caption .logic-guess.is-right { border-color: #4f7f3d; background: #edf6e6; }
+.logic-memory > .logic-local { display: block; margin: 14px; padding: 12px 0 0; border: 2px dashed var(--accent); border-radius: 11px; background: #fff8e6; } .logic-memory .logic-local > p { margin: 0 18px; }
+.logic-plans, .logic-objects { display: grid; gap: 12px; margin: 0; padding: 14px 18px; list-style: none; }
+.logic-plans { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-bottom: 1px solid var(--line); background: #eff6fc; } .logic-plans li { padding: 10px 13px; border: 2px dashed #7fa6c9; border-radius: 10px; background: #fff; }
+.logic-memory .logic-plans p, .logic-memory .logic-objects p { color: var(--ink); } .logic-plans small, .logic-objects small { color: var(--muted); font-size: 14px; }
+.logic-objects { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); } .logic-objects li { display: grid; align-content: start; gap: 9px; padding: 11px 13px; border: 1px solid var(--line); border-left: 6px solid var(--robot); border-radius: 10px; background: #fff; }
+.logic-objects header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .logic-objects header b { padding: 1px 8px; border-radius: 6px; background: var(--accent); font: 700 14px "DejaVu Sans Mono", Consolas, Menlo, monospace; }
+.logic-objects div { display: flex; flex-wrap: wrap; gap: 8px; } .logic-objects code { padding: 5px 10px; } .logic-objects code.is-active { box-shadow: 0 0 0 3px var(--accent); }
+.logic-variables .is-wide { grid-column: 1 / -1; }
+.logic-quiz code.is-block { display: block; margin-top: 10px; padding: 12px 14px; background: #221d17; color: #f4ecdf; font-weight: 400; font-size: 15px; line-height: 1.6; white-space: pre; overflow-x: auto; }
+.logic-quiz legend:has(.is-block) { float: left; width: 100%; margin-bottom: 14px; } .logic-quiz legend:has(.is-block) ~ * { clear: both; }
+.logic-range :focus-visible { outline-color: #fff; }
+.logic-theory.is-inline p code { padding: 1px 6px; border-radius: 5px; background: #f3e8d4; font: 600 .92em "DejaVu Sans Mono", Consolas, Menlo, monospace; }
+.logic-screen button, .logic-range .is-send, .logic-answer button, .logic-actions .is-primary, .logic-locked button, .logic-open { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 9px 18px; border: 1px solid #c98500; border-radius: 9px; background: var(--accent); color: var(--ink); font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: 700; text-decoration: none; }
 .logic-screen .logic-run { margin-top: 20px; }
 .logic-error { margin: 0; padding: 12px 18px; background: #fdeae4; color: #7a2413; font-size: 15px; }
 .logic-memory > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 18px; }
@@ -83,6 +116,7 @@
 .logic-theory section { padding: 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: #fffcf6; }
 .logic-theory .is-warm { border-color: #e6c987; background: #fff5dd; } .logic-theory .is-java { border-color: #a9c3da; background: #eff6fc; } .logic-theory .is-java .logic-eyebrow { margin: 0; }
 .logic-theory .logic-compare + .logic-link { margin-top: 16px; }
+.logic-theory.is-inline .logic-users + .logic-link { margin-top: 14px; }
 .logic-theory h3 { margin: 10px 0 0; font-size: 17px; }
 .logic-users.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .logic-users code { font: 600 15px "DejaVu Sans Mono", Consolas, Menlo, monospace; }
@@ -95,7 +129,7 @@
 .logic-theory .logic-code li { color: #f4ecdf; font-size: 16px; }
 .logic-theory .logic-link { margin-bottom: 0; color: var(--muted); font-size: 16px; }
 .logic-history, .logic-users, .logic-compare { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 14px 0 0; padding: 0; list-style: none; }
-.logic-compare { grid-template-columns: 1fr 1fr; }
+.logic-compare { grid-template-columns: 1fr 1fr; } .logic-compare.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .logic-history li { padding-top: 10px; border-top: 4px solid var(--accent); } .logic-history strong { font-size: 23px; }
 .logic-users li { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .logic-history p, .logic-users p, .logic-compare p { margin: 4px 0 0; font-size: 16px; }
@@ -115,6 +149,39 @@
 
 .logic-quiz > .logic-open { margin: 14px 0 18px; }
 
+/* Aulas de GitHub: terminal, três áreas e o clarão da foto. */
+.git-terminal { padding: 14px 16px 18px; background: #221d17; color: #f4ecdf; font: 15px/1.5 "DejaVu Sans Mono", Consolas, Menlo, monospace; }
+.git-terminal.is-follow { min-height: 220px; max-height: min(620px, 72vh); overflow-y: auto; overscroll-behavior: auto; } .git-terminal:focus-visible { outline-offset: -3px; outline-color: var(--accent); }
+.git-terminal > div + div { margin-top: 12px; }
+.git-terminal p { margin: 0; color: #f4ecdf; font: inherit; overflow-wrap: anywhere; } .git-terminal p > span { color: #6fcf7c; font-weight: 700; } .git-terminal code { font: inherit; font-weight: 700; }
+.git-terminal .is-command { color: #ffc64a; } .git-terminal .is-text { color: #b9d99a; }
+.git-terminal pre { margin: 4px 0 0; color: #d9cfbf; font: inherit; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.git-terminal .is-current { margin-inline: -16px; padding: 8px 16px 8px 11px; border-left: 5px solid var(--accent); background: #35291a; }
+.git-terminal .is-staged { color: #9be08a; } .git-terminal .is-pending, .git-terminal .is-fatal { color: #ffab98; }
+.git-terminal .logic-run { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; margin-top: 6px; padding: 9px 18px; border: 1px solid #c98500; border-radius: 9px; background: var(--accent); color: var(--ink); font: 700 16px Arial, Helvetica, sans-serif; }
+.git-terminal .logic-run:focus-visible { outline-color: #fff; }
+.git-terminal .logic-range { margin-top: 14px; font-family: Arial, Helvetica, sans-serif; }
+.logic-range label.is-wide { width: 100%; } .logic-range label.is-wide input { width: 100%; max-width: none; text-align: left; }
+.logic-memory > .git-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 10px; padding: 14px; }
+.git-areas section { min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; } .git-areas h3 { margin: 0 0 8px; font-size: 15px; }
+.git-areas ul, .git-areas ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; } .git-areas li { display: grid; justify-items: start; gap: 3px; animation: logic-appear .35s ease-out; }
+.logic-memory .git-areas code { padding: 4px 8px; border: 1px solid #cdbb9b; border-radius: 7px; font-size: 15px; } .git-areas .is-active code { box-shadow: 0 0 0 3px var(--accent); }
+.git-areas small { color: var(--muted); font-size: 14px; } .git-areas small.is-staged { color: #724500; } .git-areas small.is-saved { color: #2b5320; } .git-areas small.is-changed { color: #9a2f17; } .git-areas strong { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.logic-theory .git-terminal { border-radius: 11px; } .logic-theory .git-terminal p { color: #f4ecdf; font-size: 15px; } .logic-theory.is-inline .git-terminal p code { padding: 0; background: none; font: inherit; font-weight: 700; } .logic-theory .logic-compare p + .git-terminal { margin-block: 8px; }
+.git-command { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 22px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); } .git-command > h3, .git-command > p { grid-column: 1 / -1; margin: 0; } .git-command h3 { font-size: 19px; }
+.git-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px 22px; margin: 14px 0 0; } .logic-theory .git-terms + p { margin-top: 16px; } .logic-theory ol code { padding: 2px 6px; border-radius: 5px; background: #f3e8d4; font-size: .92em; font-weight: 700; } .git-terms dt, .git-terms dd { margin: 0; font-size: 16px; line-height: 1.5; } .git-terms dt code { padding: 2px 7px; border-radius: 5px; background: #f3e8d4; font: 700 .95em "DejaVu Sans Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; } .git-terms dd { color: #40372c; }
+.git-command .git-terminal { align-self: start; margin-top: 8px; } .git-command dl { display: grid; align-content: start; gap: 8px; margin: 8px 0 0; } .git-command dt, .git-command dd { margin: 0; font-size: 16px; line-height: 1.5; } .git-command dt code, .git-command h3 code { padding: 2px 7px; border-radius: 5px; background: #f3e8d4; font: 700 .95em "DejaVu Sans Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; } .git-command dd { color: #40372c; }
+.git-terminal .is-note { color: #9cc3e6; }
+.logic-memory .git-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 14px 0; } .logic-memory .git-compare > p { grid-column: 1 / -1; margin: 0; font-size: 15px; }
+.git-compare section { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: #fff; } .git-compare h3 { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.git-compare ol { margin: 0; padding: 6px 0; list-style: none; font: 14px/1.5 "DejaVu Sans Mono", Consolas, Menlo, monospace; } .git-compare li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 4px; min-height: 1.5em; padding: 2px 10px; overflow-wrap: anywhere; }
+.git-compare .is-old { background: #fde4de; color: #8d2a14; font-weight: 700; } .git-compare .is-new { background: #e4f2dc; color: #2b5320; font-weight: 700; } .git-compare .is-gone { color: var(--muted); }
+.git-areas small.is-ignored { color: #5b5249; } .git-areas .is-ignored-file code { border-style: dashed; background: #f1ede6; }
+.logic-room text.git-sheet { fill: #6a6156; font-family: "DejaVu Sans Mono", Consolas, Menlo, monospace; } .logic-room text.git-sheet.is-old { fill: #a5331a; } .logic-room text.git-sheet.is-new { fill: #2f6a22; }
+.git-photo { fill: #fffdf8; stroke: var(--ink); stroke-width: 3; }
+.git-flash { position: absolute; inset: 0; background: radial-gradient(#fff, #fff0); opacity: 0; pointer-events: none; animation: git-flash .7s ease-out; }
+@keyframes git-flash { 15% { opacity: .85; } }
+
 @keyframes logic-appear { from { opacity: 0; transform: translateY(5px); } }
 @keyframes logic-blink { to { opacity: 0; } }
 @keyframes logic-hop { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-1.3%); } }
@@ -122,7 +189,7 @@
 @media (max-width: 900px) {
   .logic-page { padding-top: 14px; }
   .logic-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "terminal" "code" "memory" "actions"; grid-template-rows: none; gap: 12px; }
-  .logic-grid.is-code-first { grid-template-areas: "stage" "code" "terminal" "memory" "actions"; }
+  .logic-grid.is-code-first { grid-template-areas: "stage" "code" "terminal" "memory" "actions"; } .logic-grid.is-memory-first { grid-template-areas: "stage" "code" "memory" "terminal" "actions"; }
   .logic-theory > * { grid-column: span 12 !important; }
   .logic-history, .logic-users, .logic-users.is-three { grid-template-columns: 1fr 1fr; }
 }
@@ -132,13 +199,17 @@
   .logic-room { width: calc(100% - 12px); margin-block: 6px; }
   .logic-bubble { padding: 6px 9px; font-size: 14px; }
   .logic-caption { min-height: 90px; padding: 10px 14px; } .logic-caption p { font-size: 16px; }
-  .logic-playbar { gap: 6px; padding: 9px 12px; } .logic-playbar label { font-size: 0; } .logic-playbar select { font-size: 14px; }
-  .logic-code { font-size: 14px; } .logic-code li { gap: 9px; padding-inline: 8px 10px; } .logic-code small { display: none; }
+  .logic-playbar { gap: 5px; padding: 9px 10px; } .logic-playbar label { font-size: 0; } .logic-playbar select { padding-inline: 4px 2px; font-size: 14px; }
+  .logic-code { font-size: 14px; } .logic-code li { gap: 9px; padding-inline: 8px 10px; } .logic-code li > small { display: none; }
+  .logic-range label { width: calc((100% - 24px) / 3); } .logic-range .is-send { width: 100%; margin-top: 0; }
   .logic-actions button { width: 100%; }
   .logic-variables { padding: 12px 14px; } .logic-variables code { font-size: 14px; padding-inline: 8px; }
   .logic-answer button { padding-inline: 13px; }
   .logic-theory { gap: 12px; } .logic-theory section { padding: 16px; } .logic-theory .logic-code li { font-size: 14px; }
-  .logic-history, .logic-users, .logic-users.is-three, .logic-compare { grid-template-columns: minmax(0, 1fr); }
+  .logic-history, .logic-users, .logic-users.is-three, .logic-compare, .logic-compare.is-three { grid-template-columns: minmax(0, 1fr); }
   .logic-open { width: 100%; }
+  .git-command { grid-template-columns: minmax(0, 1fr); } .logic-theory .git-terminal p { font-size: 14px; }
+  .git-terminal { padding: 12px; font-size: 14px; } .git-terminal.is-follow { max-height: 60vh; } .git-terminal .is-current { margin-inline: -12px; padding-inline: 8px 12px; }
+  .logic-memory > .git-areas { grid-template-columns: minmax(0, 1fr); padding: 12px; } .git-areas ul li { grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .logic-page *, .logic-page *::before { animation: none !important; transition: none !important; } }

@@ -308,11 +308,11 @@ Cada execução sorteia **Codex ou Claude Code** e os integrantes da equipe que 
 
 ## Mapa do Nivelamento NARA
 
-Rota pública `/modulos/nivelamento`; `/modulos/logica` leva para ela. São quatro paradas: Lógica de Programação, GitHub, FastAPI, Dados e projeto final. Só a primeira está aberta.
+Rota pública `/modulos/nivelamento`; `/modulos/logica` leva para ela. São quatro paradas: Lógica de Programação, GitHub, FastAPI, Dados e projeto final. As duas primeiras estão abertas, e a de GitHub exige Lógica concluída.
 
-- **Mapa e Lista:** clicar em uma parada mostra os detalhes na mesma página. Em Lógica aparecem as oito salas, com o estado de cada aula: concluída, próxima, falta o quiz, bloqueada ou em breve. Somente o servidor libera uma aula.
+- **Mapa e Lista:** clicar em uma parada mostra os detalhes na mesma página. O mapa abre na parada em que a pessoa está. Lógica tem oito salas e GitHub, cinco, com o estado de cada aula: concluída, próxima, falta o quiz, bloqueada ou em breve. Somente o servidor libera uma aula.
 - **Personagem:** na primeira visita com conta, o servidor sugere um dos dez integrantes, de preferência entre os menos usados. O aluno fica com ele, sorteia outro ou escolhe. A escolha fica na conta e vale em qualquer aparelho; **Trocar personagem** não muda o progresso. Fechar sem confirmar não grava, e a pergunta volta na próxima visita.
-- **Caminhada:** o personagem fica na próxima aula e anda até ela quando uma aula foi concluída desde a última visita naquele navegador. Só segue para o GitHub quando as oito aulas estiverem publicadas e concluídas.
+- **Caminhada:** o personagem fica na próxima aula e anda até ela quando uma aula foi concluída desde a última visita naquele navegador. Só segue para o GitHub com as oito aulas de Lógica concluídas.
 - **Outros casos:** visitante vê o mapa sem links; quem cursa outra trilha recebe o caminho para trocar; o administrador abre qualquer aula publicada sem gravar.
 
 ## Módulo Lógica de Programação · Guia das simulações
@@ -364,3 +364,120 @@ Rota `/modulos/logica/operadores`, liberada após a aprovação na aula 2. O cai
 | --- | --- |
 | `GET /api/logic/operators/state` | Etapas da abertura e do exemplo de erro; não inicia progresso |
 | `POST /api/logic/operators/simulations` | Recebe `paid` (inteiro de 18 a 100) e devolve as onze etapas |
+
+### Aula 4 · Condicionais (Catraca)
+
+Rota `/modulos/logica/condicionais`, liberada após a aprovação na aula 3. O programa confere os créditos do cartão e decide se a catraca abre.
+
+- **Simulação:** na linha 2, `creditos = ____`, o aluno informa de 0 a 10. O painel mostra a pergunta (`3 >= 1`) e a resposta (`True` ou `False`). As linhas do caminho não escolhido ficam apagadas, e a última roda sempre, por não ter recuo. No fim, um botão convida a ver o outro caminho; é opcional.
+- **Movimento:** a pessoa entra e anda até a catraca. Com crédito, a barra abre e ela atravessa; sem crédito, dá um passo para trás e vai à recarga. Pausar congela a caminhada, a velocidade muda o passo e voltar etapas mostra o lugar anterior. Com movimento reduzido, ela aparece já no lugar final.
+- **Avisos ao completar:** vazio, texto, decimal, zero à esquerda e valor acima de 10 recebem explicações diferentes.
+- **Erro para experimentar:** `print` sem recuo mostra o `IndentationError` e a correção. O programa nem começa, então ninguém se mexe. Não conta como aula vista.
+- **Teoria:** condição, `if` e `else`, sinais de comparação, `=` e `==`, dois pontos e recuo. `elif` aparece como passo além, fora do quiz.
+- **Quiz:** seis questões de sintaxe; aprovação com cinco.
+
+| Operação | Contrato |
+| --- | --- |
+| `GET /api/logic/conditionals/state` | Etapas da abertura e do exemplo de erro; não inicia progresso |
+| `POST /api/logic/conditionals/simulations` | Recebe `credits` (inteiro de 0 a 10) e devolve oito etapas, com `gate`, `place` e `skipped` |
+
+### Aula 5 · Repetição (Impressora de crachás)
+
+Rota `/modulos/logica/repeticao`, liberada após a aprovação na aula 4. A aula tem duas partes na mesma simulação.
+
+- **Parte 1, `for` e `range`:** quatro pessoas esperam nos lugares 0 a 3. O aluno escolhe se o range recebe um, dois ou três números (fim; começo e fim; começo, fim e pulo). A cada volta, a pessoa do número da vez busca o crachá e sai, e o destaque volta para a linha do `for`. O terceiro número é o pulo, não a quantidade de voltas.
+- **Parte 2, `while`:** o aluno informa de 0 a 4 pessoas. Antes de cada volta o painel mostra a pergunta (`3 > 0`) e a resposta; com `True`, uma pessoa é atendida e a fila anda.
+- **Erros:** aspas no range (`TypeError`) e `while` sem diminuir a fila, interrompido depois de três voltas com `KeyboardInterrupt`.
+- **Limites da sala, não do Python:** começo de 0 a 3, fim de 0 a 4 e pulo de 1 a 3. O pulo negativo aparece só na Teoria.
+- **Quiz:** seis perguntas, três de `range`, duas de `while` e uma de recuo; passa com cinco e só abre depois das duas partes.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/logic/loops/state` | Abertura até o range e os dois exemplos de erro; não inicia progresso |
+| `POST /api/logic/loops-range/simulations` | Recebe `range` (lista de um a três textos) e devolve a parte 1 até a pergunta da fila; não inicia progresso. Exige login, mas não a aprovação na aula 4 |
+| `POST /api/logic/loops/simulations` | Recebe `range` e `queue` e devolve as duas partes; é a execução avaliada. A quantidade de etapas depende das respostas |
+
+### Aula 6 · Estruturas de dados (Almoxarifado)
+
+Rota `/modulos/logica/estruturas-de-dados`, liberada após a aprovação na aula 5. A aula tem duas partes na mesma simulação, e nas duas o aluno dá um palpite antes de executar.
+
+- **Palpite:** escolhido em botões junto da linha a completar. Não vai ao servidor, não é gravado nem vale nota: a página só o mostra ao lado do que apareceu.
+- **Parte 1, lista:** `append` coloca o motor na posição 3, o aluno escolhe uma posição de 0 a 3, `len` conta os itens e o `for` percorre a lista. Maria Eduarda vai até cada caixa.
+- **Parte 2, dicionário:** Bruno Raphael pede uma peça e uma quantidade de 1 a 9. Há três caminhos: entrega (a caixa muda de mãos e o valor diminui), quantidade insuficiente e peça não cadastrada. As placas da prateleira passam a mostrar a quantidade. “Fazer outro pedido” refaz só esta parte.
+- **Erros:** posição que não existe (`IndexError`), chave que não existe (`KeyError`) e mudança em uma **tupla** (`TypeError`), com cadeado nas caixas. A leitura da tupla funciona; com lista, a mesma troca dá certo.
+- **Teoria:** lista e dicionário, com adicionar, modificar e remover (pelo índice na lista, pela chave no dicionário), tupla com exemplos, quadro para escolher entre os três e conjunto como passo além.
+- **Quiz:** seis perguntas, três de sintaxe (uma sobre tupla) e três de leitura de código; passa com cinco e só abre depois das duas partes.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/logic/structures/state` | Abertura até a posição e os três exemplos de erro; não inicia progresso |
+| `POST /api/logic/structures-list/simulations` | Recebe `position` e devolve a parte 1 até o pedido; não inicia progresso. Exige login, mas não a aprovação na aula 5 |
+| `POST /api/logic/structures/simulations` | Recebe `position`, `order` e `quantity` e devolve as duas partes; é a execução avaliada |
+
+### Aula 7 · Funções (Oficina)
+
+Rota `/modulos/logica/funcoes`, liberada após a aprovação na aula 6. A máquina da oficina é a função: as esteiras de entrada têm o nome dos parâmetros, e a de saída traz o que o `return` devolve.
+
+- **Parte 1, `media(a, b)`:** o aluno informa duas notas inteiras de 0 a 10 e dá um palpite da média. André leva os valores, o destaque do código entra na função e ele volta com o resultado. As variáveis de dentro aparecem em um quadro próprio, que some quando a função termina.
+- **Parte 2, `situacao(nota, minimo=7)`:** um `for` chama a função para Ana, Carlos e Pedro. O aluno informa a nota mínima (5, 6 ou 7) ou não informa e usa o padrão, em cinza na esteira. O palpite é quantas pessoas serão aprovadas. “Mudar a nota mínima” refaz só esta parte.
+- **Erros:** falta um valor (`TypeError`), `print` no lugar de `return` (sem mensagem de erro, mas o resultado é `None`) e variável da função usada fora dela (`NameError`).
+- **Teoria:** o que é e por que usar; partes; criar e chamar; parâmetro e argumento; valor padrão; `return`, `print` e `None`; vários valores; escopo; função que usa outra; listas; funções prontas e módulos; boas práticas; erros comuns; e, como passo além, `*args`, `**kwargs`, `lambda`, recursão e dicas de tipo.
+- **Quiz:** seis perguntas, três de sintaxe e três de leitura de código; passa com cinco e só abre depois das duas partes.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/logic/functions/state` | Abertura até a chamada e os três exemplos de erro; não inicia progresso |
+| `POST /api/logic/functions-average/simulations` | Recebe `first` e `second` e devolve a parte 1 até a nota mínima; não inicia progresso. Exige login, mas não a aprovação na aula 6 |
+| `POST /api/logic/functions/simulations` | Recebe `first`, `second` e `minimum` (vazio usa o padrão) e devolve as duas partes; é a execução avaliada |
+
+### Aula 8 · Orientação a objetos (Fábrica de robôs)
+
+Rota `/modulos/logica/orientacao-a-objetos`, liberada após a aprovação na aula 7. A classe é o projeto; cada robô é um objeto. “O que o programa guardou” mostra a ficha da classe e a de cada objeto, com os próprios atributos.
+
+- **Parte 1, `class Robo`:** o Beto chega sem características, e o `__init__` preenche `nome` e `bateria`, um atributo de cada vez. O aluno escolhe a bateria da Lia (30 a 100) e dá um palpite de com quanto ela fica depois que o Beto trabalha. Só a bateria do Beto muda, e a etiqueta `self` aponta quem está agindo.
+- **Parte 2, herança e polimorfismo:** `Pintor` e `Entregador` herdam de `Robo` e trocam o método `trabalhar`. O aluno escolhe a classe do Max e diz o que ele vai fazer. A mesma chamada no `for` leva cada robô ao seu posto. “Mudar a classe do Max” refaz só esta parte.
+- **Erros:** método sem `self` (`TypeError`), atributo que não existe e `__bateria` lida fora da classe (`AttributeError`).
+- **Teoria:** o que é e quando usar; classe, objeto, atributo e método; atributos em seção própria (criar, ler, mudar, valor padrão, do objeto e da classe); partes da classe; `self`; criação do objeto; métodos; os quatro pilares; composição; `__str__`; boas práticas; erros comuns; e, como passo além, `@property`, `@dataclass`, `@classmethod`, `@staticmethod`, herança múltipla e a mesma ideia em Java.
+- **Quiz:** seis perguntas, três de sintaxe e três de leitura de código; passa com cinco e só abre depois das duas partes. Com a aprovação, a trilha de Lógica fica concluída e o personagem segue para a parada GitHub.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/logic/objects/state` | Abertura até a criação da Lia e os três exemplos de erro; não inicia progresso |
+| `POST /api/logic/objects-robot/simulations` | Recebe `battery` e devolve a parte 1 até a escolha da classe; não inicia progresso. Exige login, mas não a aprovação na aula 7 |
+| `POST /api/logic/objects/simulations` | Recebe `battery` e `kind` (`Robo`, `Pintor` ou `Entregador`) e devolve as duas partes; é a execução avaliada |
+
+## Módulo GitHub · Guia das simulações
+
+### Aula 1 · Primeiro commit (Estúdio de fotos)
+
+Rota `/modulos/github/primeiro-commit`, liberada para quem concluiu Lógica. Um commit é uma foto do projeto: cada pessoa leva um arquivo, `git add` a põe no palco e `git commit` tira a foto, que vai para a parede do histórico. O terminal mostra as respostas em inglês, como no Git; nenhum comando é executado no servidor, e os códigos dos commits são fictícios.
+
+- **Parte 1:** `ls`, `git init`, `git status` e `git add ____`. O aluno escolhe `jogo.py`, `README.md` ou o ponto e dá um palpite de quantos arquivos saem na foto. O ponto leva também `senhas.txt`, com um alerta.
+- **Parte 2:** um arquivo guardado muda e passa de novo por `git add`. O aluno escreve a mensagem do segundo commit (3 a 50 caracteres) e dá um palpite sobre a primeira foto; `git log --oneline` mostra as duas.
+- **Onde está cada arquivo:** três quadros, com a pasta, o palco (preparados) e o histórico.
+- **Erros:** commit sem `git add`, pasta sem `git init` e Git sem nome e e-mail.
+- **Teoria:** o que são Git e GitHub, como funcionam, história, as três áreas, cada comando e suas partes, instalação nos três sistemas, conta, acesso, senhas e erros comuns.
+- **Quiz:** seis perguntas, três de comandos e três de leitura do terminal; passa com cinco e só abre depois das duas partes.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/git/commit/state` | Abertura até o `git add` e os três exemplos de erro; não inicia progresso |
+| `POST /api/git/commit-first/simulations` | Recebe `target` e devolve a parte 1 até a mensagem do segundo commit; não inicia progresso. Exige login, mas não a conclusão de Lógica |
+| `POST /api/git/commit/simulations` | Recebe `target` e `message` e devolve as duas partes; é a execução avaliada |
+
+### Aula 2 · Histórico e desfazer (Arquivo de fotos)
+
+Rota `/modulos/github/historico-e-desfazer`, liberada após a aprovação na aula 1. Continua o mesmo jogo, com dois commits e `senhas.txt` ainda à vista. Quem mudou vai à mesa de comparação; quem é ignorado passa ao tapete `.gitignore`, mas não sai da sala.
+
+- **Parte 1:** `git diff` mostra o número trocado sem querer (7 por 70), com as duas versões lado a lado, e `git restore` descarta a mudança. O aluno escolhe a linha do `.gitignore` (`senhas.txt`, `*.txt` ou `*.py`) e dá um palpite de quantos arquivos novos somem do `git status`. Com `*.py` nenhum some, porque o Git já acompanha `jogo.py`, e a aula corrige a linha.
+- **Parte 2:** com três fotos na parede, o aluno escolhe qual commit desfazer e dá um palpite de quantas ficam. São quatro: `git revert` acrescenta uma foto. Ao desfazer “Ignora as senhas”, a senha volta para a lista.
+- **O que mudou e onde está:** a comparação, a pasta, a lista do `.gitignore` e o histórico.
+- **Erros:** `git restore` com o nome errado, `git revert` com mudança não guardada e `.gitignore` criado depois do commit da senha.
+- **Teoria:** qual comando usar em cada situação, cada comando e suas partes, como ler o `git diff`, regras e modelo do `.gitignore`, erros comuns e, fora do quiz, `git reset` e `git commit --amend`.
+- **Quiz:** seis perguntas, três de comandos e três de leitura; passa com cinco.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/git/history/state` | Abertura até a escolha do `.gitignore` e os três exemplos de erro; não inicia progresso |
+| `POST /api/git/history-ignore/simulations` | Recebe `pattern` e devolve a parte 1 até a escolha do commit; não inicia progresso. Exige login, mas não a aprovação na aula 1 |
+| `POST /api/git/history/simulations` | Recebe `pattern` e `commit` (`b4ce1d7` ou `e25a9c3`) e devolve as duas partes; é a execução avaliada |

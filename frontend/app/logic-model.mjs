@@ -3,10 +3,10 @@ export function splitCode(text) {
   return text.split('`').map((part, index) => index % 2 ? { text: part, code: true } : { text: part }).filter(part => part.text);
 }
 
-/** Destaque mínimo da sintaxe usada nas aulas: comandos, textos entre aspas, números e True/False. */
+/** Destaque mínimo da sintaxe usada nas aulas: comandos (e if, elif, else, for, in, range, while, not, len, def, return, from, import, del, class), textos entre aspas, números e True/False. */
 export function highlight(line) {
-  return line.split(/("[^"]*"|\b(?:print|input)\b|\b(?:\d+(?:\.\d+)?|True|False)\b)/).filter(Boolean)
-    .map(text => ({ text, kind: text.startsWith('"') ? 'text' : text === 'print' || text === 'input' ? 'command' : /^(\d+(\.\d+)?|True|False)$/.test(text) ? 'number' : 'plain' }));
+  return line.split(/("[^"]*"|\b(?:print|input|if|elif|else|for|in|range|while|not|len|def|return|from|import|del|class)\b|\b(?:\d+(?:\.\d+)?|True|False|None)\b)/).filter(Boolean)
+    .map(text => ({ text, kind: text.startsWith('"') ? 'text' : /^(print|input|if|elif|else|for|in|range|while|not|len|def|return|from|import|del|class)$/.test(text) ? 'command' : /^(\d+(\.\d+)?|True|False|None)$/.test(text) ? 'number' : 'plain' }));
 }
 
 /** Etapas da abertura que o aluno viu até o fim antes de responder: são enviadas quando a execução passa a existir no servidor. */
@@ -39,7 +39,122 @@ export function paymentProblem(value) {
   return Number(text) > 100 ? 'O caixa só aceita até 100 reais.' : '';
 }
 
+/** Créditos da aula 4: zero também vale, porque leva ao outro caminho do programa. */
+export function creditsProblem(value) {
+  const text = value.trim();
+  if (!text) return 'Digite um número para completar a linha.';
+  if (/^\d+[.,]\d+$/.test(text)) return 'Esse é um número decimal. Aqui, use um número inteiro, como 3.';
+  if (!/^\d+$/.test(text)) return 'Use só números de 0 a 10, sem letras nem aspas.';
+  if (/^0\d/.test(text)) return 'Escreva o número sem zero na frente.';
+  return Number(text) > 10 ? 'O cartão guarda até 10 créditos.' : '';
+}
+
+/** Números do range da aula 5: fim; começo e fim; ou começo, fim e pulo. A sala tem os lugares 0 a 3. */
+export function rangeProblem(values) {
+  const names = values.length === 1 ? ['fim'] : ['começo', 'fim', 'pulo'], limits = { começo: [0, 3], fim: [0, 4], pulo: [1, 3] };
+  for (const [index, value] of values.entries()) {
+    const name = names[index], text = value.trim(), [min, max] = limits[name];
+    if (!text) return `Digite o ${name} para completar a linha.`;
+    if (!/^\d$/.test(text)) return `No ${name}, use só um número inteiro, sem letras nem aspas.`;
+    if (name === 'pulo' && text === '0') return 'O pulo não pode ser 0: o Python nunca sairia do lugar. Use de 1 a 3.';
+    if (Number(text) < min || Number(text) > max) return name === 'fim' ? 'São quatro lugares, de 0 a 3. Por isso, o fim vai até 4.' : `Aqui, o ${name} vai de ${min} a ${max}.`;
+  }
+  return '';
+}
+
+/** Mostra na linha do código o range que o aluno está montando. */
+export const rangeText = values => values.map(value => value.trim() || '?').join(', ');
+
+/** Fila da aula 5: zero também vale, porque mostra um while que não repete. */
+export function queueProblem(value) {
+  const text = value.trim();
+  if (!text) return 'Digite um número para completar a linha.';
+  if (!/^\d+$/.test(text)) return 'Use só números inteiros de 0 a 4, sem letras nem aspas.';
+  if (/^0\d/.test(text)) return 'Escreva o número sem zero na frente.';
+  return Number(text) > 4 ? 'Cabem até 4 pessoas na fila.' : '';
+}
+
+/** Aula 6: cada campo do pedido e o palpite precisam ser escolhidos. Vazio quer dizer que serve. */
+export function positionProblem({ position, guess }) {
+  if (!position) return 'Escolha uma posição da lista.';
+  return guess ? '' : 'Dê seu palpite: qual peça vai aparecer? Errar não atrapalha.';
+}
+export function orderProblem({ order, quantity, guess }) {
+  if (!order) return 'Escolha a peça do pedido.';
+  const text = quantity.trim();
+  if (!text) return 'Digite a quantidade.';
+  if (!/^[1-9]$/.test(text)) return 'Use um número inteiro de 1 a 9 na quantidade, sem letras nem aspas.';
+  return guess ? '' : 'Dê seu palpite: o que vai acontecer? Errar não atrapalha.';
+}
+
+/** Aula 7: duas notas e o palpite da média, que aceita vírgula ou ponto. */
+export function gradesProblem({ first, second, guess }) {
+  if (!first.trim() || !second.trim()) return 'Digite as duas notas.';
+  if (![first, second].every(text => /^([0-9]|10)$/.test(text.trim()))) return 'Use notas inteiras de 0 a 10, sem letras nem aspas.';
+  if (!guess.trim()) return 'Dê seu palpite: qual será a média? Errar não atrapalha.';
+  return /^\d{1,2}([.,]\d{1,2})?$/.test(guess.trim()) ? '' : 'O palpite da média precisa ser um número, como 6 ou 7,5.';
+}
+export function minimumProblem({ minimum, guess }) {
+  if (!minimum) return 'Escolha se você quer informar a nota mínima.';
+  return guess ? '' : 'Dê seu palpite: quantas pessoas serão aprovadas? Errar não atrapalha.';
+}
+export const sameNumber = (guess, result) => Number(guess.trim().replace(',', '.')) === Number(result);
+
+/** Aula 8: um atributo da Lia e, depois, a classe do Max. */
+export function batteryProblem({ battery, guess }) {
+  if (!battery.trim()) return 'Digite a bateria da Lia.';
+  if (!/^([3-9]\d|100)$/.test(battery.trim())) return 'Use um número inteiro de 30 a 100, sem letras nem aspas.';
+  if (!guess.trim()) return 'Dê seu palpite: com quanto a Lia fica? Errar não atrapalha.';
+  return /^\d{1,3}$/.test(guess.trim()) ? '' : 'O palpite precisa ser um número inteiro, como 80.';
+}
+export function kindProblem({ kind, guess }) {
+  if (!kind) return 'Escolha a classe do Max.';
+  return guess ? '' : 'Dê seu palpite: o que o Max vai fazer? Errar não atrapalha.';
+}
+
+/** GitHub, aula 1: o que preparar com git add e, depois, a mensagem do segundo commit. */
+export function targetProblem({ target, guess }) {
+  if (!target) return 'Escolha o que vai depois de git add.';
+  return guess ? '' : 'Dê seu palpite: quantos arquivos vão sair na foto? Errar não atrapalha.';
+}
+export function messageProblem({ message, guess }) {
+  const text = message.trim();
+  if (!text) return 'Escreva a mensagem do commit.';
+  if (text.length < 3) return 'Use pelo menos 3 letras, para a mensagem dizer alguma coisa.';
+  if (text.length > 50) return 'Use até 50 caracteres. Mensagens curtas são mais fáceis de ler no histórico.';
+  if (!/^[\p{L}\p{N} .,:;()+/#?-]+$/u.test(text)) return 'Aqui, use só letras, números e pontuação simples. Aspas, crase, $, ! e barra invertida têm outro papel no terminal.';
+  if (!/\p{L}/u.test(text)) return 'Use palavras: só números não explicam a mudança.';
+  return guess ? '' : 'Dê seu palpite: o que acontece com a primeira foto? Errar não atrapalha.';
+}
+
+/** GitHub, aula 2: a linha do .gitignore e, depois, o commit que o git revert desfaz. */
+export function patternProblem({ pattern, guess }) {
+  if (!pattern) return 'Escolha a linha do .gitignore.';
+  return guess ? '' : 'Dê seu palpite: quantos arquivos novos vão sumir? Errar não atrapalha.';
+}
+export function revertProblem({ commit, guess }) {
+  if (!commit) return 'Escolha o commit que você quer desfazer.';
+  return guess ? '' : 'Dê seu palpite: quantas fotos vão ficar na parede? Errar não atrapalha.';
+}
+
 const durations = { welcome: 3400, ask: 1500, store: 3600, greet: 2600, 'without-quotes': 3000, 'name-error': 4600, fixed: 2600, 'store-name': 3800, 'store-age': 3200, 'store-height': 3200, 'store-freshman': 3600, show: 4000, blank: 1500, replace: 3800, 'show-again': 3200, 'type-error': 4600,
   'price-juice': 3000, 'price-pastry': 3400, multiply: 4600, add: 4000, 'show-total': 3200, pay: 3000, change: 4000, 'show-change': 3600, split: 4600, 'show-split': 4200,
-  'store-total': 2400, 'store-people': 3400, 'zero-division': 4600 };
+  'store-total': 2400, 'store-people': 3400, 'zero-division': 4600,
+  card: 3000, 'store-credits': 2800, question: 4600, answer: 4400, allow: 3800, spend: 4400, else: 4400, recharge: 4000, total: 4600, 'no-indent': 4200, 'indentation-error': 5200, 'fixed-indent': 5600,
+  'printer-on': 3200, 'range-blank': 1500, 'range-values': 5800, turn: 3400, 'turn-next': 4200, badge: 4800, 'badge-next': 4000, 'range-end': 4800, 'queue-blank': 3400, 'queue-in': 4400,
+  'while-true': 5200, 'while-again': 3600, 'queue-show': 3200, 'queue-show-next': 2600, 'queue-serve': 5000, 'queue-serve-next': 3600, 'while-false': 4800, 'queue-end': 4000,
+  'text-range': 3800, 'range-error': 5400, 'fixed-range': 7000, 'endless-start': 3800, 'endless-ask': 3400, 'endless-show': 3000, 'endless-stop': 6000, 'endless-fixed': 7000,
+  'list-create': 4400, 'list-append': 4800, 'position-blank': 1500, 'list-read': 5000, 'list-count': 3800, 'list-for': 5200, 'list-item': 3200, 'stock-create': 6000, 'order-blank': 1500,
+  'order-set': 4200, 'amount-set': 2800, 'check-key': 5600, 'check-amount': 5400, 'order-take': 5200, 'order-deliver': 5800, 'order-short': 5200, 'order-missing': 5400,
+  'position-start': 4800, 'position-error': 5600, 'position-fixed': 5200, 'key-start': 4600, 'key-error': 5600, 'key-fixed': 5400, 'tuple-create': 5200, 'tuple-read': 4400, 'tuple-error': 6600, 'tuple-fixed': 5600,
+  'average-def': 7000, 'average-blank': 1500, 'average-call': 5000, 'average-enter': 6400, 'average-compute': 5200, 'average-return': 5400, 'average-store': 6400, 'average-print': 4000,
+  'class-def': 6000, 'class-create': 5800, 'class-blank': 1500, 'class-turn': 4800, 'class-turn-next': 5000, 'class-call': 6400, 'class-check': 4200, 'class-return': 5200, 'class-print': 4600, 'class-last': 5800,
+  'missing-start': 5000, 'missing-error': 6800, 'missing-fixed': 5000, 'printed-start': 4600, 'printed-show': 5600, 'printed-none': 6400, 'printed-fixed': 5200, 'scope-start': 4600, 'scope-back': 5400, 'scope-error': 4600, 'scope-fixed': 4600,
+  'object-class': 7000, 'object-new': 6400, 'object-name': 6200, 'object-battery': 4800, 'object-blank': 1500, 'object-second': 6400, 'object-call': 5400, 'object-work': 6200, 'object-print': 5200, 'object-other': 5800,
+  'family-class': 6600, 'family-children': 7200, 'family-blank': 1500, 'family-create': 6600, 'family-turn': 4400, 'family-turn-next': 4400, 'family-work': 6200, 'family-print': 4800, 'family-last': 6400,
+  'self-start': 5400, 'self-error': 7200, 'self-fixed': 5000, 'attribute-start': 4800, 'attribute-error': 6000, 'attribute-fixed': 4800, 'hidden-start': 6000, 'hidden-error': 5000, 'hidden-fixed': 6200,
+  'commit-folder': 5200, 'commit-init': 5800, 'commit-status': 7000, 'commit-blank': 1500, 'commit-add': 6200, 'commit-check': 6400, 'commit-photo': 6800, 'commit-rest': 6800, 'commit-edit': 6400, 'commit-changed': 5000, 'commit-restage': 5400, 'commit-message': 1500, 'commit-second': 6200, 'commit-log': 6800,
+  'unstaged-start': 4400, 'unstaged-error': 6200, 'unstaged-fixed': 5000, 'outside-start': 4400, 'outside-error': 6400, 'outside-fixed': 5600, 'identity-start': 4800, 'identity-error': 7200, 'identity-fixed': 6400,
+  'history-log': 5000, 'history-edit': 5600, 'history-diff': 7600, 'history-restore': 7000, 'history-status': 6600, 'history-blank': 1500, 'history-ignore': 7600, 'history-correct': 5600, 'history-keep': 6800, 'history-list': 7000, 'history-choose': 1500, 'history-revert': 7200, 'history-after': 6400, 'history-end': 7000,
+  'misspelled-start': 5000, 'misspelled-error': 6200, 'misspelled-fixed': 5000, 'unsaved-start': 4800, 'unsaved-error': 6800, 'unsaved-fixed': 6800, 'late-start': 6400, 'late-error': 7600, 'late-fixed': 8200 };
 export const stepDuration = step => durations[step?.id] || 3000;

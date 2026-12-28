@@ -16,11 +16,12 @@ if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then
  mvn -f backend/pom.xml -Dtest="${NARA_TESTS:-AuthIntegrationTest,AdminMfaIntegrationTest,AdminDashboardIntegrationTest,AdminAccountsIntegrationTest,CaseIntegrationTest}" "$@" test
 fi
 # NARA_TEST_BROWSER: true = jornada de contas e aulas; case = projeto final de Backend; logic = aulas 1 e 2 de Lógica;
-# leveling = mapa do Nivelamento e aula 3.
+# leveling = mapa do Nivelamento e aula 3; conditionals = aula 4, com a pessoa andando; loops = aula 5, com a fila andando;
+# structures = aula 6, com o palpite e as caixas do almoxarifado; functions = aula 7, com a máquina da oficina; objects = aula 8, com os robôs; git-commit = aula 1 de GitHub, com o estúdio de fotos; git-history = aula 2, com o arquivo de fotos.
 if [[ "${NARA_TEST_BROWSER:-false}" != false ]]; then
  export NARA_TEST_DATABASE_URL="postgresql://nara_test@127.0.0.1:$NARA_TEST_PORT/nara_auth_test"
  export NARA_TEST_TEMP
  # NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado e permite rodar as duas jornadas ao mesmo tempo.
  if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then mvn -f backend/pom.xml "$@" -DskipTests package; fi
- if [[ "$NARA_TEST_BROWSER" == case || "$NARA_TEST_BROWSER" == logic || "$NARA_TEST_BROWSER" == leveling ]]; then node "scripts/test-$NARA_TEST_BROWSER-browser.mjs"; else node scripts/test-auth-browser.mjs; fi
+ if [[ "$NARA_TEST_BROWSER" == case || "$NARA_TEST_BROWSER" == logic || "$NARA_TEST_BROWSER" == leveling || "$NARA_TEST_BROWSER" == conditionals || "$NARA_TEST_BROWSER" == loops || "$NARA_TEST_BROWSER" == structures || "$NARA_TEST_BROWSER" == functions || "$NARA_TEST_BROWSER" == objects || "$NARA_TEST_BROWSER" == git-commit || "$NARA_TEST_BROWSER" == git-history ]]; then node "scripts/test-$NARA_TEST_BROWSER-browser.mjs"; else node scripts/test-auth-browser.mjs; fi
 fi

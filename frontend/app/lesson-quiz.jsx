@@ -7,9 +7,9 @@ import { learningRequest } from './lib/learning-client.mjs';
 import { splitCode } from './logic-model.mjs';
 import './backend-quiz.css';
 
-/** Trechos entre crases aparecem como código; textos sem crases permanecem iguais. */
+/** Trechos entre crases aparecem como código, em bloco quando têm mais de uma linha; textos sem crases permanecem iguais. */
 export function CodeText({ children }) {
-  return splitCode(children).map((part, index) => part.code ? <code key={index}>{part.text}</code> : part.text);
+  return splitCode(children).map((part, index) => part.code ? <code key={index} className={part.text.includes('\n') ? 'is-block' : undefined}>{part.text}</code> : part.text);
 }
 
 /** Estado do quiz fica com quem o exibe, para sobreviver ao fechamento da janela ou à troca de aba. */

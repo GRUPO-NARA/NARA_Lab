@@ -90,7 +90,7 @@ jobs:
     needs: backend
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       # Instalado só nesta máquina; não é dependência do projeto.
       PLAYWRIGHT_VERSION: 1.63.0
@@ -138,6 +138,41 @@ jobs:
       - name: Mapa do Nivelamento
         env:
           NARA_TEST_BROWSER: leveling
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Condicionais
+        env:
+          NARA_TEST_BROWSER: conditionals
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Repetição
+        env:
+          NARA_TEST_BROWSER: loops
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Estruturas de dados
+        env:
+          NARA_TEST_BROWSER: structures
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Funções
+        env:
+          NARA_TEST_BROWSER: functions
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: Orientação a objetos
+        env:
+          NARA_TEST_BROWSER: objects
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: GitHub, primeiro commit
+        env:
+          NARA_TEST_BROWSER: git-commit
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: GitHub, histórico e desfazer
+        env:
+          NARA_TEST_BROWSER: git-history
           NARA_TEST_SKIP_BUILD: 'true'
         run: ./scripts/test-auth-integration.sh
       - name: Mapa do Backend

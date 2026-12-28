@@ -168,6 +168,20 @@ NARA_TEST_BROWSER=case ./scripts/test-auth-integration.sh -DskipTests
 NARA_TEST_BROWSER=logic ./scripts/test-auth-integration.sh -DskipTests
 # Mapa do Nivelamento, personagem e aula 3:
 NARA_TEST_BROWSER=leveling ./scripts/test-auth-integration.sh -DskipTests
+# Aula 4, com o personagem andando:
+NARA_TEST_BROWSER=conditionals ./scripts/test-auth-integration.sh -DskipTests
+# Aula 5, com a fila andando:
+NARA_TEST_BROWSER=loops ./scripts/test-auth-integration.sh -DskipTests
+# Aula 6, com o palpite e as caixas:
+NARA_TEST_BROWSER=structures ./scripts/test-auth-integration.sh -DskipTests
+# Aula 7, com a máquina da oficina:
+NARA_TEST_BROWSER=functions ./scripts/test-auth-integration.sh -DskipTests
+# Aula 8, com os robôs e o fim da trilha no mapa:
+NARA_TEST_BROWSER=objects ./scripts/test-auth-integration.sh -DskipTests
+# Aula 1 de GitHub, com o estúdio de fotos e o pré-requisito de Lógica:
+NARA_TEST_BROWSER=git-commit ./scripts/test-auth-integration.sh -DskipTests
+# Aula 2 de GitHub, com o arquivo de fotos:
+NARA_TEST_BROWSER=git-history ./scripts/test-auth-integration.sh -DskipTests
 # NARA_TESTS=NomeDaSuite executa só uma suíte; NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado.
 # Alternativa: PLAYWRIGHT_MODULE=/caminho/para/playwright/driver/package
 ```

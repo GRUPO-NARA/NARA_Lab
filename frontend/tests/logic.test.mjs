@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { logicQuizzes } from '../app/logic-quiz-data.mjs';
-import { logicTrail, backendTrail, lessonByPath } from '../app/learning-catalog.mjs';
+import { gitQuizzes } from '../app/git-quiz-data.mjs';
+import { gitTrail, logicTrail, backendTrail, lessonByPath } from '../app/learning-catalog.mjs';
 import { learningPages, protectedStatePaths, simulationPaths, safeReturnPath } from '../app/lib/access-policy.mjs';
 import { people } from '../app/room-motion.mjs';
-import { journeyState, logicRooms, stops, drawAnother } from '../app/modulos/nivelamento/journey-model.mjs';
+import { journeyState, gitRooms, logicRooms, stops, drawAnother } from '../app/modulos/nivelamento/journey-model.mjs';
 import { journeyMaps } from '../app/modulos/nivelamento/journey-map.mjs';
 import { learningRouteAllowed } from '../app/lib/access-policy.mjs';
-import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem } from '../app/logic-model.mjs';
+import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem, creditsProblem, rangeProblem, rangeText, queueProblem, positionProblem, orderProblem, gradesProblem, minimumProblem, sameNumber, batteryProblem, kindProblem, targetProblem, messageProblem, patternProblem, revertProblem, stepDuration } from '../app/logic-model.mjs';
+import { crowdPaths, walkFrame, walkTime } from '../app/logic-walk.mjs';
+import { logicScenes } from '../app/logic-scenes.mjs';
 
 const catalog = JSON.parse(await readFile(new URL('../../backend/src/main/resources/learning/catalog.json', import.meta.url), 'utf8'));
 
@@ -39,7 +42,7 @@ test('cada aula publicada tem página protegida, rota de execução e rota de ab
     assert.ok(simulationPaths.has(lesson.endpoint.replace('/api/', '')));
     assert.ok(protectedStatePaths.has(lesson.stateEndpoint.replace('/api/', '')));
   }
-  assert.equal(Object.keys(lessonByPath).length, backendTrail.length + logicTrail.length);
+  assert.equal(Object.keys(lessonByPath).length, backendTrail.length + logicTrail.length + gitTrail.length);
 });
 
 test('trechos entre crases viram código sem interpretar HTML', () => {
@@ -80,34 +83,96 @@ test('o pagamento da cantina precisa cobrir o pedido', () => {
   for (const [value, hint] of [['', 'Digite'], ['20,5', 'decimal'], ['vinte', 'só números'], ['R$ 20', 'só números'], ['17', 'não paga'], ['0', 'não paga'], ['101', 'até 100']]) assert.ok(paymentProblem(value).includes(hint), value);
 });
 
+test('o cartão da catraca aceita de 0 a 10 créditos', () => {
+  for (const value of ['0', ' 3 ', '10']) assert.equal(creditsProblem(value), '');
+  for (const [value, hint] of [['', 'Digite'], ['1,5', 'decimal'], ['dois', 'só números'], ['-1', 'só números'], ['03', 'sem zero'], ['11', 'até 10']]) assert.ok(creditsProblem(value).includes(hint), value);
+});
+
+test('if, elif e else ganham destaque de comando, mas não dentro de textos', () => {
+  const commands = line => highlight(line).filter(p => p.kind === 'command').map(p => p.text);
+  assert.deepEqual(commands('if creditos >= 1:'), ['if']); assert.deepEqual(commands('elif a == b:'), ['elif']); assert.deepEqual(commands('else:'), ['else']);
+  assert.deepEqual(commands('x = "if else"'), []); assert.equal(highlight('    print("Oi")').map(p => p.text).join(''), '    print("Oi")');
+});
+
+test('a caminhada sai de um ponto, chega ao outro e termina antes da etapa', () => {
+  const scene = logicScenes.turnstile, { door, reader, back, recharge, inside } = scene.places;
+  const start = walkFrame(scene, door, reader, 0), end = walkFrame(scene, door, reader, walkTime(scene, door, reader));
+  assert.deepEqual([start.x, start.y], [door.x, door.y]); assert.deepEqual([end.x, end.y, end.stride, end.moving], [reader.x, reader.y, 0, false]);
+  const middle = walkFrame(scene, reader, inside, walkTime(scene, reader, inside) / 2); assert.ok(middle.moving && middle.x > reader.x && middle.x < inside.x);
+  assert.equal(walkFrame(scene, reader, reader, 0).moving, false); assert.equal(walkTime(scene, reader, reader), 0);
+  // No instante zero ninguém se moveu, mas a caminhada ainda não acabou: a página precisa continuar desenhando.
+  assert.equal(start.done, false); assert.equal(end.done, true); assert.equal(walkFrame(scene, reader, inside, 200, 300).done, false); assert.equal(walkFrame(scene, reader, reader, 0).done, true);
+  // A espera inicial, usada enquanto a barra abre, mantém a pessoa parada.
+  assert.deepEqual([walkFrame(scene, reader, inside, 200, 300).x, walkFrame(scene, reader, inside, 200, 300).moving], [reader.x, false]);
+  for (const [id, from, to, delay] of [['card', door, reader, 0], ['allow', reader, inside, 350], ['else', reader, back, 0], ['recharge', back, recharge, 0], ['fixed-indent', door, inside, 350]])
+    assert.ok(walkTime(scene, from, to) + delay + 400 <= stepDuration({ id }), `${id} acaba antes de a pessoa chegar`);
+});
+
 const summary = (states, extra = {}) => ({ preview: false, activeModule: { moduleId: 'logic', title: 'Lógica' }, modules: [{ id: 'logic', lessons: logicTrail.map((l, i) => ({ id: l.id, state: states[i] || 'NOT_STARTED', locked: i > 0 && states[i - 1] !== 'COMPLETED' })) }], ...extra });
-const kinds = state => state.rooms.map(room => room.kind);
+const kinds = (state, stop = 0) => state.trails[stop].rooms.map(room => room.kind);
 
 test('o mapa lista as oito aulas previstas e abre só as liberadas pelo servidor', () => {
   assert.equal(logicRooms.length, 8); assert.deepEqual(logicTrail.map(l => l.title), logicRooms.slice(0, logicTrail.length).map(r => r.title));
   const start = journeyState(summary([]), 'ready');
-  assert.deepEqual(kinds(start), ['current', 'locked', 'locked', 'soon', 'soon', 'soon', 'soon', 'soon']); assert.equal(start.here, 1); assert.equal(start.stop, 0);
+  assert.deepEqual(kinds(start), ['current', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked']); assert.equal(start.trails[0].here, 1); assert.equal(start.stop, 0);
   const middle = journeyState(summary(['COMPLETED', 'QUIZ_READY']), 'ready');
-  assert.deepEqual(kinds(middle).slice(0, 3), ['done', 'quiz', 'locked']); assert.equal(middle.here, 2); assert.equal(middle.next.path, logicTrail[1].path);
-  assert.ok(middle.rooms.filter(r => ['locked', 'soon'].includes(r.kind)).every(r => r.path === null));
+  assert.deepEqual(kinds(middle).slice(0, 3), ['done', 'quiz', 'locked']); assert.equal(middle.trails[0].here, 2); assert.equal(middle.next.path, logicTrail[1].path);
+  assert.ok(middle.trails[0].rooms.filter(r => ['locked', 'soon'].includes(r.kind)).every(r => r.path === null));
 });
 
-test('com as aulas publicadas concluídas, o personagem espera a próxima sem pular para o GitHub', () => {
-  const state = journeyState(summary(['COMPLETED', 'COMPLETED', 'COMPLETED'], { activeModule: null }), 'ready');
-  assert.equal(state.done, 3); assert.equal(state.here, 3); assert.equal(state.stop, 0); assert.equal(state.caughtUp, true); assert.equal(state.blocked, '');
+/** Lógica concluída e a situação da aula 1 de GitHub que o servidor informou. */
+const afterLogic = (lesson, extra) => { const value = summary(logicTrail.map(() => 'COMPLETED'), { activeModule: null, ...extra }); value.modules.push({ id: 'github', lessons: gitTrail.map(({ id }, i) => i ? { id, state: 'NOT_STARTED', locked: lesson?.state !== 'COMPLETED' } : { id, state: 'NOT_STARTED', locked: false, ...lesson }) }); return value; };
+
+test('com Lógica concluída, o personagem segue para o GitHub e a primeira aula abre', () => {
+  assert.equal(gitRooms.length, 5); assert.deepEqual(gitTrail.map(l => l.title), gitRooms.slice(0, gitTrail.length).map(r => r.title));
+  const state = journeyState(afterLogic(), 'ready');
+  assert.equal(state.trails[0].done, 8); assert.equal(state.trails[0].here, 8); assert.equal(state.stop, 1); assert.equal(state.caughtUp, false); assert.equal(state.blocked, '');
+  assert.deepEqual(kinds(state, 1), ['current', 'locked', 'soon', 'soon', 'soon']); assert.equal(state.next.path, '/modulos/github/primeiro-commit');
+  const done = journeyState(afterLogic({ state: 'COMPLETED' }), 'ready'); assert.equal(done.stop, 1); assert.equal(done.next.path, '/modulos/github/historico-e-desfazer');
+  const value = afterLogic(); value.modules.at(-1).lessons.forEach(lesson => Object.assign(lesson, { state: 'COMPLETED', locked: false })); const end = journeyState(value, 'ready'); assert.equal(end.caughtUp, true); assert.equal(end.blocked, '');
+  const other = journeyState(afterLogic({ locked: true }, { activeModule: { moduleId: 'backend', title: 'Backend' } }), 'ready'); assert.equal(other.blocked, 'Backend');
+});
+
+test('GitHub fica bloqueado enquanto faltar uma aula de Lógica', () => {
+  const value = summary(['COMPLETED']); value.modules.push({ id: 'github', requires: 'Lógica de Programação', lessons: [{ id: gitTrail[0].id, state: 'NOT_STARTED', locked: true }] });
+  const state = journeyState(value, 'ready'); assert.equal(state.stop, 0); assert.equal(kinds(state, 1)[0], 'locked'); assert.equal(state.next.position, 2);
+  assert.equal(catalog.modules.find(m => m.id === 'github').requires, 'logic');
+});
+
+test('aula 2 de GitHub: escolha, palpite e caminhadas que cabem na etapa', () => {
+  assert.equal(patternProblem({ pattern: '*.txt', guess: 'nenhum' }), ''); assert.ok(patternProblem({ pattern: '', guess: 'nenhum' })); assert.ok(patternProblem({ pattern: '*.py', guess: '' }));
+  assert.equal(revertProblem({ commit: 'b4ce1d7', guess: '4 fotos' }), ''); assert.ok(revertProblem({ commit: '', guess: '4 fotos' })); assert.ok(revertProblem({ commit: 'b4ce1d7', guess: '' }));
+  const { places } = logicScenes.archive; assert.equal(logicScenes.archive.frames.length, 4);
+  // As fotos ocupam a parede até uns 47% da altura; quem é ignorado fica à frente, com a cabeça abaixo delas.
+  for (const name of ['g1', 'g2']) assert.ok(places[name].y - 27 > 47, `${name} cobre as fotos`);
+  // A cabeça de quem está à frente não encosta na etiqueta de quem ficou na pasta.
+  for (const [front, back] of [['g2', 'f0'], ['g2', 'f1'], ['g1', 'f0']]) assert.ok(places[front].y - places[back].y > 21 || Math.abs(places[front].x - places[back].x) > 9.5, `${front} cobre a etiqueta de ${back}`);
+  for (const [id, from, to] of [['history-edit', 'f0', 'd0'], ['history-restore', 'd0', 'f0'], ['history-ignore', 'f1', 'g1'], ['history-ignore', 'f2', 'g2'], ['history-revert', 'g2', 'f2'], ['unsaved-fixed', 'd0', 'f0']])
+    assert.ok(walkTime(logicScenes.archive, places[from], places[to]) + 400 <= stepDuration({ id }), `${id} acaba antes de a pessoa chegar`);
+});
+
+test('aula 1 de GitHub: arquivo, mensagem e quiz seguem as regras do servidor', () => {
+  assert.equal(targetProblem({ target: '.', guess: '3 arquivos' }), ''); assert.ok(targetProblem({ target: '', guess: '1 arquivo' })); assert.ok(targetProblem({ target: '.', guess: '' }));
+  assert.equal(messageProblem({ message: ' Limita os palpites ', guess: 'é apagada' }), '');
+  for (const message of ['', 'oi', '123', 'com "aspas"', '$(whoami)', '`ls`', 'barra \\', 'urgente!', 'a'.repeat(51)]) assert.ok(messageProblem({ message, guess: 'é apagada' }), message);
+  assert.ok(messageProblem({ message: 'Limita os palpites', guess: '' }));
+  const course = catalog.courses.find(c => c.moduleId === 'github');
+  assert.deepEqual(course.lessons.map(l => l.id), gitTrail.map(l => l.id));
+  course.lessons.forEach((lesson, i) => assert.deepEqual(lesson.questions.map(({ id, ...q }) => q), gitQuizzes[gitTrail[i].scenario]));
+  for (const lesson of gitTrail) { assert.equal(gitQuizzes[lesson.scenario].length, 6); assert.ok(learningPages.has(lesson.path)); assert.equal(lessonByPath[lesson.path], lesson.id); assert.ok(protectedStatePaths.has(lesson.stateEndpoint.slice(5))); assert.ok(simulationPaths.has(lesson.endpoint.slice(5))); }
 });
 
 test('aula publicada depois da conclusão continua a mesma caminhada', () => {
-  const value = summary(['COMPLETED', 'COMPLETED']), module = value.modules[0];
+  const value = summary(['COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED']), module = value.modules[0];
   module.additionalLessons = [{ ...module.lessons.pop(), locked: false }]; value.activeModule = { moduleId: 'backend', title: 'Backend' };
-  const state = journeyState(value, 'ready'); assert.equal(state.here, 3); assert.equal(state.rooms[2].kind, 'current'); assert.equal(state.blocked, '');
+  const state = journeyState(value, 'ready'); assert.equal(state.trails[0].here, 8); assert.equal(state.stop, 0); assert.equal(state.trails[0].rooms[7].kind, 'current'); assert.equal(state.blocked, '');
 });
 
 test('outra trilha ativa explica o bloqueio; visitante, erro e administrador não recebem progresso', () => {
   const value = summary([], { activeModule: { moduleId: 'backend', title: 'Backend' } }); value.modules[0].lessons.forEach(l => { l.locked = true; });
   assert.equal(journeyState(value, 'ready').blocked, 'Backend');
-  for (const [access, kind] of [['guest', 'guest'], ['error', 'pending'], ['loading', 'pending']]) { const state = journeyState(null, access); assert.equal(state.rooms[0].kind, kind); assert.ok(state.rooms.every(r => !r.path)); assert.equal(state.blocked, ''); }
-  const admin = journeyState({ ...summary([]), preview: true }, 'ready'); assert.deepEqual(kinds(admin).slice(0, 4), ['open', 'open', 'open', 'soon']);
+  for (const [access, kind] of [['guest', 'guest'], ['error', 'pending'], ['loading', 'pending']]) { const state = journeyState(null, access); assert.equal(state.trails[0].rooms[0].kind, kind); assert.ok(state.trails.every(t => t.rooms.every(r => !r.path))); assert.equal(state.blocked, ''); }
+  const admin = journeyState({ ...summary([]), preview: true }, 'ready'); assert.deepEqual(kinds(admin).slice(0, 8), ['open', 'open', 'open', 'open', 'open', 'open', 'open', 'open']);
 });
 
 test('personagens do mapa são os mesmos do servidor e das simulações, com imagem e nome', async () => {
@@ -119,5 +184,77 @@ test('personagens do mapa são os mesmos do servidor e das simulações, com ima
 
 test('a arte do mapa tem as quatro paradas nas duas versões e uma imagem por sala', async () => {
   for (const map of Object.values(journeyMaps)) { assert.deepEqual(map.stops.map(s => s.id), stops.map(s => s.id)); await access(new URL(`../public${map.src}`, import.meta.url)); }
-  for (const room of logicRooms) await access(new URL(`../public${room.art}`, import.meta.url));
+  for (const room of [...logicRooms, ...gitRooms]) await access(new URL(`../public${room.art}`, import.meta.url));
+});
+
+test('O range da aula 5 aceita de um a três números que cabem na sala', () => {
+  for (const values of [['0'], ['4'], ['0', '2'], ['3', '1'], ['0', '4', '2'], [' 1 ', '4', '3']]) assert.equal(rangeProblem(values), '', values.join());
+  for (const [values, message] of [[[''], /Digite o fim/], [['5'], /fim vai até 4/], [['dois'], /número inteiro/], [['', '2'], /Digite o começo/], [['4', '4'], /começo vai de 0 a 3/], [['0', '4', ''], /Digite o pulo/], [['0', '4', '0'], /pulo não pode ser 0/], [['0', '4', '4'], /pulo vai de 1 a 3/], [['1.5'], /número inteiro/]]) assert.match(rangeProblem(values), message, values.join());
+  assert.equal(rangeText(['0', '', '2']), '0, ?, 2');
+  for (const value of ['0', '4']) assert.equal(queueProblem(value), '');
+  for (const value of ['', '5', '-1', 'duas', '02', '1.5']) assert.notEqual(queueProblem(value), '', value);
+});
+
+test('for, in, range e while aparecem como comandos, sem marcar partes de nomes', () => {
+  const commands = line => highlight(line).filter(p => p.kind === 'command').map(p => p.text);
+  assert.deepEqual(commands('for numero in range(0, 4, 2):'), ['for', 'in', 'range']);
+  assert.deepEqual(commands('while fila > 0:'), ['while']);
+  assert.deepEqual(commands('informe = "for in while"'), []);
+});
+
+test('Na sala da impressora cada pessoa anda do lugar anterior para o novo e chega antes do fim da etapa', () => {
+  const scene = logicScenes.printer, { places } = scene, at = (person, place, badge = null) => ({ person, place, badge });
+  assert.deepEqual(crowdPaths(places, [at(0, 'p0')], undefined).map(p => [p.from, p.arrives]), [[places.p0, false]], 'Sem etapa anterior, ninguém anda');
+  const buy = crowdPaths(places, [at(0, 'printer', 0), at(1, 'p0')], [at(0, 'p0'), at(1, 'p1')]);
+  assert.deepEqual(buy.map(p => [p.from, p.to, p.receiving]), [[places.p0, places.printer, true], [places.p1, places.p0, false]]);
+  const enter = crowdPaths(places, [0, 1, 2, 3].map(n => at(n, `p${n}`)), []);
+  assert.deepEqual(enter.map(p => p.delay), [0, 700, 1400, 2100]); assert.ok(enter.every(p => p.from === places.door && p.arrives));
+  const part2 = crowdPaths(places, [], [at(0, 'exit', 0), at(3, 'p3')]);
+  assert.deepEqual(part2.map(p => [p.person, p.to, p.leaves]), [[3, places.door, true]], 'Quem não foi chamado volta; quem já saiu não reaparece');
+  const lasts = paths => Math.max(...paths.map(p => p.delay + walkTime(scene, p.from, p.to)));
+  const all = [0, 1, 2, 3].map(n => at(n, `p${n}`)), fits = (id, paths) => assert.ok(lasts(paths) < stepDuration({ id }), `${id}: ${Math.round(lasts(paths))} ms`);
+  fits('queue-in', enter); fits('queue-blank', crowdPaths(places, [], all));
+  for (const n of [0, 1, 2, 3]) for (const id of ['badge', 'badge-next']) fits(id, crowdPaths(places, [at(n, 'printer', n)], [at(n, `p${n}`)]));
+  for (const id of ['turn-next', 'range-end', 'while-again', 'while-false']) fits(id, crowdPaths(places, [at(0, 'exit', 0)], [at(0, 'printer', 0)]));
+  for (const id of ['fixed-range', 'endless-fixed']) fits(id, crowdPaths(places, all.map(p => p.person < 3 ? at(p.person, 'exit', p.person) : p), all));
+});
+
+test('Aula 6: escolha e palpite são pedidos antes de executar, com o motivo', () => {
+  assert.equal(positionProblem({ position: '0', guess: 'motor' }), ''); assert.match(positionProblem({ position: '', guess: 'cabo' }), /Escolha uma posição/); assert.match(positionProblem({ position: '2', guess: '' }), /palpite/);
+  const order = { order: 'cabo', quantity: '2', guess: 'Entregue' }; assert.equal(orderProblem(order), '');
+  for (const [change, message] of [[{ order: '' }, /Escolha a peça/], [{ quantity: '' }, /Digite a quantidade/], [{ quantity: '0' }, /de 1 a 9/], [{ quantity: '10' }, /de 1 a 9/], [{ quantity: 'dois' }, /número inteiro/], [{ guess: '' }, /palpite/]]) assert.match(orderProblem({ ...order, ...change }), message);
+});
+
+test('No almoxarifado, as caminhadas terminam antes de a etapa acabar', () => {
+  const scene = logicScenes.storeroom, { places } = scene, time = (from, to) => walkTime(scene, places[from], places[to]), fits = (id, ms) => assert.ok(ms + 300 <= stepDuration({ id }), `${id}: ${Math.round(ms)} ms`);
+  const slots = ['s0', 's1', 's2', 's3'];
+  fits('list-append', time('home', 's3')); fits('order-set', time('door', 'counter')); fits('tuple-read', time('home', 's0'));
+  for (const slot of slots) { fits('list-read', time('s3', slot)); fits('list-for', time(slot, 's0')); fits('check-key', time('s3', slot)); fits('order-deliver', time(slot, 'desk') + 250 + time('counter', 'exit')); }
+  fits('list-item', time('s0', 's1')); fits('position-error', time('s0', 's3')); for (const id of ['order-short', 'order-missing']) fits(id, 250 + time('counter', 'exit'));
+});
+
+test('Aula 7: notas, nota mínima e palpite são conferidos, e a média aceita vírgula', () => {
+  const grades = { first: '8', second: '6', guess: '7' }; assert.equal(gradesProblem(grades), ''); assert.equal(gradesProblem({ ...grades, guess: '7,5' }), '');
+  for (const [change, message] of [[{ first: '' }, /duas notas/], [{ second: '11' }, /de 0 a 10/], [{ first: '7,5' }, /inteiras/], [{ guess: '' }, /palpite/], [{ guess: 'sete' }, /ser um número/]]) assert.match(gradesProblem({ ...grades, ...change }), message);
+  assert.equal(minimumProblem({ minimum: '6', guess: '2' }), ''); assert.match(minimumProblem({ minimum: '', guess: '2' }), /nota mínima/); assert.match(minimumProblem({ minimum: '6', guess: '' }), /palpite/);
+  assert.ok(sameNumber('7', '7.0') && sameNumber(' 7,5 ', '7.5')); assert.equal(sameNumber('8', '7.0'), false);
+});
+
+test('Na oficina, as caminhadas terminam antes de a etapa acabar', () => {
+  const scene = logicScenes.workshop, { places } = scene, time = (from, to) => walkTime(scene, places[from], places[to]), fits = (id, ms) => assert.ok(ms + 300 <= stepDuration({ id }), `${id}: ${Math.round(ms)} ms`);
+  fits('average-call', time('home', 'in')); fits('average-store', time('out', 'home')); fits('class-def', time('home', 'door')); fits('class-create', Math.max(...[0, 1, 2].map(n => 700 * n + time('door', `q${n}`)))); fits('class-turn', time('q0', 'in'));
+  for (const place of ['q1', 'q2']) fits('class-turn-next', time(place, 'in')); for (const id of ['average-return', 'class-return']) fits(id, time('in', 'out')); for (const id of ['class-print', 'class-last']) fits(id, time('out', 'exit'));
+  fits('missing-error', time('home', 'in')); for (const id of ['missing-fixed', 'printed-none', 'scope-back']) fits(id, time('in', 'home')); fits('printed-show', time('home', 'in'));
+});
+
+test('Aula 8: bateria, classe e palpite são conferidos antes de enviar', () => {
+  const robot = { battery: '80', guess: '50' }; assert.equal(batteryProblem(robot), ''); assert.equal(batteryProblem({ battery: ' 100 ', guess: '100' }), '');
+  for (const [change, message] of [[{ battery: '' }, /bateria da Lia/], [{ battery: '29' }, /de 30 a 100/], [{ battery: '101' }, /de 30 a 100/], [{ battery: '"80"' }, /aspas/], [{ guess: '' }, /palpite/], [{ guess: 'oitenta' }, /número inteiro/]]) assert.match(batteryProblem({ ...robot, ...change }), message);
+  assert.equal(kindProblem({ kind: 'Pintor', guess: 'pinta' }), ''); assert.match(kindProblem({ kind: '', guess: 'pinta' }), /classe/); assert.match(kindProblem({ kind: 'Robo', guess: '' }), /palpite/);
+});
+
+test('Na fábrica, os robôs chegam ao posto antes de a etapa acabar', () => {
+  const scene = logicScenes.factory, { places } = scene, time = (from, to) => walkTime(scene, places[from], places[to]), fits = (id, ms) => assert.ok(ms + 300 <= stepDuration({ id }), `${id}: ${Math.round(ms)} ms`);
+  fits('object-new', time('door', 'q0')); fits('object-second', time('door', 'q1')); fits('object-call', time('q0', 'deliver0')); fits('family-class', Math.max(time('deliver0', 'door'), time('q1', 'door'))); fits('family-create', Math.max(...[0, 1, 2].map(n => 700 * n + time('door', `q${n}`))));
+  for (const [from, to] of [['q0', 'paint0'], ['q1', 'deliver0'], ['q2', 'paint1'], ['q2', 'deliver1'], ['q2', 'wait']]) fits('family-work', time(from, to)); fits('self-fixed', time('q0', 'deliver0'));
 });

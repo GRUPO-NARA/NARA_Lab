@@ -223,7 +223,7 @@ try {
   await preview.getByRole('button', { name: 'Próximo desafio' }).click(); await preview.getByText('Desafio 2 de 4').waitFor();
   assert.equal((await db.query('SELECT count(*)::int AS n FROM case_progress')).rows[0].n, 0);
   // Nivelamento em prévia: o administrador abre qualquer aula publicada e troca de personagem sem gravar.
-  await preview.goto(`${origin}/modulos/nivelamento`); await preview.getByText('Exploração do administrador').waitFor(); assert.equal(await preview.getByRole('dialog').count(), 0); assert.equal(await preview.locator('.nivel-trail a').count(), 3);
+  await preview.goto(`${origin}/modulos/nivelamento`); await preview.getByText('Exploração do administrador').waitFor(); assert.equal(await preview.getByRole('dialog').count(), 0); assert.equal(await preview.locator('.nivel-trail a').count(), 8);
   await preview.getByRole('button', { name: 'Trocar personagem' }).click(); await preview.getByLabel('André').check({ force: true }); await preview.getByRole('button', { name: 'Salvar' }).click(); await preview.locator('.nivel-walker img[alt^="André"]').waitFor();
   assert.equal((await db.query('SELECT 1 FROM learning_characters WHERE user_id=$1', [uid])).rowCount, 0); await preview.close();
   assert.equal((await context.cookies()).some(c => c.name === 'nara_admin_login_dev'), false);

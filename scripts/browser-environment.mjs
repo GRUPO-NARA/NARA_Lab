@@ -57,3 +57,9 @@ export async function login(browser, url, email, viewport, options = {}) {
   await page.locator('form button[type=submit]').first().click(); await page.waitForURL(u => !u.pathname.startsWith('/conta')); return page;
 }
 export async function stopServices() { await db.end(); for (const child of children) try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
+
+/** Traz o botão para a tela e espera a rolagem suave acabar: clicar no meio dela deixaria a página terminar em outro ponto, o que um toque de verdade não faz. */
+export async function settle(page, locator) {
+  await locator.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise(done => { let last = scrollY, calm = 0; const look = () => { calm = scrollY === last ? calm + 1 : 0; last = scrollY; if (calm > 8) done(); else requestAnimationFrame(look); }; look(); }));
+}

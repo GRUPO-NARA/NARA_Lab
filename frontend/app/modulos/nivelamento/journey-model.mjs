@@ -1,27 +1,30 @@
-import { logicTrail } from '../../learning-catalog.mjs';
+import { gitTrail, logicTrail } from '../../learning-catalog.mjs';
 
-/** As oito aulas previstas de Lógica. As que ainda não estão na trilha publicada aparecem como "Em breve". */
-export const logicRooms = [
+/** Salas previstas de uma parada. As que ainda não estão na trilha publicada aparecem como "Em breve". */
+const planned = (art, trail, rooms) => rooms.map(([title, place], index) => ({ position: index + 1, title, place, art: `/scenarios/journey/${art}-${index + 1}.webp`, lesson: trail[index] || null }));
+export const logicRooms = planned('sala', logicTrail, [
   ['print e input', 'Recepção'], ['Variáveis e tipos', 'Armários'], ['Operadores aritméticos', 'Cantina'], ['Condicionais', 'Catraca'],
   ['Repetição', 'Impressora de crachás'], ['Estruturas de dados', 'Almoxarifado'], ['Funções', 'Oficina'], ['Orientação a objetos', 'Fábrica de robôs']
-].map(([title, place], index) => ({ position: index + 1, title, place, art: `/scenarios/journey/sala-${index + 1}.webp`, lesson: logicTrail[index] || null }));
+]);
+export const gitRooms = planned('github', gitTrail, [['Primeiro commit', 'Estúdio de fotos'], ['Histórico e desfazer', 'Arquivo de fotos'], ['Enviar e baixar', 'Correio'], ['Branches e conflitos', 'Duas bancadas'], ['Pull request', 'Sala de revisão']]);
 
+/** Paradas do mapa. As que têm salas estão abertas; o id é também o da trilha no servidor. */
 export const stops = [
-  { id: 'logic', title: 'Lógica de Programação' },
-  { id: 'github', title: 'GitHub', text: 'Guarde seus projetos, acompanhe cada mudança e entregue trabalhos por link.' },
+  { id: 'logic', title: 'Lógica de Programação', short: 'Lógica', rooms: logicRooms, text: 'Oito aulas em Python. Conclua uma para abrir a próxima.' },
+  { id: 'github', title: 'GitHub', short: 'GitHub', rooms: gitRooms, text: 'Guarde o histórico dos seus projetos e trabalhe em equipe. São cinco aulas, e a primeira abre depois de Lógica.' },
   { id: 'fastapi', title: 'FastAPI', text: 'Crie um programa que responde a pedidos pela internet, usando Python.' },
   { id: 'data', title: 'Dados e projeto final', text: 'Busque dados reais dos 217 municípios do Maranhão e monte um painel com indicadores.' }
 ];
 
 const labels = { done: 'Concluída', quiz: 'Falta o quiz', current: 'Sua próxima aula', open: 'Disponível', locked: 'Bloqueada', soon: 'Em breve', guest: 'Entre para estudar', pending: 'Progresso não carregado' };
 
-/** Situação das salas e lugar do personagem. Só o resumo do servidor libera uma aula. */
-export function journeyState(summary, access) {
-  const module = summary?.modules?.find(item => item.id === 'logic');
+/** Situação das salas de uma parada. */
+function trailState(stop, summary, access) {
+  const module = summary?.modules?.find(item => item.id === stop.id);
   // Aulas publicadas depois da conclusão chegam como adicionais; no mapa, contam como as demais.
   const saved = new Map([...(module?.lessons || []), ...(module?.additionalLessons || [])].map(item => [item.id, item]));
   let next = null;
-  const rooms = logicRooms.map(room => {
+  const rooms = stop.rooms.map(room => {
     const item = room.lesson && saved.get(room.lesson.id);
     let kind = 'locked';
     if (!room.lesson) kind = 'soon';
@@ -32,16 +35,17 @@ export function journeyState(summary, access) {
     return { ...room, kind, label: labels[kind], path: ['done', 'quiz', 'current', 'open'].includes(kind) ? room.lesson.path : null };
   });
   const done = rooms.filter(room => room.kind === 'done').length;
-  const waiting = access === 'ready' && !summary.preview && !next;
-  const other = summary?.activeModule && summary.activeModule.moduleId !== 'logic' ? summary.activeModule.title : '';
-  return {
-    rooms, done, next: next && rooms[next.position - 1],
-    here: next?.position || Math.max(1, done),
-    // O personagem só segue viagem quando as oito aulas existirem e estiverem concluídas.
-    stop: done === rooms.length ? 1 : 0,
-    caughtUp: waiting && done > 0 && done === logicTrail.length && done < rooms.length,
-    blocked: waiting && done < logicTrail.length ? other || 'pausada' : '', other
-  };
+  return { id: stop.id, rooms, done, next: next && rooms[next.position - 1], here: next?.position || Math.max(1, done), published: rooms.filter(room => room.lesson).length };
+}
+
+/** Situação das paradas e lugar do personagem. Só o resumo do servidor libera uma aula. */
+export function journeyState(summary, access) {
+  const trails = stops.filter(stop => stop.rooms).map(stop => trailState(stop, summary, access));
+  // O personagem só segue viagem com todas as aulas da parada concluídas.
+  const unfinished = trails.findIndex(trail => trail.done < trail.rooms.length), stop = unfinished === -1 ? trails.length : unfinished, trail = trails[stop];
+  const waiting = access === 'ready' && !summary.preview && !trail?.next, upToDate = !trail || trail.done === trail.published;
+  const other = summary?.activeModule && summary.activeModule.moduleId !== trail?.id ? summary.activeModule.title : '';
+  return { trails, stop, next: trail?.next || null, caughtUp: waiting && upToDate, blocked: waiting && !upToDate ? other || 'pausada' : '', other };
 }
 
 /** Sorteia outro personagem, diferente do atual. */

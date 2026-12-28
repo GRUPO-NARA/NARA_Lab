@@ -3,7 +3,7 @@
 
 Uso: python3 scripts/generate-journey-map.py   (requer Pillow e a fonte DejaVu; rode antes generate-logic-scenes.py)
 Paradas fora de OPEN saem apagadas: ao publicar um submódulo, inclua o id em OPEN e gere de novo.
-Salas com aula publicada usam a própria cena; as demais são desenhadas aqui até a aula existir.
+As miniaturas das oito salas usam a cena da própria aula.
 """
 import importlib.util
 import json
@@ -22,7 +22,7 @@ g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
 P, INK, AMB, WOOD, WHITE = g.P, g.INK, g.AMB, g.WOOD, g.WHITE
 GREEN, RED = '#4f9a3a', '#c23b22'
-OPEN = {'logic'}
+OPEN = {'logic', 'github'}
 HALF, NODE = 3.7, 2.55  # meia ilha e distância do centro até o ponto onde o personagem para
 
 
@@ -211,145 +211,147 @@ def journey(name, centers, size, origin):
                 stops=[dict(id=stop[0], node=pct(P(*nodes[k])), label=pct(P(centers[k][0] - 1, centers[k][1] - 1, stop[2]))) for k, stop in enumerate(STOPS)])
 
 
-# --- Salas das próximas aulas
-def room(name, x=1.75, w=2.4):
-    m = g.M()
-    g.shell(m, 0, 0)
-    m.wallx(g.sign(name, 150, 24, AMB, INK, 17), x, 2.6, w, .37)
-    return m
-
-
-def windows(m, *ys):
-    for y in ys:
-        m.wally(g.window(), y, .95, 1.2, 1.6)
-        g.light(m, .4, y - .1, 1.5, 1)
-
-
-def screen(m, text, size=80, color='white'):
-    m.wallx(board([text], 760, 300, '#17324a', color, size), .8, 1, 4.4, 1.4)
+# --- Salas das aulas
+def lesson_scenes():
+    spec = importlib.util.spec_from_file_location('logic_scenes', ROOT / 'scripts/generate-logic-scenes.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def turnstile():
-    m = room('PORTARIA')
-    windows(m, .7, 3.9)
-    screen(m, 'CARTEIRINHA?', 70)
-    g.rug(m, 1.2, 1.6, 1.3, 3.6, GREEN)
-    g.rug(m, 3.5, 1.6, 1.3, 3.6, '#a9562f')
-    for x in (.85, 2.65, 4.95):
-        m.box(x, 2.6, 0, .35, 1.2, 1, '#4a443d', top=AMB)
-    m.d.line([P(3.05, 3.2, .7), P(4.9, 3.2, .7)], fill=RED, width=9)
-    for x, color, text in ((.85, GREEN, 'if'), (4.95, RED, 'else')):
-        m.box(x + .1, 3.85, 0, .12, .12, 1.7, INK)
-        tag(m, x + .16, 3.9, 1.7, 34, 32, text, color, 'white', 20)
-    m.person('luca-maia', 1.9, 2, h=126)
-    m.person('pedro-mary', 4.4, 5.5, True, h=126)
-    m.plant(5.5, .6)
+    """Na aula 4 a pessoa anda; na miniatura, ela aparece parada em frente à catraca."""
+    logic = lesson_scenes()
+    m, clerk, near = logic.turnstile_parts()
+    m.im.alpha_composite(clerk.im)
+    m.person('pedro-mary', *logic.PLACES['reader'], h=128)
+    m.d.line([P(3.2, 2.25, .75), P(3.2, 3.75, .75)], fill=INK, width=9)
+    m.d.line([P(3.2, 2.25, .75), P(3.2, 3.75, .75)], fill='#e2553b', width=5)
+    m.im.alpha_composite(near.im)
     return m
 
 
 def printer():
-    m = room('CRACHÁS')
-    windows(m, .8, 3.9)
-    screen(m, '1   2   3', 88, '#ffd36b')
-    m.box(.8, 1.5, 0, 1.7, 1.3, 1.6, '#6d7d8b', top='#8b9aa7')
-    plate(m, 'REPETIR 3×', .95, 2.8, 1.4, .9, .4, size=15)
-    plate(m, '', 1.15, 2.8, 1, .45, .22)
-    m.box(2.5, 1.85, .55, 2.9, .65, .18, '#4a443d')
-    for x in (2.7, 5.1):
-        m.box(x, 2.1, 0, .12, .12, .55, INK)
-    for k in range(3):
-        tag(m, 2.95 + k * .95, 2.2, .78, 17, 40, str(k + 1), 'white', INK, 21)
-    g.rug(m, 2, 4.7, 3.8, 1.2, '#3d6b8f')
-    for k, name in enumerate(('ana-elisa', 'carlos-vinicius', 'pedro-mary')):
-        m.person(name, 2.6 + k * 1.25, 5.4, True, h=118)
-    m.plant(.7, 5.5)
+    """Na aula 5 a fila anda; na miniatura, as quatro pessoas esperam nos lugares 0 a 3."""
+    logic = lesson_scenes()
+    m = logic.printer_parts()
+    screen_text = board(['range(4)', '0, 1, 2, 3'], 760, 300, '#17324a', 'white', 92)
+    m.wallx(screen_text, .4, 1.15, 3.6, 1.4)
+    for n, name in ((3, 'gilberto'), (2, 'pedro-mary'), (1, 'carlos-vinicius'), (0, 'ana-elisa')):
+        m.person(name, *logic.QUEUE[f'p{n}'], h=128)
     return m
 
 
 def storeroom():
-    m = room('ALMOXARIFADO', 1.4, 3)
-    windows(m, 3.9)
-    m.box(.5, .25, 0, 3.4, .7, .12, WOOD)
-    for x in (.5, 3.8):
-        m.box(x, .25, .12, .1, .7, 2.1, WOOD)
-    m.box(.5, .25, 1.15, 3.4, .7, .1, WOOD)
-    for k, (text, color) in enumerate((('cabo', '#2f7fd0'), ('sensor', GREEN), ('placa', '#d9822b'))):
-        m.box(.72 + k * 1.03, .35, 1.25, .86, .55, .72, color)
-        plate(m, text, .76 + k * 1.03, .9, .78, 1.42, .3, WHITE, INK)
-        plate(m, str(k), .92 + k * 1.03, .95, .46, .35, .5, AMB, INK, 24)
-    g.rug(m, 1.6, 2.9, 3.2, 2, '#5b7f4b')
-    m.person('maria-eduarda', 4.9, 1.3, h=126)
-    m.desk(2.5, 3.1, 2.4, 1, False)
-    x, y = P(4, 3.5, 1)
-    m.d.rectangle((x - 54, y - 62, x + 58, y + 4), fill='white', outline=INK, width=3)
-    m.d.rectangle((x - 54, y - 62, x + 58, y - 42), fill=AMB, outline=INK, width=3)
-    m.d.text((x + 2, y - 52), 'FICHA', font=g.F(14), fill=INK, anchor='mm')
-    for k, text in enumerate(('nome: Ana', 'turma: 1')):
-        m.d.text((x - 46, y - 37 + k * 18), text, font=g.F(14), fill=INK)
-    m.person('bruno-raphael', 2, 4.4, h=126)
-    m.plant(.7, 5.4)
+    """Na aula 6 as caixas mudam com o programa; na miniatura, a prateleira aparece com as quatro peças da lista."""
+    logic = lesson_scenes()
+    m = logic.storeroom_parts()
+    m.wally(board(['pecas[2]', 'placa'], 760, 300, '#17324a', 'white', 92), .4, 1.15, 3.6, 1.4)
+    box = logic.BOX
+    for k, (text, color) in enumerate((('cabo', '#2f7fd0'), ('sensor', GREEN), ('placa', '#d9822b'), ('motor', '#8a5bb0'))):
+        x, front = logic.SLOTS[k] + .08, box['y'] + box['depth']
+        m.box(x, box['y'], box['z'], box['width'], box['depth'], box['height'], color)
+        plate(m, text, x + .04, front, box['width'] - .08, box['z'] + .16, .34, WHITE, INK)
+        plate(m, str(k), x + .1, 1.05, box['width'] - .2, .74, .34, AMB, INK, 24)
+    m.person('maria-eduarda', *logic.STORE['s2'], h=128)
+    m.person('bruno-raphael', *logic.STORE['counter'], h=128)
     return m
 
 
 def workshop():
-    m = room('OFICINA')
-    windows(m, .7, 3.9)
-    screen(m, '(a + b) ÷ 2')
-    m.box(.3, 2.35, .5, 1.8, .7, .16, '#4a443d')
-    m.box(3.9, 2.35, .5, 1.6, .7, .16, '#4a443d')
-    for x in (.6, 5.2):
-        m.box(x, 2.6, 0, .12, .12, .5, INK)
-    for x, text in ((.36, '8'), (.98, '6')):
-        m.box(x, 2.45, .66, .5, .5, .5, '#2f7fd0')
-        plate(m, text, x + .06, 2.95, .38, .72, .38, WHITE, INK, 22)
-    m.box(2.1, 1.9, 0, 1.8, 1.5, 1.75, AMB, top='#ffc64a')
-    plate(m, 'media', 2.25, 3.4, 1.5, 1, .5, size=22)
-    m.box(2.2, 2.3, 1.75, .35, .35, .45, '#6d7d8b')
-    m.box(3.2, 2.3, 1.75, .35, .35, .3, '#6d7d8b')
-    m.box(4.5, 2.45, .66, .6, .5, .55, GREEN)
-    plate(m, '7.0', 4.54, 2.95, .52, .74, .38, WHITE, INK, 18)
-    m.person('pedro-fernandes', 1.5, 5, h=126)
-    m.person('andre', 5.3, 5.6, True, h=126)
-    m.plant(.7, 5.5)
+    """Na aula 7 os valores mudam com o programa; na miniatura, a máquina já devolveu a média de 8 e 6."""
+    logic = lesson_scenes()
+    m = logic.workshop_parts()
+    m.wallx(board(['media(8, 6)', '7.0'], 760, 300, '#17324a', 'white', 92), .4, 1.15, 3.6, 1.4)
+    plate(m, 'media', 2.02, 2.9, 1.26, .78, .42, INK, AMB, 20)
+    cargo = logic.CARGO
+    boxes = [(x, cargo['width'], text, '#2f7fd0') for x, text in zip(cargo['inputs'], '86')] + [(cargo['result'], .78, '7.0', GREEN)]
+    for x, width, text, color in boxes:
+        m.box(x, cargo['y'], cargo['z'], width, cargo['depth'], cargo['height'], color)
+        plate(m, text, x + .04, cargo['y'] + cargo['depth'], width - .08, cargo['z'] + .08, .35, WHITE, INK, 20)
+    m.person('andre', *logic.SHOP['out'], h=128)
+    m.person('ana-elisa', *logic.SHOP['q1'], h=128)
+    m.person('carlos-vinicius', *logic.SHOP['q2'], h=128)
     return m
-
-
-def robot(m, x, y, color, name):
-    a, b = P(x + .35, y + .3)
-    m.d.ellipse((a - 42, b - 16, a + 42, b + 20), fill='#cbbb9f')
-    for d in (.08, .42):
-        m.box(x + d, y + .15, 0, .2, .25, .4, '#4a443d')
-    m.box(x, y, .4, .7, .55, .75, color)
-    for d in (-.16, .71):
-        m.box(x + d, y + .15, .55, .15, .25, .5, '#6d7d8b')
-    plate(m, name, x + .03, y + .55, .64, .62, .34, WHITE, INK, 18)
-    m.box(x + .08, y + .05, 1.17, .54, .45, .5, '#dfe5ea')
-    for d in (.2, .45):
-        a, b = P(x + d, y + .5, 1.46)
-        m.d.rectangle((a - 5, b - 5, a + 5, b + 6), fill=INK)
-    a, b = P(x + .35, y + .27, 1.67), P(x + .35, y + .27, 1.95)
-    m.d.line([a, b], fill=INK, width=3)
-    m.d.ellipse((b[0] - 6, b[1] - 6, b[0] + 6, b[1] + 6), fill=color, outline=INK, width=2)
 
 
 def factory():
-    m = room('ROBÔS')
-    windows(m, .7, 3.9)
-    m.wallx(board(['nome', 'falar()'], 760, 330, '#1d4f7c', '#e8f3ff', 50, 'class Robo'), .8, .95, 4.4, 1.5)
-    m.box(1, 1.6, 0, 4.3, 1.3, .3, '#8f8b84', top='#b8b2a8')
-    g.rug(m, 1.1, 3.3, 4, 1.8, '#3d6b8f')
-    for x, color, name in ((1.5, AMB, 'Lia'), (3.6, '#2f7fd0', 'Max')):
-        robot(m, x, 1.95, color, name)
-    m.person('carlos-vinicius', 1.7, 4.6, h=126)
-    m.person('ana-elisa', 4.7, 5.3, True, h=126)
-    m.plant(.7, 5.5)
+    """Na aula 8 os robôs andam; na miniatura, dois já trabalham e o terceiro espera a vez."""
+    logic = lesson_scenes()
+    m, spots = logic.factory_parts(), logic.FACTORY
+    m.wallx(board(['robo.trabalhar()', 'pinta'], 760, 300, '#17324a', 'white', 80), .9, 1.15, 4.2, 1.4)
+    for place, name in (('paint0', 'Lia'), ('deliver0', 'Beto'), ('q0', 'Max')):
+        logic.robot(m, *spots[place], name)
     return m
 
 
+def studio():
+    """Na aula, as pessoas levam os arquivos; na miniatura, uma está no palco e duas esperam na pasta."""
+    logic = lesson_scenes()
+    (m, front), spots = logic.studio_parts(), logic.STUDIO
+    m.wallx(board(['git commit', '7c1f0a2'], 760, 300, '#17324a', 'white', 80), .9, 1.15, 4.2, 1.4)
+    m.wally(board(['7c1f0a2'], 300, 160, '#fffdf8', g.INK, 54), 3.3, 1.35, 2, 1.1)
+    for person, place in (('bruno-raphael', 's1'), ('andre', 'f0'), ('gilberto', 'f2')):
+        m.person(person, *spots[place])
+    m.im.alpha_composite(front.im)
+    return m
+
+
+def room(title, color):
+    """Sala simples das aulas em preparação; cada uma ganha a cena própria quando for implementada."""
+    m = g.M()
+    g.shell(m, 0, 0)
+    m.wallx(g.sign(title, 220, 26, AMB, INK, 17), 1.1, 2.6, 3.8, .36)
+    g.rug(m, 1, 2, 4.2, 3.2, color)
+    return m
+
+
+def archive():
+    """Na aula 2 os arquivos mudam de situação; na miniatura, a mesa compara as versões e a senha está fora da lista."""
+    logic = lesson_scenes()
+    m, spots, sheet = logic.archive_parts(), logic.ARCHIVE, logic.SHEET
+    m.wallx(board(['git diff', '1 linha mudou'], 760, 300, '#17324a', 'white', 80), .9, 1.15, 4.2, 1.4)
+    for (y, z), text in zip(logic.SHELVES, ('7c1f0a2', 'b4ce1d7')):
+        m.wally(board([text], 300, 108, '#fffdf8', INK, 52), y, z, *logic.SHELF)
+    front(m, board(['- numero = 7', '+ numero = 70'], 560, 172, size=58), sheet['x'], sheet['y'], sheet['width'], sheet['z'], sheet['height'])
+    for person, place in (('bruno-raphael', 'd0'), ('andre', 'f1'), ('gilberto', 'g2')):
+        m.person(person, *spots[place])
+    return m
+
+
+def post_office():
+    m = room('CORREIO', '#3d6b8f')
+    m.wallx(board(['ENVIAR', 'BAIXAR'], 420, 210, '#17324a', '#ffd36b', 62), 1.6, 1.15, 2.8, 1.3)
+    m.box(1.1, 1.5, 0, 3.8, .8, 1, WOOD)
+    for x, size in ((1.4, .7), (2.5, .55), (3.7, .8)):
+        m.box(x, 1.6, 1, size, .5, size * .8, '#d9a45a')
+    m.box(2.2, 3.7, 0, 1, .9, .8, '#e0ad67')
+    return m
+
+
+def benches():
+    m = room('DUAS BANCADAS', '#4f9a3a')
+    m.wallx(board(['main', 'nova-tela'], 460, 210, '#17324a', '#ffd36b', 62), 1.4, 1.15, 3.2, 1.3)
+    m.desk(1.1, 1.8)
+    m.desk(3.5, 1.8, c=AMB)
+    m.desk(2.3, 4.1, pc=False)
+    return m
+
+
+def review_room():
+    m = room('SALA DE REVISÃO', '#a9562f')
+    m.wallx(board(['Aprovado?'], 520, 220, '#17324a', 'white', 72), 1.2, 1.15, 3.6, 1.3)
+    m.chair(1.3, 2.5)
+    m.desk(2.1, 2.4, 2.2, 1.3)
+    m.chair(4.6, 3.6)
+    return m
+
+
+GIT_ROOMS = (studio, archive, post_office, benches, review_room)
 ROOMS = ('recepcao', 'armarios', 'cantina', turnstile, printer, storeroom, workshop, factory)
 
 
-def thumbnail(position, source):
+def thumbnail(name, source):
     if callable(source):
         im = source().im
     else:
@@ -357,13 +359,14 @@ def thumbnail(position, source):
         for part in ('atendente', 'visitante'):
             im.alpha_composite(Image.open(LOGIC / f'{source}-{part}.webp').convert('RGBA'))
     im = im.crop(im.getbbox())
-    im.resize((600, round(im.height * 600 / im.width)), Image.LANCZOS).save(OUT / f'sala-{position}.webp', quality=86, method=6)
+    im.resize((600, round(im.height * 600 / im.width)), Image.LANCZOS).save(OUT / f'{name}.webp', quality=86, method=6)
 
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    for index, source in enumerate(ROOMS, 1):
-        thumbnail(index, source)
+    for prefix, rooms in (('sala', ROOMS), ('github', GIT_ROOMS)):
+        for index, source in enumerate(rooms, 1):
+            thumbnail(f'{prefix}-{index}', source)
     maps = dict(wide=journey('computador', [(0, 18), (0, 9), (9, 9), (9, 0)], (2090, 800), (1262, 140)),
                 tall=journey('celular', [(0, 0), (8.2, 0), (8.2, 12.4), (16.4, 12.4)], (1330, 1200), (565, 290)))
     (ROOT / 'frontend/app/modulos/nivelamento').mkdir(parents=True, exist_ok=True)
