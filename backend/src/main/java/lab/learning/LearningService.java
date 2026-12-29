@@ -49,11 +49,31 @@ public class LearningService {
         }
         return false;
     }
+    /** Nome da trilha que falta concluir antes desta, ou null. Quem já começou não perde o acesso se a anterior crescer. */
+    private String missingPrerequisite(UUID user,String module,Map<String,Object> enrollment){
+        String required=catalog.module(module).path("requires").asText("");if(required.isEmpty()||!enrollment.isEmpty())return null;
+        return finishedLessons(user,required)?null:catalog.module(required).path("title").asText();
+    }
+    /** Todas as aulas obrigatórias da versão vigente, concluídas em qualquer versão. */
+    public boolean finishedLessons(UUID user,String module){
+        for(var l:catalog.currentCourse(module).path("lessons"))if(l.path("required").asBoolean()&&!completedInAnyVersion(user,module,l.path("id").asText()))return false;
+        return true;
+    }
+    /** Situação da prática no mapa; a entrega em si fica em GitHubPracticeService. */
+    private String practice(UUID user,String module,boolean admin){
+        if(admin)return "PREVIEW";
+        var rows=db.queryForList("SELECT completed_at IS NOT NULL FROM github_practice WHERE user_id=?",Boolean.class,user);
+        return rows.contains(true)?"COMPLETED":!rows.isEmpty()||finishedLessons(user,module)?"AVAILABLE":"LOCKED";
+    }
+    private void requirePrerequisite(UUID user,String module,Map<String,Object> enrollment){
+        String missing=missingPrerequisite(user,module,enrollment);if(missing!=null)throw new LearningProblem(403,"LESSON_LOCKED","Conclua "+missing+" para abrir esta trilha.");
+    }
     /** Revisão de etapas concluídas não pausa outra trilha nem desfaz conquistas. */
     private void ensure(UUID user,Access a,boolean admin){
         if(!admin && a.additional() && additionalLocked(user,a.course(),a.lesson().path("id").asText()))throw new LearningProblem(403,"LESSON_LOCKED","Conclua as etapas anteriores para liberar esta simulação.");
         if(admin || a.additional() || "COMPLETED".equals(a.enrollment().get("state")) || completed(user,a.course(),a.lesson().path("id").asText()))return;
         var running=active(user);String module=a.course().path("moduleId").asText();
+        requirePrerequisite(user,module,a.enrollment());
         if(!running.isEmpty()&&!module.equals(running.get("module_id")))throw new LearningProblem(409,"ACTIVE_MODULE_EXISTS","Você já possui outra trilha ativa. Confirme a troca em Meu aprendizado.",activeInfo(running));
         if("PAUSED".equals(a.enrollment().get("state")))throw new LearningProblem(409,"MODULE_PAUSED","Retome esta trilha em Meu aprendizado.");
         for(var previous:a.course().path("lessons")) {
@@ -67,6 +87,7 @@ public class LearningService {
         if(admin)return summary(user,true);
         lock(user);var current=catalog.currentCourse(module);var e=enrollment(user,module);var running=active(user);
         if("COMPLETED".equals(e.get("state")))return summary(user,false);
+        requirePrerequisite(user,module,e);
         if(!running.isEmpty()&&!module.equals(running.get("module_id"))) {
             if(!confirm)throw new LearningProblem(409,"ACTIVE_MODULE_EXISTS","Pausar a trilha atual e iniciar a selecionada? Seu progresso será preservado.",activeInfo(running));
             if(!Objects.equals(expected,running.get("id")))throw new LearningProblem(409,"ACTIVE_MODULE_CHANGED","A trilha ativa mudou em outra aba. Atualize e confirme novamente.",activeInfo(running));
@@ -152,7 +173,8 @@ public class LearningService {
                 for(var l:latest.path("lessons")){String lid=l.path("id").asText();if(catalog.findLesson(c,lid)!=null)continue;var p=progress(user,latest,lid);
                     additional.add(data("id",lid,"title",l.path("title").asText(),"path",l.path("path").asText(),"position",l.path("position").asInt(),"state",completedInAnyVersion(user,id,lid)?"COMPLETED":p.get("viewed_at")!=null?"QUIZ_READY":p.isEmpty()?"NOT_STARTED":"IN_PROGRESS","locked",additionalLocked(user,latest,lid)));}
             }
-            card.putAll(data("version",c.path("version").asInt(),"state",admin?"PREVIEW":e.getOrDefault("state","NOT_STARTED"),"started",e.get("started_at")!=null,"completedLessons",admin?null:done,"totalLessons",requiredTotal,"percentage",admin?null:done*100/Math.max(1,requiredTotal),"lessons",lessons,"additionalLessons",additional));
+            card.putAll(data("requires",admin?null:missingPrerequisite(user,id,e),"version",c.path("version").asInt(),"state",admin?"PREVIEW":e.getOrDefault("state","NOT_STARTED"),"started",e.get("started_at")!=null,"completedLessons",admin?null:done,"totalLessons",requiredTotal,"percentage",admin?null:done*100/Math.max(1,requiredTotal),"lessons",lessons,"additionalLessons",additional));
+            if(id.equals("github"))card.put("practice",practice(user,id,admin));
             if(!running.isEmpty()&&id.equals(running.get("module_id")))resume=continuation;
             if(resume==null&&running.isEmpty()&&!e.isEmpty()&&continuation!=null)resume=continuation;
         }

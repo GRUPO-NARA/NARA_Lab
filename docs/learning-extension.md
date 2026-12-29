@@ -18,11 +18,11 @@ O mecanismo de aprendizagem é independente de Backend. Cada módulo publicado p
 O exportador não roda automaticamente no build. Sua saída é fonte versionada: revisar perguntas, ordens e metadados antes de publicar. Para uma nova versão editorial:
 
 ```bash
-# versão do Backend, versão de Lógica
-node scripts/export-learning-catalog.mjs 1 3
+# versão do Backend, versão de Lógica, versão de GitHub
+node scripts/export-learning-catalog.mjs 1 4 2
 ```
 
-Esse script hoje exporta Backend e Lógica e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
+Esse script hoje exporta Backend, Lógica e GitHub e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
 
 ## Passos para um módulo novo
 
@@ -45,9 +45,39 @@ Preservar rotas, contrato do simulador e material compatível para versões em u
 
 ## Próximas aulas de Lógica
 
-Cada aula nova entra em `logicTrail`, ganha seu quiz em `logic-quiz-data.mjs` e exige aumentar a versão de Lógica se a atual já tiver sido publicada. A base é `logic-lesson.jsx`: abas, reprodução, quiz e a vez do aluno. Cada aula informa sala, Teoria, memória e textos, como em `logic-print-lesson.jsx`, `logic-variables-lesson.jsx` e `logic-operators-lesson.jsx`. O aluno pode responder na tela do programa ou completar uma linha do código (`inCode`). A sala usa `logic-room.jsx`; a arte vem de `scripts/generate-logic-scenes.py`; não editar `logic-scenes.mjs` à mão.
+Cada aula nova entra em `logicTrail`, ganha seu quiz em `logic-quiz-data.mjs` e exige aumentar a versão de Lógica se a atual já tiver sido publicada. A base é `logic-lesson.jsx`: abas, reprodução, quiz e a vez do aluno. Cada aula informa sala, Teoria, memória e textos, como em `logic-print-lesson.jsx`, `logic-variables-lesson.jsx`, `logic-operators-lesson.jsx` e `logic-conditionals-lesson.jsx`. O aluno pode responder na tela do programa ou completar uma linha do código (`inCode`). A sala usa `logic-room.jsx`; a arte vem de `scripts/generate-logic-scenes.py`; não editar `logic-scenes.mjs` à mão.
 
-O mapa (`modulos/nivelamento`) já lista as oito aulas em `journey-model.mjs`: ao entrar em `logicTrail`, a aula deixa de aparecer como “Em breve”. A ordem e o título precisam coincidir, e um teste confere. Depois de criar a cena da aula, trocar o desenho provisório pela cena em `ROOMS`, no `scripts/generate-journey-map.py`, e gerar de novo. Ao publicar GitHub, FastAPI ou Dados, incluir o id em `OPEN` no mesmo script e ampliar `journeyState`, que hoje só leva o personagem até a segunda parada.
+### Personagem que anda
+
+Da aula 4 em diante, toda sala tem algum movimento ligado ao que o código fez. O servidor informa em cada etapa o lugar da pessoa (`place`); a página só anima do lugar anterior para o atual. Por isso, voltar uma etapa sempre mostra o lugar certo.
+
+1. No gerador da cena, substituir a camada `visitante` pelos pontos do piso (`places`) e, se algo ficar à frente da pessoa, por uma camada `frente`.
+2. Na sala, passar `actor={<LogicWalker … />}` para `logic-room.jsx`. `logic-walk.mjs` calcula posição e passada; `logic-walker.jsx` desenha. Pausa, velocidade e movimento reduzido já são tratados.
+3. Cada pessoa que anda precisa das medidas das pernas em `legs`, no `logic-walker.jsx`. Hoje têm Pedro Mary, Ana Elisa, Carlos Vinícius e Gilberto. O que fica ao lado das pernas, como o cachorro e o gato, acompanha o dono sem passada.
+4. Dar à etapa, em `durations`, tempo maior que o da caminhada; um teste confere. `pace`, na cena, acelera a passada quando o trajeto é longo.
+5. Com várias pessoas, o servidor envia a lista `people` e `crowdPaths` descobre quem entra, anda ou sai. `exit` aparece só na etapa em que a pessoa sai; na seguinte, ela já não está na lista.
+
+### Mais de uma pergunta na mesma aula
+
+Na aula 5, a lição usa `inputs` em vez de `input`. Cada resposta parcial vai para o endereço em `path`, que devolve a continuação da abertura e **não** está no catálogo: por isso, não cria execução. Só a última resposta, com todas as anteriores, vai para o endereço avaliado, e a sequência devolvida começa pelas mesmas etapas já vistas. É assim que o quiz depende das duas partes. `Field` troca o campo de texto por um próprio, e `fill` mostra na linha do código o que o aluno está montando.
+
+Na aula 6, `LogicGuessField` reúne as escolhas e um palpite. `body` define o que vai ao servidor (o palpite fica de fora), `compare(step, answers)` devolve o palpite e o resultado na etapa certa, e `askAgain` dá nome ao botão que refaz só a última pergunta. No quiz, código entre crases com mais de uma linha aparece em bloco. Quando a cena tem objetos que mudam atrás das pessoas, `LogicWalker` recebe `paintBack`; quem carrega algo recebe `carry`.
+
+Na aula 7, um palpite sem `options` vira campo de número, e `blank` diz qual trecho da linha será completado quando não for só `____`. O estado pode trazer `local`, com as variáveis da função em execução: a memória as mostra em um quadro que some quando ela termina. Caixas e placas das salas são desenhadas por `logic-boxes.mjs`.
+
+Na aula 8, `memoryFirst` coloca “O que o programa guardou” logo abaixo da sala, também nos exemplos de erro, porque os atributos são o assunto da aula. `LogicWalker` desenha os robôs (`robo-*`) no lugar das pessoas, e `above` põe a bateria, a classe e a etiqueta `self` acima de cada um.
+
+Nas aulas de GitHub, `Console: GitTerminal` troca o código e a tela do programa por um terminal único; `state.console` traz os comandos e as respostas, e `words` muda os textos dos botões. O mesmo `GitTerminal` mostra os exemplos da Teoria. Antes de escrever uma resposta do Git no servidor, executar o comando em um repositório descartável, com `LC_ALL=C`, e copiar o formato. `GitOutput` monta as respostas comuns, como `git status`; `git-theory-parts.jsx` traz os blocos de comando da Teoria e `git-file-sheet.mjs`, a folha com o nome e a situação do arquivo. Uma pergunta que é só um palpite usa `next`, com o nome da sequência que já veio na abertura e que a página continua sem chamar o servidor. Quando a etapa mostra o terminal de outra pessoa, `state.owner` muda o título (“Seu terminal” ou “Terminal do colega”).
+
+Nos testes de celular, usar `settle(page, botão)` antes de clicar em um botão fora da tela: a página rola suavemente, e um clique no meio da rolagem faz a sala parar em outro ponto.
+
+Uma parada do mapa pode terminar com uma prática: `practice`, em `journey-model.mjs`, acrescenta o cartão depois das aulas, e a situação dela vem do servidor, no campo `practice` do módulo. Página com liberação própria entra em `gates`, em `page-access.mjs`. Serviço externo é sempre simulado nos testes: `startServices` aceita variáveis extras para o backend.
+
+Uma trilha que depende de outra declara `requires` em `scripts/export-learning-catalog.mjs`; os números do comando são as versões de Backend, Lógica e GitHub, nessa ordem.
+
+Os desenhos existem só de frente: planejar trajetos na diagonal, em direção a quem vê.
+
+O mapa (`modulos/nivelamento`) lista as aulas previstas de Lógica e GitHub em `journey-model.mjs`: ao entrar em `logicTrail` ou `gitTrail`, a aula deixa de aparecer como “Em breve”. A ordem e o título precisam coincidir, e um teste confere. As miniaturas usam a cena de cada aula: ao mudar uma cena, rodar também `scripts/generate-journey-map.py`. Ao publicar FastAPI ou Dados, incluir o id em `OPEN` no mesmo script e as salas (`rooms`) em `stops`.
 
 Os personagens vêm de `room-motion.mjs`; o exportador do catálogo envia os ids ao servidor. Retirar um deles faz a escolha ser pedida de novo a quem o usava.
 

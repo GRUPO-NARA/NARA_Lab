@@ -1,6 +1,6 @@
 # Meu aprendizado e progresso
 
-A primeira trilha avaliativa publicada é **Backend v1**, com dez simulações obrigatórias. O [projeto final](case-backend/design.md) é liberado depois dela e tem regras próprias. **Lógica de Programação v3** tem, por enquanto, três aulas em sequência: `print` e `input`, variáveis e tipos, e operadores aritméticos. Quem conclui as três aparece com o módulo concluído em Meu aprendizado, embora o mapa mostre 3 de 8 aulas previstas. As próximas entram como adicionais, também em ordem, e a conclusão de uma adicional vale nas versões seguintes. Quem começou em uma versão menor continua nela. A IA permanece como prévia autenticada, sem matrícula avaliativa ou percentual; outros módulos estão planejados. O mecanismo é compartilhado, mas não considera um módulo futuro concluído antes de ele ter critérios de avaliação publicados.
+A primeira trilha avaliativa publicada é **Backend v1**, com dez simulações obrigatórias. O [projeto final](case-backend/design.md) é liberado depois dela e tem regras próprias. **Lógica de Programação v4** tem oito aulas em sequência: `print` e `input`, variáveis e tipos, operadores aritméticos, condicionais, repetição, estruturas de dados, funções e orientação a objetos. Quem conclui as oito aparece com o módulo concluído em Meu aprendizado e, no mapa, segue para a parada GitHub. **GitHub v2** tem, por enquanto, cinco aulas em sequência: primeiro commit, histórico e desfazer, enviar e baixar, branches e conflitos, e pull request. A v1 tinha as duas primeiras. Depois delas vem a [prática](#prática-de-github), que não faz parte do catálogo nem muda a conclusão da trilha; no mapa, a parada GitHub só termina com ela. No catálogo, `requires: "logic"` faz a trilha abrir só para quem concluiu todas as aulas obrigatórias da versão atual de Lógica, em qualquer versão; antes disso, a API responde `403 LESSON_LOCKED`. Quem já se matriculou continua com acesso, mesmo que Lógica ganhe aulas depois. Da aula 4 em diante, elas entraram como adicionais, também em ordem, e a conclusão de uma adicional vale nas versões seguintes. Quem começou em uma versão menor continua nela. A IA permanece como prévia autenticada, sem matrícula avaliativa ou percentual; outros módulos estão planejados. O mecanismo é compartilhado, mas não considera um módulo futuro concluído antes de ele ter critérios de avaliação publicados.
 
 ## Jornada e estados
 
@@ -99,6 +99,23 @@ Tabelas da V5: `case_definitions` (conteúdo por versão), `case_progress` (iní
 | `POST /api/learning/cases/backend/answers` | Corrige uma resposta e devolve consequência, dica ou explicação |
 
 Erros de regra usam `403` (aulas pendentes) e `409` (pausa, desafio fora de ordem, rodada alterada ou alternativa já testada). A alternativa é enviada pela posição exibida, que muda a cada rodada.
+
+## Prática de GitHub
+
+O aluno cria um repositório público de verdade e entrega o link em `/modulos/github/pratica`. Só o sistema confere; o administrador vê a página em prévia e não faz entregas. Abre quando todas as aulas de GitHub publicadas estão concluídas; antes disso, `403 PRACTICE_LOCKED`.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/learning/practices/github` | Código da conta, último link, itens conferidos e segundos de espera |
+| `POST /api/learning/practices/github/check` | Recebe `repository` e confere no GitHub |
+
+Itens: repositório público, não vazio e que não seja fork; pelo menos 3 commits; `README.md` com o código da conta (`NARA-7K2P9`); `.gitignore`; um arquivo `.py`; um pull request unido; uma issue fechada. O programa do aluno não é executado. O que falta traz a correção e a aula para rever.
+
+- **Espera:** tentativas ilimitadas, com um minuto entre elas (`409 PRACTICE_WAIT`). Prática concluída não é conferida de novo.
+- **Um repositório por conta:** a unicidade usa o id numérico do repositório, então renomear não permite reaproveitar.
+- **Limite do GitHub:** sem token, são 60 consultas por hora para o servidor inteiro, e uma conferência usa até 5, ou seja, cerca de 12 por hora. Ao atingir o limite, a API responde `503 GITHUB_LIMIT` com o horário de liberação e guarda o link. `GITHUB_TOKEN` (opcional, sem nenhuma permissão marcada) sobe o limite para 5.000; se for recusado, o servidor registra um aviso e segue sem ele.
+- **Segurança:** só endereços `github.com/usuario/repositorio` são aceitos; o servidor consulta apenas o host configurado, não segue redirecionamentos e tem prazo total menor que o do BFF.
+- **Banco:** `V7__github_practice.sql` cria `github_practice`, uma linha por conta.
 
 ## Verificação e limites de entrega
 

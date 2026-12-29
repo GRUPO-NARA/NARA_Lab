@@ -29,13 +29,14 @@ const [backendPort, frontendPort] = [await freePort(), await freePort()];
 export const origin = `http://localhost:${frontendPort}`;
 const internal = randomBytes(32).toString('hex');
 
-export async function startServices() {
+/** extra acrescenta variáveis do backend, como o endereço de um GitHub de mentira. */
+export async function startServices(extra = {}) {
   const keys = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
   await writeFile(path.join(temporary, 'case-private.pem'), keys.privateKey, { mode: 0o600 }); await writeFile(path.join(temporary, 'case-public.pem'), keys.publicKey);
   start('java', ['-jar', 'backend/target/simulador-1.0.0.jar', `--server.port=${backendPort}`], {
     NARA_AUTH_ENABLED: 'true', DATABASE_URL: process.env.NARA_AUTH_TEST_DATABASE_URL, DATABASE_USER: 'nara_test', DATABASE_PASSWORD: 'test-only-database-password',
     JWT_PRIVATE_KEY_FILE: path.join(temporary, 'case-private.pem'), JWT_PUBLIC_KEY_FILE: path.join(temporary, 'case-public.pem'), BFF_INTERNAL_SECRET: internal,
-    EMAIL_CHALLENGE_SECRET: randomBytes(32).toString('hex'), SMTP_HOST: '127.0.0.1', SMTP_PORT: '9', SMTP_STARTTLS: 'false', SMTP_ALLOW_INSECURE_LOCAL: 'true', MAIL_FROM: 'test@nara.local' }, 'case-backend.log');
+    EMAIL_CHALLENGE_SECRET: randomBytes(32).toString('hex'), SMTP_HOST: '127.0.0.1', SMTP_PORT: '9', SMTP_STARTTLS: 'false', SMTP_ALLOW_INSECURE_LOCAL: 'true', MAIL_FROM: 'test@nara.local', ...extra }, 'case-backend.log');
   start(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(frontendPort)], {
     NARA_AUTH_ENABLED: 'true', APP_ORIGIN: origin, SPRING_API_URL: `http://127.0.0.1:${backendPort}`, BFF_DATABASE_URL: process.env.NARA_TEST_DATABASE_URL, BFF_INTERNAL_SECRET: internal,
     WEB_SESSION_KEY: randomBytes(32).toString('base64'), AUTH_COOKIE_SECURE: 'false', AUTH_ALLOW_HTTP_LOCAL: 'true' }, 'case-frontend.log', path.join(root, 'frontend'));
@@ -57,3 +58,9 @@ export async function login(browser, url, email, viewport, options = {}) {
   await page.locator('form button[type=submit]').first().click(); await page.waitForURL(u => !u.pathname.startsWith('/conta')); return page;
 }
 export async function stopServices() { await db.end(); for (const child of children) try { process.kill(-child.pid, 'SIGTERM'); } catch {} }
+
+/** Traz o botão para a tela e espera a rolagem suave acabar: clicar no meio dela deixaria a página terminar em outro ponto, o que um toque de verdade não faz. */
+export async function settle(page, locator) {
+  await locator.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise(done => { let last = scrollY, calm = 0; const look = () => { calm = scrollY === last ? calm + 1 : 0; last = scrollY; if (calm > 8) done(); else requestAnimationFrame(look); }; look(); }));
+}

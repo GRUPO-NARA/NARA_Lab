@@ -121,10 +121,10 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
     @Test void allLearningOperationsRequireConfirmedIdentityAndSupportedRole() throws Exception {
         var paths=List.of("/api/simulations","/api/ia/simulations","/api/school/simulations","/api/school/dto/simulations",
             "/api/school/jpa/simulations","/api/school/validation/simulations","/api/school/relationships/simulations",
-            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations");
+            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations","/api/logic/conditionals/simulations","/api/logic/loops/simulations","/api/logic/loops-range/simulations","/api/logic/structures/simulations","/api/logic/structures-list/simulations","/api/logic/functions/simulations","/api/logic/functions-average/simulations","/api/logic/objects/simulations","/api/logic/objects-robot/simulations","/api/git/commit/simulations","/api/git/commit-first/simulations","/api/git/history/simulations","/api/git/history-ignore/simulations","/api/git/remote/simulations","/api/git/branches/simulations","/api/git/branches-merge/simulations","/api/git/pull/simulations","/api/git/pull-open/simulations","/api/git/remote-push/simulations");
         for(String path:paths) api.perform(post(path).contentType("application/json").content("{}").header("X-Role","ADMIN"))
             .andExpect(status().isUnauthorized());
-        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state"))
+        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state","/api/git/commit/state","/api/git/history/state","/api/git/remote/state","/api/git/branches/state","/api/git/pull/state"))
             api.perform(get(path)).andExpect(status().isUnauthorized());
         api.perform(get("/api/scenarios")).andExpect(status().isOk());
         service.register("Pendente","pending@example.com","Senha123!");
@@ -268,7 +268,7 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         assertEquals(false,learning.submit(uid,id,UUID.randomUUID(),attempt,false).get("passed"));
         attempt.set(1,answers(id,true).get(1));
         assertEquals(true,learning.submit(uid,id,UUID.randomUUID(),attempt,false).get("passed"));
-        // A segunda aula abre com a primeira aprovada; só as três concluem a trilha atual.
+        // A segunda aula abre com a primeira aprovada; só as sete concluem a trilha atual.
         assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
         var second=json.readTree(api.perform(post("/api/logic/variables/simulations").header("Authorization",bearer).contentType("application/json").content("{\"age\":\"21\"}"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
@@ -280,6 +280,18 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         learning.submit(uid,"logic-variables",UUID.randomUUID(),answers("logic-variables",true),false);
         assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
         watchedRun(uid,"logic-operators");learning.submit(uid,"logic-operators",UUID.randomUUID(),answers("logic-operators",true),false);
+        assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
+        watchedRun(uid,"logic-conditionals");learning.submit(uid,"logic-conditionals",UUID.randomUUID(),answers("logic-conditionals",true),false);
+        // A parte 1 da aula 5 não cria execução; só a requisição com as duas partes conta.
+        Integer runs=db.queryForObject("SELECT count(*) FROM learning_runs WHERE user_id=?",Integer.class,uid);
+        api.perform(post("/api/logic/loops-range/simulations").header("Authorization",bearer).contentType("application/json").content("{\"range\":[\"3\"]}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        assertEquals(runs,db.queryForObject("SELECT count(*) FROM learning_runs WHERE user_id=?",Integer.class,uid));
+        api.perform(post("/api/logic/loops/simulations").header("Authorization",bearer).contentType("application/json").content("{\"range\":[\"3\"],\"queue\":\"1\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals(false,learning.lesson(uid,"logic-loops",false).get("quizUnlocked"));
+        watchedRun(uid,"logic-loops");learning.submit(uid,"logic-loops",UUID.randomUUID(),answers("logic-loops",true),false);
+        watchedRun(uid,"logic-structures");learning.submit(uid,"logic-structures",UUID.randomUUID(),answers("logic-structures",true),false);
+        watchedRun(uid,"logic-functions");learning.submit(uid,"logic-functions",UUID.randomUUID(),answers("logic-functions",true),false);
+        watchedRun(uid,"logic-objects");learning.submit(uid,"logic-objects",UUID.randomUUID(),answers("logic-objects",true),false);
         assertEquals("COMPLETED",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='logic'",String.class,uid));
         learning.activate(uid,"backend",false,null,false);
         assertEquals("ACTIVE",db.queryForObject("SELECT state FROM learning_enrollments WHERE user_id=? AND module_id='backend'",String.class,uid));
@@ -289,15 +301,51 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         api.perform(post("/api/logic/variables/simulations").header("Authorization",bearer).contentType("application/json").content("{\"age\":\"21\"}")).andExpect(status().is4xxClientError());
         assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_runs WHERE user_id=?",Integer.class,c.user().id()));
     }
+    /** GitHub é a segunda parada do Nivelamento: só abre com todas as aulas atuais de Lógica, e não fecha para quem já começou. */
+    @Test void githubOpensOnlyAfterLogicAndStaysOpen() throws Exception {
+        var c=registered("github@example.com");UUID uid=c.user().id();String bearer="Bearer "+c.accessToken();String body="{\"target\":\"jogo.py\",\"message\":\"Limita os palpites\"}";
+        assertEquals("Lógica de Programação",github(uid).path("requires").asText());assertTrue(github(uid).path("lessons").get(0).path("locked").asBoolean());
+        assertEquals("LESSON_LOCKED",assertThrows(lab.learning.LearningProblem.class,()->learning.activate(uid,"github",false,null,false)).code);
+        api.perform(get("/api/git/commit/state").header("Authorization",bearer)).andExpect(status().isForbidden());
+        api.perform(post("/api/git/commit/simulations").header("Authorization",bearer).contentType("application/json").content(body)).andExpect(status().isForbidden());
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM learning_enrollments WHERE user_id=?",Integer.class,uid));
+        for(String id:List.of("logic-print-input","logic-variables","logic-operators","logic-conditionals","logic-loops","logic-structures","logic-functions","logic-objects")){watchedRun(uid,id);learning.submit(uid,id,UUID.randomUUID(),answers(id,true),false);}
+        assertTrue(github(uid).path("requires").isNull());assertFalse(github(uid).path("lessons").get(0).path("locked").asBoolean());
+        api.perform(post("/api/git/commit-first/simulations").header("Authorization",bearer).contentType("application/json").content("{\"target\":\"jogo.py\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/git/commit/simulations").header("Authorization",bearer).contentType("application/json").content(body)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        db.update("UPDATE learning_progress SET completed_at=NULL WHERE user_id=? AND lesson_id='logic-objects'",uid);
+        learning.requireExecution(uid,"github-commit",false);
+        String undo="{\"pattern\":\"senhas.txt\",\"commit\":\"b4ce1d7\"}";
+        api.perform(post("/api/git/history/simulations").header("Authorization",bearer).contentType("application/json").content(undo)).andExpect(status().isForbidden());
+        for(String id:List.of("github-commit","github-history")){watchedRun(uid,id);learning.submit(uid,id,UUID.randomUUID(),answers(id,true),false);}
+        api.perform(post("/api/git/history/simulations").header("Authorization",bearer).contentType("application/json").content(undo)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        String send="{\"commits\":\"2\",\"command\":\"fetch\"}";
+        api.perform(post("/api/git/remote-push/simulations").header("Authorization",bearer).contentType("application/json").content("{\"commits\":\"2\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/git/remote/simulations").header("Authorization",bearer).contentType("application/json").content(send)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals("ACTIVE",github(uid).path("state").asText());watchedRun(uid,"github-remote");learning.submit(uid,"github-remote",UUID.randomUUID(),answers("github-remote",true),false);
+        String join="{\"main\":\"other\",\"line\":\"both\"}";
+        api.perform(post("/api/git/branches-merge/simulations").header("Authorization",bearer).contentType("application/json").content("{\"main\":\"other\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/git/branches/simulations").header("Authorization",bearer).contentType("application/json").content(join)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals("ACTIVE",github(uid).path("state").asText());watchedRun(uid,"github-branches");learning.submit(uid,"github-branches",UUID.randomUUID(),answers("github-branches",true),false);
+        String pull="{\"description\":\"closes\",\"fix\":\"same\"}";
+        api.perform(post("/api/git/pull-open/simulations").header("Authorization",bearer).contentType("application/json").content("{\"description\":\"closes\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/git/pull/simulations").header("Authorization",bearer).contentType("application/json").content(pull)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals("ACTIVE",github(uid).path("state").asText());watchedRun(uid,"github-pull");learning.submit(uid,"github-pull",UUID.randomUUID(),answers("github-pull",true),false);
+        assertEquals("COMPLETED",github(uid).path("state").asText());
+    }
+    private com.fasterxml.jackson.databind.JsonNode github(UUID uid){
+        for(var m:json.valueToTree(learning.summary(uid,false)).path("modules"))if(m.path("id").asText().equals("github"))return m;
+        throw new AssertionError("GitHub ausente do resumo.");
+    }
     /** Quem terminou uma versão menor recebe as aulas novas em ordem, e a conquista sobrevive à versão seguinte. */
     @Test void lessonsAddedAfterCompletionOpenInOrderAndStayCompleted() throws Exception {
         var c=registered("grows@example.com");UUID uid=c.user().id();var original=learningCatalog.currentCourse("logic");int base=original.path("version").asInt();
-        for(String id:List.of("logic-print-input","logic-variables","logic-operators")){watchedRun(uid,id);learning.submit(uid,id,UUID.randomUUID(),answers(id,true),false);}
+        for(String id:List.of("logic-print-input","logic-variables","logic-operators","logic-conditionals","logic-loops","logic-structures","logic-functions","logic-objects")){watchedRun(uid,id);learning.submit(uid,id,UUID.randomUUID(),answers(id,true),false);}
         var module=(com.fasterxml.jackson.databind.node.ObjectNode)learningCatalog.module("logic");var lessons=((com.fasterxml.jackson.databind.node.ArrayNode)original.path("lessons").deepCopy());
         try {
             for(int extra=1;extra<=2;extra++){
                 var lesson=(com.fasterxml.jackson.databind.node.ObjectNode)original.path("lessons").get(0).deepCopy();
-                lessons.add(lesson.put("id","logic-extra-"+extra).put("endpoint","/api/logic/extra-"+extra+"/simulations").put("stateEndpoint","/api/logic/extra-"+extra+"/state").put("position",3+extra));
+                lessons.add(lesson.put("id","logic-extra-"+extra).put("endpoint","/api/logic/extra-"+extra+"/simulations").put("stateEndpoint","/api/logic/extra-"+extra+"/state").put("position",8+extra));
             }
             for(int version=base+1;version<=base+2;version++){
                 var next=(com.fasterxml.jackson.databind.node.ObjectNode)original.deepCopy();next.put("version",version);next.set("lessons",lessons.deepCopy());

@@ -40,10 +40,10 @@ export default function LearningDashboard({ blocked }) {
         </div>
         {module.availability === 'tracked' ? <>
           {!data.preview && <div className="learning-progress"><progress max="100" value={module.percentage} aria-label={`Progresso em ${module.title}`} /><p>{module.completedLessons} de {module.totalLessons} simulações concluídas · {module.percentage}%</p></div>}
-          {module.state !== 'COMPLETED' && <button className="learning-primary" disabled={busy} onClick={() => activate(module)}>{data.preview ? 'Explorar trilha' : module.state === 'PAUSED' ? 'Retomar trilha' : module.state === 'ACTIVE' ? 'Continuar trilha' : 'Começar trilha'}</button>}
+          {module.requires ? <p className="learning-notice">Conclua {module.requires} para abrir esta trilha.</p> : module.state !== 'COMPLETED' && <button className="learning-primary" disabled={busy} onClick={() => activate(module)}>{data.preview ? 'Explorar trilha' : module.state === 'PAUSED' ? 'Retomar trilha' : module.state === 'ACTIVE' ? 'Continuar trilha' : 'Começar trilha'}</button>}
           <ol className="learning-lessons">{module.lessons.map(lesson => <li key={lesson.id} className={lesson.locked ? 'is-locked' : ''}>
             <span className="learning-position">{lesson.state === 'COMPLETED' ? '✓' : lesson.position}</span>
-            <div><h3>{lesson.title}</h3><p>{lesson.locked ? 'Bloqueada · conclua as etapas anteriores ou retome a trilha' : stateLabels[lesson.state]}{!data.preview && lesson.bestCorrect > 0 ? ` · Melhor resultado: ${lesson.bestCorrect}/${lesson.totalQuestions}` : ''}</p></div>
+            <div><h3>{lesson.title}</h3><p>{lesson.locked ? module.requires ? `Bloqueada · abre depois de ${module.requires}` : 'Bloqueada · conclua as etapas anteriores ou retome a trilha' : stateLabels[lesson.state]}{!data.preview && lesson.bestCorrect > 0 ? ` · Melhor resultado: ${lesson.bestCorrect}/${lesson.totalQuestions}` : ''}</p></div>
             {lesson.locked ? <span aria-label="Etapa bloqueada">🔒</span> : <Link href={lesson.path}>{lesson.state === 'COMPLETED' ? 'Revisar' : 'Abrir'}<span className="learning-sr-only"> {lesson.title}</span> →</Link>}
           </li>)}</ol>
           {module.additionalLessons?.length > 0 && <div><h3>Conteúdo adicional</h3><p>Sua conclusão da versão anterior foi preservada.</p><ul>{module.additionalLessons.map(l => <li key={l.id}>{l.locked ? l.title : <Link href={l.path}>{l.title}</Link>} · {l.locked ? 'Bloqueada' : stateLabels[l.state]}</li>)}</ul></div>}

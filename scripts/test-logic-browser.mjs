@@ -57,7 +57,7 @@ try {
   await shot(page, '06-quiz', true); await answer(page, 2); await page.getByText('4 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, false); await shot(page, '07-quiz-revisao');
   await page.getByRole('button', { name: 'Tentar novamente' }).click(); await answer(page, 1); await page.getByText('5 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, true); await shot(page, '08-quiz-aprovado');
   assert.equal((await db.query("SELECT state FROM learning_enrollments WHERE user_id=$1 AND module_id='logic'", [user])).rows[0].state, 'ACTIVE');
-  await page.goto(`${origin}/meu-aprendizado`); await page.getByText('1 de 3 simulações concluídas · 33%').waitFor(); await shot(page, '09-aprendizado');
+  await page.goto(`${origin}/meu-aprendizado`); await page.getByText('1 de 8 simulações concluídas · 12%').waitFor(); await shot(page, '09-aprendizado');
 
   // Celular: a pergunta e o campo cabem juntos; nome longo não estoura o painel nem a página.
   await run(phone).waitFor(); await phone.locator('.logic-tabs').evaluate(e => scrollTo(0, e.offsetTop)); await run(phone).click(); await field(phone).waitFor(); await phone.waitForTimeout(1700);

@@ -58,8 +58,8 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET,"/api/scenarios","/api/*/scenarios","/swagger-ui/**","/v3/api-docs/**","/health").permitAll()
                 .requestMatchers("/internal/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/learning", "/api/learning/**").hasAnyRole("LEARNER","ADMIN")
-                .requestMatchers(HttpMethod.GET,"/api/school/relationships/state","/api/school/transactions/state","/api/logic/*/state").hasAnyRole("LEARNER","ADMIN")
-                .requestMatchers(HttpMethod.POST,"/api/simulations","/api/*/simulations","/api/school/*/simulations","/api/logic/*/simulations").hasAnyRole("LEARNER","ADMIN")
+                .requestMatchers(HttpMethod.GET,"/api/school/relationships/state","/api/school/transactions/state","/api/logic/*/state","/api/git/*/state").hasAnyRole("LEARNER","ADMIN")
+                .requestMatchers(HttpMethod.POST,"/api/simulations","/api/*/simulations","/api/school/*/simulations","/api/logic/*/simulations","/api/git/*/simulations").hasAnyRole("LEARNER","ADMIN")
                 .anyRequest().denyAll())
             .exceptionHandling(e->e.authenticationEntryPoint((q,r,x)->json(r,401,"UNAUTHORIZED","Entre na sua conta para acessar as simulações."))
                 .accessDeniedHandler((q,r,x)->json(r,403,"FORBIDDEN","Sua conta não tem permissão para esta operação.")));

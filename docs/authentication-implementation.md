@@ -77,7 +77,7 @@ O Spring oferece as mesmas operações em `/internal/auth/<ação>`, exceto `csr
 
 ## Banco e isolamento
 
-Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. `V3__admin_email_second_factor.sql` acrescenta o segundo fator e `admin_auth_events`; `V4__account_management.sql`, a suspensão e `admin_actions`; `V5__case_progress.sql`, o projeto final de Backend; `V6__learning_characters.sql`, o personagem escolhido no mapa do Nivelamento. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
+Flyway aplica `backend/src/main/resources/db/migration/V1__accounts_and_sessions.sql`, com `users`, `user_roles`, `auth_sessions`, `refresh_tokens`, `email_challenges`, `web_sessions` e `auth_rate_limits`. `V3__admin_email_second_factor.sql` acrescenta o segundo fator e `admin_auth_events`; `V4__account_management.sql`, a suspensão e `admin_actions`; `V5__case_progress.sql`, o projeto final de Backend; `V6__learning_characters.sql`, o personagem escolhido no mapa do Nivelamento; `V7__github_practice.sql`, a entrega da prática de GitHub. Não usa Hibernate para criar esquema. O backend usa JDBC parametrizado e transações. Senhas, códigos e refresh em claro nunca entram nas tabelas.
 
 O bootstrap Docker cria `nara_backend` e `nara_bff`, sem privilégios de superusuário. O backend possui as tabelas/migrações. O BFF recebe apenas SELECT/INSERT/UPDATE/DELETE em `web_sessions`. O papel do banco não representa aluno/professor/administrador da plataforma. Em PostgreSQL externo, criar os papéis/permissões equivalentes; o grant automático da migração considera o nome `nara_bff`. Não apontar testes para banco de produção.
 
@@ -108,7 +108,7 @@ As credenciais do bootstrap só são aplicadas ao criar volume vazio. Trocar um 
 
 | Serviço | Variáveis obrigatórias ao habilitar contas |
 | --- | --- |
-| Spring | `NARA_AUTH_ENABLED=true`, `DATABASE_URL` JDBC, `DATABASE_USER`, `DATABASE_PASSWORD` ou `_FILE`, `JWT_PRIVATE_KEY_FILE` PKCS#8, `JWT_PUBLIC_KEY_FILE` X.509, `BFF_INTERNAL_SECRET` ou `_FILE`, `EMAIL_CHALLENGE_SECRET` ou `_FILE`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` |
+| Spring | `NARA_AUTH_ENABLED=true`, `DATABASE_URL` JDBC, `DATABASE_USER`, `DATABASE_PASSWORD` ou `_FILE`, `JWT_PRIVATE_KEY_FILE` PKCS#8, `JWT_PUBLIC_KEY_FILE` X.509, `BFF_INTERNAL_SECRET` ou `_FILE`, `EMAIL_CHALLENGE_SECRET` ou `_FILE`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`; opcional: `GITHUB_TOKEN`, para a prática de GitHub |
 | Next.js | `NARA_AUTH_ENABLED=true`, `SPRING_API_URL` interno, `BFF_DATABASE_URL` PostgreSQL ou `_FILE`, `BFF_INTERNAL_SECRET` ou `_FILE`, `WEB_SESSION_KEY` ou `_FILE` (32 bytes Base64), `APP_ORIGIN` exata |
 | SMTP | `SMTP_USER`, `SMTP_PASSWORD` ou `_FILE` se o provedor exigir; `SMTP_STARTTLS=true`. A implementação exige STARTTLS com verificação da identidade do servidor, não SMTPS implícito na porta 465. |
 
@@ -168,6 +168,28 @@ NARA_TEST_BROWSER=case ./scripts/test-auth-integration.sh -DskipTests
 NARA_TEST_BROWSER=logic ./scripts/test-auth-integration.sh -DskipTests
 # Mapa do Nivelamento, personagem e aula 3:
 NARA_TEST_BROWSER=leveling ./scripts/test-auth-integration.sh -DskipTests
+# Aula 4, com o personagem andando:
+NARA_TEST_BROWSER=conditionals ./scripts/test-auth-integration.sh -DskipTests
+# Aula 5, com a fila andando:
+NARA_TEST_BROWSER=loops ./scripts/test-auth-integration.sh -DskipTests
+# Aula 6, com o palpite e as caixas:
+NARA_TEST_BROWSER=structures ./scripts/test-auth-integration.sh -DskipTests
+# Aula 7, com a máquina da oficina:
+NARA_TEST_BROWSER=functions ./scripts/test-auth-integration.sh -DskipTests
+# Aula 8, com os robôs e o fim da trilha no mapa:
+NARA_TEST_BROWSER=objects ./scripts/test-auth-integration.sh -DskipTests
+# Aula 1 de GitHub, com o estúdio de fotos e o pré-requisito de Lógica:
+NARA_TEST_BROWSER=git-commit ./scripts/test-auth-integration.sh -DskipTests
+# Aula 2 de GitHub, com o arquivo de fotos:
+NARA_TEST_BROWSER=git-history ./scripts/test-auth-integration.sh -DskipTests
+# Aula 3 de GitHub, com o correio:
+NARA_TEST_BROWSER=git-remote ./scripts/test-auth-integration.sh -DskipTests
+# Aula 4 de GitHub, com as duas bancadas:
+NARA_TEST_BROWSER=git-branches ./scripts/test-auth-integration.sh -DskipTests
+# Aula 5 de GitHub, com a revisão do pull request:
+NARA_TEST_BROWSER=git-pull ./scripts/test-auth-integration.sh -DskipTests
+# Prática de GitHub, com um GitHub simulado:
+NARA_TEST_BROWSER=git-practice ./scripts/test-auth-integration.sh -DskipTests
 # NARA_TESTS=NomeDaSuite executa só uma suíte; NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado.
 # Alternativa: PLAYWRIGHT_MODULE=/caminho/para/playwright/driver/package
 ```
