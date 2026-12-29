@@ -49,8 +49,8 @@
 .nivel-trail li:nth-child(5) { order: 8; } .nivel-trail li:nth-child(6) { order: 7; } .nivel-trail li:nth-child(7) { order: 6; } .nivel-trail li:nth-child(8) { order: 5; }
 .nivel-trail li:nth-child(4)::after { top: calc(100% + 2px); left: 50%; width: 0; height: 32px; border-top: 0; border-left: 6px dotted #cdb891; }
 .nivel-trail li:nth-child(n+5):not(:last-child)::after { right: calc(100% + 2px); left: auto; }
-/* Parada com cinco salas: a última fica logo abaixo da quarta. */
-.nivel-trail li:nth-child(5):last-child { grid-column: 4; }
+/* Parada com seis etapas: a segunda fileira começa logo abaixo da quarta. */
+.nivel-trail li:nth-child(5):nth-last-child(2) { grid-column: 4; } .nivel-trail li:nth-child(6):last-child { grid-column: 3; }
 .nivel-walker { position: absolute; top: 0; left: 0; z-index: 2; height: 112px; pointer-events: none; }
 /* As imagens são quadradas, com margem transparente: o recorte deixa só o desenho. */
 .nivel-walker img { display: block; width: auto; height: 100%; aspect-ratio: 176 / 300; object-fit: cover; object-position: 65% 50%; transform-origin: bottom; }
@@ -101,7 +101,7 @@
   .nivel-detail { padding: 16px 14px 18px; border-radius: 16px; } .nivel-detail h2 { font-size: 22px; }
   .nivel-trail ol { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .nivel-trail li, .nivel-trail li:nth-child(n+5) { order: 0; flex-direction: row; align-items: center; gap: 12px; padding: 8px 10px; }
-  .nivel-trail li:nth-child(5):last-child { grid-column: 1; }
+  .nivel-trail li:nth-child(5):nth-last-child(2), .nivel-trail li:nth-child(6):last-child { grid-column: 1; }
   .nivel-trail li > img { flex: 0 0 38%; width: 38%; } .nivel-trail li > div { flex: 1; min-width: 0; } .nivel-trail li.has-character > div { padding-right: 52px; }
   .nivel-trail .has-character h3, .nivel-trail .has-character p { padding-right: 0; }
   .nivel-trail li p { margin-bottom: 8px; } .nivel-trail a { padding-inline: 12px; white-space: nowrap; }

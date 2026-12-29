@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, FolderGit2 } from 'lucide-react';
 
 const memory = id => `nara:nivelamento-sala${id === 'logic' ? '' : `-${id}`}`;
 /** Última sala mostrada de cada parada neste navegador: serve só para animar o avanço; o progresso vem do servidor. */
@@ -32,12 +32,12 @@ export default function RoomTrail({ id, rooms, here, character }) {
   }, [id, here, character]);
   return <div className="nivel-trail">
     <ol ref={list}>{rooms.map(room => <li key={room.position} className={`is-${room.kind} ${character && room.position === here ? 'has-character' : ''}`}>
-      <b className="nivel-number" aria-hidden="true">{room.kind === 'done' ? <Check size={19} /> : room.position}</b>
+      <b className="nivel-number" aria-hidden="true">{room.kind === 'done' ? <Check size={19} /> : room.practice ? <FolderGit2 size={18} /> : room.position}</b>
       <Image src={room.art} width={600} height={421} alt="" unoptimized />
       <div><h3>{room.title}</h3><p>{room.place} · {room.label}</p>
-        {room.path && <Link className={room.kind === 'done' ? 'is-review' : ''} href={room.path}>{room.kind === 'done' ? 'Rever aula' : room.kind === 'quiz' ? 'Fazer o quiz' : `Abrir aula ${room.position}`}{room.kind === 'done' && <span className="nivel-sr"> {room.position}</span>}</Link>}</div>
+        {room.path && <Link className={room.kind === 'done' ? 'is-review' : ''} href={room.path}>{room.practice ? room.kind === 'done' ? 'Rever prática' : 'Abrir prática' : room.kind === 'done' ? 'Rever aula' : room.kind === 'quiz' ? 'Fazer o quiz' : `Abrir aula ${room.position}`}{room.kind === 'done' && !room.practice && <span className="nivel-sr"> {room.position}</span>}</Link>}</div>
     </li>)}</ol>
     {character && <div ref={figure} className={`nivel-walker ${walking ? 'is-walking' : ''}`} style={spot ? { transform: `translate(${spot.x}px, ${spot.y}px)` } : { visibility: 'hidden' }} onTransitionEnd={() => setWalking(false)}>
-      <Image src={`/scenarios/people/${character.id}.webp`} width={300} height={300} alt={`${character.name} está na aula ${here}`} unoptimized /></div>}
+      <Image src={`/scenarios/people/${character.id}.webp`} width={300} height={300} alt={`${character.name} está na ${rooms[here - 1].practice ? 'prática' : `aula ${here}`}`} unoptimized /></div>}
   </div>;
 }

@@ -35,6 +35,8 @@ services:
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       SMTP_ALLOW_INSECURE_LOCAL: ${SMTP_ALLOW_INSECURE_LOCAL:-true}
       MAIL_FROM: ${MAIL_FROM:-noreply@nara.local}
+      # Opcional: aumenta o limite de consultas da prática de GitHub. Vazio = sem token.
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     secrets: [backend_db_password, bff_internal_secret, email_challenge_secret, jwt_private_key, jwt_public_key, smtp_password]
     depends_on:
       postgres: {condition: service_healthy}

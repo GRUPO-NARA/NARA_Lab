@@ -28,7 +28,7 @@ O Backend tem **10 etapas obrigatórias**, de API/HTTP até Spring Security. Cad
 | --- | --- |
 | Backend | Trilha sequencial com progresso e avaliação no servidor |
 | Inteligência Artificial | Biblioteca e Hamburgueria disponíveis como prévias, sem percentual de conclusão |
-| Nivelamento NARA (Python) | Mapa em `/modulos/nivelamento` com personagem escolhido pelo aluno. Lógica de Programação: aulas 1 (`print` e `input`), 2 (variáveis e tipos), 3 (operadores aritméticos), 4 (condicionais, com personagem que anda conforme o programa), 5 (repetição com `for`, `range` e `while`, com a fila andando), 6 (estruturas de dados: lista, dicionário e tupla, com palpite antes de executar), 7 (funções: parâmetros, valor padrão e `return`, com a máquina da oficina) e 8 (orientação a objetos: atributos, métodos e os quatro pilares, com robôs), com Simulação, Teoria e Quiz. GitHub, aberta para quem conclui Lógica: aulas 1 (primeiro commit, com um terminal simulado e o estúdio de fotos) e 2 (histórico e desfazer, com `git diff`, `git restore`, `git revert` e `.gitignore` no arquivo de fotos); aulas 3 a 5, FastAPI e Dados em breve |
+| Nivelamento NARA (Python) | Mapa em `/modulos/nivelamento` com personagem escolhido pelo aluno. Lógica de Programação: aulas 1 (`print` e `input`), 2 (variáveis e tipos), 3 (operadores aritméticos), 4 (condicionais, com personagem que anda conforme o programa), 5 (repetição com `for`, `range` e `while`, com a fila andando), 6 (estruturas de dados: lista, dicionário e tupla, com palpite antes de executar), 7 (funções: parâmetros, valor padrão e `return`, com a máquina da oficina) e 8 (orientação a objetos: atributos, métodos e os quatro pilares, com robôs), com Simulação, Teoria e Quiz. GitHub, aberta para quem conclui Lógica: aulas 1 (primeiro commit, com um terminal simulado e o estúdio de fotos), 2 (histórico e desfazer, com `git diff`, `git restore`, `git revert` e `.gitignore` no arquivo de fotos), 3 (enviar e baixar, com `git push`, `git clone`, `git fetch` e `git pull` no correio), 4 (branches e conflitos, com `git switch`, `git merge` e a resolução de um conflito em duas bancadas) e 5 (issues e pull request, com revisão e merge na Sala de revisão), e a prática, em que o aluno entrega o link de um repositório real e o sistema confere; FastAPI e Dados em breve |
 | Frontend, Banco, Arquitetura, DevOps e Métodos Ágeis | Estrutura preparada; trilhas ainda não publicadas |
 | Projeto/desafio final | Fora desta entrega; regras e protótipo de frontend serão definidos depois |
 
@@ -109,7 +109,7 @@ node --test frontend/tests/*.test.mjs
 ./scripts/test-case-api.sh
 ```
 
-A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. `NARA_TESTS=CaseIntegrationTest` antes do script executa só a suíte indicada. Em 28/12/2026 passaram 256 testes gerais Java, 74 testes PostgreSQL (26 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard, 14 da gestão de contas e 12 do projeto final), 12 da API montada no projeto final, 70 testes Node, o build do frontend e, no Chromium, as oito aulas de Lógica, as duas de GitHub, o projeto final em computador e celular, os mapas do Nivelamento e do Backend e a jornada completa, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
+A integração cria um PostgreSQL temporário; pré-requisitos e teste opcional no Chromium estão na [documentação](docs/authentication-implementation.md#verificação). Configurações e segredos reais ficam fora do Git e dos contextos Docker. `NARA_TESTS=CaseIntegrationTest` antes do script executa só a suíte indicada. Em 28/12/2026 passaram 349 testes gerais Java, 82 testes PostgreSQL (26 de contas/aprendizado, 14 de segundo fator/e-mails, 8 do dashboard, 14 da gestão de contas, 12 do projeto final e 8 da prática de GitHub), 12 da API montada no projeto final, 74 testes Node, o build do frontend e, no Chromium, as oito aulas de Lógica, as cinco de GitHub e a prática (com um GitHub simulado), o projeto final em computador e celular, os mapas do Nivelamento e do Backend e a jornada completa, que inclui o código administrativo, o dashboard, a gestão de contas e a recuperação de senha. As mensagens foram verificadas em SMTP de teste, não em um provedor real.
 
 ### Verificação automática no GitHub
 
@@ -128,7 +128,7 @@ No Windows, use o Docker Desktop para executar o projeto; os testes de banco exi
 
 ## Passos futuros
 
-A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. No Nivelamento NARA, faltam as aulas 3 a 5 de GitHub e a prática com entrega por link; turmas entram em entrega separada.
+A continuidade do desenvolvimento está em [context.md](context.md). Homologação com SMTP real, HTTPS, backup e Coolify fica para depois. A prática de GitHub consulta a API pública sem token, com limite de 60 consultas por hora para o servidor inteiro; `GITHUB_TOKEN`, opcional, aumenta esse limite. Turmas entram em entrega separada.
 
 ## Créditos
 

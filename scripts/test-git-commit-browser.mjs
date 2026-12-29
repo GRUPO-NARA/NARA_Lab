@@ -36,7 +36,7 @@ try {
     // Com sete aulas de Lógica, GitHub continua fechado; a oitava abre a parada.
     await page.goto(url); await page.waitForURL('**/meu-aprendizado**'); await page.getByText('Conclua Lógica de Programação para abrir esta trilha.').waitFor(); await fits(page); await shot(page, '00-bloqueado', true);
     await finish(user, logicTrail.slice(7)); await db.query("UPDATE learning_enrollments SET state='COMPLETED',completed_at=now() WHERE user_id=$1", [user]);
-    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByRole('heading', { name: '2. GitHub' }).waitFor(); assert.equal(await page.locator('.nivel-trail li').count(), 5); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 3); await page.waitForTimeout(500); await fits(page); await shot(page, '01-mapa', true);
+    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByRole('heading', { name: '2. GitHub' }).waitFor(); assert.equal(await page.locator('.nivel-trail li').count(), 6); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 0); await page.waitForTimeout(500); await fits(page); await shot(page, '01-mapa', true);
     await page.getByRole('link', { name: 'Abrir aula 1' }).click(); await run(page).waitFor(); await page.getByText('GitHub · Aula 1 de 5').waitFor(); await fits(page); await shot(page, '02-inicio');
 
     // Parte 1: o Git só responde depois do init, e o add leva o arquivo escolhido ao palco.
@@ -68,7 +68,7 @@ try {
     const reply = async wrong => { for (const [i, q] of gitQuizzes.commit.entries()) await page.locator('.backend-quiz-question').nth(i).locator('input').nth(i < wrong ? (q.answer + 1) % 4 : q.answer).check(); await page.getByRole('button', { name: 'Corrigir minhas respostas' }).click(); await page.locator('.backend-quiz-result').waitFor(); };
     await page.getByRole('tab', { name: /Quiz/ }).click(); await shot(page, '17-quiz', true); await reply(2); await page.getByText('4 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, false); await page.getByRole('button', { name: 'Tentar novamente' }).click(); await reply(1); await page.getByText('5 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, true);
     await page.getByRole('link', { name: 'Ver meu avanço no mapa' }).click(); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByText('Parada 2 de 4 · próxima aula: Histórico e desfazer').waitFor(); assert.equal(await page.locator('.nivel-trail .is-done').count(), 1);
-    // A quinta sala fica abaixo da quarta, no fim do caminho pontilhado.
+    // A quinta sala fica abaixo da quarta, na segunda fileira do caminho.
     for (const width of [800, 1100, 1440]) { await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(200); await fits(page); const [fourth, fifth] = [await page.locator('.nivel-trail li').nth(3).boundingBox(), await page.locator('.nivel-trail li').nth(4).boundingBox()]; assert.ok(Math.abs(fourth.x - fifth.x) < 2 && fifth.y > fourth.y, `Quinta sala fora do caminho em ${width}`); } await page.context().close();
   };
   const phone = async () => {

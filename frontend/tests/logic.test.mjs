@@ -9,7 +9,7 @@ import { people } from '../app/room-motion.mjs';
 import { journeyState, gitRooms, logicRooms, stops, drawAnother } from '../app/modulos/nivelamento/journey-model.mjs';
 import { journeyMaps } from '../app/modulos/nivelamento/journey-map.mjs';
 import { learningRouteAllowed } from '../app/lib/access-policy.mjs';
-import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem, creditsProblem, rangeProblem, rangeText, queueProblem, positionProblem, orderProblem, gradesProblem, minimumProblem, sameNumber, batteryProblem, kindProblem, targetProblem, messageProblem, patternProblem, revertProblem, stepDuration } from '../app/logic-model.mjs';
+import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem, creditsProblem, rangeProblem, rangeText, queueProblem, positionProblem, orderProblem, gradesProblem, minimumProblem, sameNumber, batteryProblem, kindProblem, targetProblem, messageProblem, patternProblem, receiveProblem, backProblem, mainProblem, lineProblem, describeProblem, fixProblem, sendProblem, revertProblem, stepDuration } from '../app/logic-model.mjs';
 import { crowdPaths, walkFrame, walkTime } from '../app/logic-walk.mjs';
 import { logicScenes } from '../app/logic-scenes.mjs';
 
@@ -121,22 +121,61 @@ test('o mapa lista as oito aulas previstas e abre só as liberadas pelo servidor
 });
 
 /** Lógica concluída e a situação da aula 1 de GitHub que o servidor informou. */
-const afterLogic = (lesson, extra) => { const value = summary(logicTrail.map(() => 'COMPLETED'), { activeModule: null, ...extra }); value.modules.push({ id: 'github', lessons: gitTrail.map(({ id }, i) => i ? { id, state: 'NOT_STARTED', locked: lesson?.state !== 'COMPLETED' } : { id, state: 'NOT_STARTED', locked: false, ...lesson }) }); return value; };
+const afterLogic = (lesson, extra) => { const value = summary(logicTrail.map(() => 'COMPLETED'), { activeModule: null, ...extra }); value.modules.push({ id: 'github', lessons: gitTrail.map(({ id }, i) => i ? { id, state: 'NOT_STARTED', locked: i > 1 || lesson?.state !== 'COMPLETED' } : { id, state: 'NOT_STARTED', locked: false, ...lesson }) }); return value; };
 
 test('com Lógica concluída, o personagem segue para o GitHub e a primeira aula abre', () => {
   assert.equal(gitRooms.length, 5); assert.deepEqual(gitTrail.map(l => l.title), gitRooms.slice(0, gitTrail.length).map(r => r.title));
   const state = journeyState(afterLogic(), 'ready');
   assert.equal(state.trails[0].done, 8); assert.equal(state.trails[0].here, 8); assert.equal(state.stop, 1); assert.equal(state.caughtUp, false); assert.equal(state.blocked, '');
-  assert.deepEqual(kinds(state, 1), ['current', 'locked', 'soon', 'soon', 'soon']); assert.equal(state.next.path, '/modulos/github/primeiro-commit');
+  assert.deepEqual(kinds(state, 1), ['current', 'locked', 'locked', 'locked', 'locked', 'locked']); assert.equal(state.next.path, '/modulos/github/primeiro-commit');
   const done = journeyState(afterLogic({ state: 'COMPLETED' }), 'ready'); assert.equal(done.stop, 1); assert.equal(done.next.path, '/modulos/github/historico-e-desfazer');
-  const value = afterLogic(); value.modules.at(-1).lessons.forEach(lesson => Object.assign(lesson, { state: 'COMPLETED', locked: false })); const end = journeyState(value, 'ready'); assert.equal(end.caughtUp, true); assert.equal(end.blocked, '');
+  const value = afterLogic(); value.modules.at(-1).lessons.forEach(lesson => Object.assign(lesson, { state: 'COMPLETED', locked: false }));
+  // Aulas concluídas ainda não fecham a parada: falta a prática, que só o servidor libera e conclui.
+  value.modules.at(-1).practice = 'AVAILABLE'; const almost = journeyState(value, 'ready'); assert.equal(almost.stop, 1); assert.equal(almost.next.path, '/modulos/github/pratica'); assert.equal(almost.trails[1].here, 6); assert.deepEqual(almost.trails[1].lessons, { done: 5, total: 5 }); assert.equal(almost.blocked, '');
+  value.activeModule = { moduleId: 'backend', title: 'Backend' }; assert.equal(journeyState(value, 'ready').blocked, ''); value.activeModule = null;
+  value.modules.at(-1).practice = 'COMPLETED'; const end = journeyState(value, 'ready'); assert.equal(end.stop, 2); assert.equal(end.caughtUp, true); assert.equal(end.blocked, '');
   const other = journeyState(afterLogic({ locked: true }, { activeModule: { moduleId: 'backend', title: 'Backend' } }), 'ready'); assert.equal(other.blocked, 'Backend');
+});
+
+test('prática de GitHub: endereço de retorno e rotas fechadas', () => {
+  const base = '/api/learning/practices/github'; assert.equal(safeReturnPath('/modulos/github/pratica'), '/modulos/github/pratica');
+  assert.ok(learningRouteAllowed(base, 'GET') && learningRouteAllowed(`${base}/check`, 'POST'));
+  for (const [path, method] of [[base, 'POST'], [`${base}/check`, 'GET'], [`${base}/reset`, 'POST'], ['/api/learning/practices/outra', 'GET'], [`${base}/check/x`, 'POST']]) assert.equal(learningRouteAllowed(path, method), false, `${method} ${path}`);
 });
 
 test('GitHub fica bloqueado enquanto faltar uma aula de Lógica', () => {
   const value = summary(['COMPLETED']); value.modules.push({ id: 'github', requires: 'Lógica de Programação', lessons: [{ id: gitTrail[0].id, state: 'NOT_STARTED', locked: true }] });
   const state = journeyState(value, 'ready'); assert.equal(state.stop, 0); assert.equal(kinds(state, 1)[0], 'locked'); assert.equal(state.next.position, 2);
   assert.equal(catalog.modules.find(m => m.id === 'github').requires, 'logic');
+});
+
+test('aula 5 de GitHub: escolhas, palpites, quadro e caminhadas que cabem na etapa', () => {
+  assert.equal(describeProblem({ description: 'closes', guess: 'sim' }), ''); assert.ok(describeProblem({ description: '', guess: 'sim' })); assert.ok(describeProblem({ description: 'none', guess: '' }));
+  assert.equal(fixProblem({ fix: 'same', guess: 'não' }), ''); assert.ok(fixProblem({ fix: '', guess: 'não' })); assert.ok(fixProblem({ fix: 'new', guess: '' }));
+  const { places, rows, slots } = logicScenes.review; assert.equal(rows.length, 4); assert.ok(slots.length >= 2);
+  const fits = (from, to, ids) => ids.forEach(id => assert.ok(walkTime(logicScenes.review, places[from], places[to]) + 400 <= stepDuration({ id }), id));
+  fits('desk', 'table', ['pr-open', 'blocked-error', 'blocked-fixed']); fits('home', 'review', ['pr-review', 'pr-fix', 'pr-return', 'pr-approve', 'pr-merge']); fits('table', 'wall', ['pr-merge']); fits('wall', 'desk', ['pr-pull']);
+  assert.equal(gitTrail.length, 5);
+});
+
+test('aula 4 de GitHub: três palpites, escolhas e caminhadas que cabem na etapa', () => {
+  assert.equal(backProblem({ guess: 'não' }), ''); assert.ok(backProblem({ guess: '' }));
+  assert.equal(mainProblem({ main: 'same', guess: 'não' }), ''); assert.ok(mainProblem({ main: '', guess: 'não' })); assert.ok(mainProblem({ main: 'other', guess: '' }));
+  assert.equal(lineProblem({ line: 'both', guess: 'sim' }), ''); assert.ok(lineProblem({ line: '', guess: 'sim' })); assert.ok(lineProblem({ line: 'main', guess: '' }));
+  const { places, slots } = logicScenes.benches; assert.equal(slots.main.length, 4); assert.equal(slots.dicas.length, 4);
+  const time = (from, to) => walkTime(logicScenes.benches, places[from], places[to]);
+  for (const id of ['branch-create', 'branch-back', 'branch-dicas', 'branch-main', 'dirty-fixed']) assert.ok(time('main', 'dicas') + 400 <= stepDuration({ id }), id);
+  for (const id of ['branch-merge', 'branch-dicas', 'branch-conflict', 'branch-marks']) assert.ok(time('home', 'deliver') + 400 <= stepDuration({ id }), id);
+});
+
+test('aula 3 de GitHub: escolha, palpite e caminhadas que cabem na etapa', () => {
+  assert.equal(sendProblem({ commits: '0', guess: 'nenhum' }), ''); assert.ok(sendProblem({ commits: '', guess: 'nenhum' })); assert.ok(sendProblem({ commits: '2', guess: '' }));
+  assert.equal(receiveProblem({ command: 'fetch', guess: 'não' }), ''); assert.ok(receiveProblem({ command: '', guess: 'não' })); assert.ok(receiveProblem({ command: 'pull', guess: '' }));
+  const { places, piles } = logicScenes.post;
+  // O maior histórico tem seis commits: três do começo, dois do aluno e um do colega. Nos exemplos de erro, a união também cabe.
+  for (const name of ['computer', 'github', 'friend']) assert.equal(piles[name].length, 6, name);
+  const slow = Math.max(...[['desk', 'counter'], ['counter', 'desk'], ['counter', 'shelf'], ['shelf', 'desk'], ['home', 'window'], ['window', 'home']].map(([from, to]) => walkTime(logicScenes.post, places[from], places[to])));
+  for (const id of ['remote-first', 'remote-clone', 'remote-send', 'remote-colleague', 'remote-news', 'remote-choose', 'remote-fetch', 'remote-pull', 'address-fixed', 'repeated-fixed', 'diverged-error', 'diverged-join', 'diverged-fixed']) assert.ok(slow + 400 <= stepDuration({ id }), `${id} acaba antes de a pessoa chegar`);
 });
 
 test('aula 2 de GitHub: escolha, palpite e caminhadas que cabem na etapa', () => {

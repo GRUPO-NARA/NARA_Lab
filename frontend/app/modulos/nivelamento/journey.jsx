@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Check, LockKeyhole } from 'lucide-react';
+import { ArrowRight, Check, FolderGit2, LockKeyhole } from 'lucide-react';
 import { people } from '../../room-motion.mjs';
 import { learningRequest } from '../../lib/learning-client.mjs';
 import CharacterPicker from './character-picker';
@@ -52,7 +52,7 @@ export default function Journey() {
   const { trails, next, stop, caughtUp, blocked, other } = state, selected = picked || stops[stop].id;
   const person = people.find(item => item.id === character), index = stops.findIndex(item => item.id === selected), stopInfo = stops[index], trail = trails[index];
   async function choose(id) { const saved = await learningRequest('/character', { characterId: id }); setCharacter(saved.character); setPicking(null); }
-  const notes = trails.map(({ rooms, done }) => access === 'ready' && !summary.preview ? `${done} de ${rooms.length} aulas` : `${rooms.length} aulas`);
+  const notes = trails.map(({ lessons }) => access === 'ready' && !summary.preview ? `${lessons.done} de ${lessons.total} aulas` : `${lessons.total} aulas`);
 
   return <>
     <div className="nivel-bar">
@@ -61,7 +61,7 @@ export default function Journey() {
         <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>Lista</button>
       </div>
       <p role="status">{access === 'loading' ? 'Consultando seu progresso…' : access !== 'ready' ? 'Conheça as paradas do Nivelamento.' : summary.preview ? 'Exploração do administrador: nada é gravado.'
-        : <><strong>Parada {stop + 1} de {stops.length}</strong>{next ? ` · próxima aula: ${next.title}` : caughtUp ? ' · você está em dia' : ''}</>}</p>
+        : <><strong>Parada {stop + 1} de {stops.length}</strong>{next ? next.practice ? ' · falta a prática' : ` · próxima aula: ${next.title}` : caughtUp ? ' · você está em dia' : ''}</>}</p>
       {access === 'ready' && <button type="button" className="nivel-change" onClick={() => setPicking('change')}>Trocar personagem</button>}
     </div>
     {access === 'guest' && <p className="nivel-notice"><Link href={login}>Entre ou crie sua conta</Link> para escolher seu personagem e começar.</p>}
@@ -82,7 +82,7 @@ export default function Journey() {
           : <p className="nivel-soon">Em breve. Você chega aqui depois de concluir as paradas anteriores.</p>}
       </section>
     </> : <ol className="nivel-list" aria-label="Aulas e paradas do Nivelamento">
-      {trails.flatMap(({ id, rooms }, at) => rooms.map(room => <li key={`${id}-${room.position}`} className={`is-${room.kind}`}><b aria-hidden="true">{room.kind === 'done' ? <Check size={18} /> : room.position}</b><div><strong>{room.title}</strong><small>{stops[at].short} · {room.place} · {room.label}</small></div>
+      {trails.flatMap(({ id, rooms }, at) => rooms.map(room => <li key={`${id}-${room.position}`} className={`is-${room.kind}`}><b aria-hidden="true">{room.kind === 'done' ? <Check size={18} /> : room.practice ? <FolderGit2 size={18} /> : room.position}</b><div><strong>{room.title}</strong><small>{stops[at].short} · {room.place} · {room.label}</small></div>
         {room.path ? <Link href={room.path}>{room.kind === 'done' ? 'Rever' : room.kind === 'quiz' ? 'Fazer o quiz' : 'Abrir'}<span className="nivel-sr"> {room.title}</span> <ArrowRight size={16} aria-hidden="true" /></Link> : <LockKeyhole size={17} aria-hidden="true" />}</li>))}
       {stops.map((item, at) => !item.rooms && <li key={item.id} className="is-soon"><b aria-hidden="true">P{at + 1}</b><div><strong>{item.title}</strong><small>Parada {at + 1} · Em breve</small></div><LockKeyhole size={17} aria-hidden="true" /></li>)}
     </ol>}

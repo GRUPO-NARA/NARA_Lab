@@ -481,3 +481,58 @@ Rota `/modulos/github/historico-e-desfazer`, liberada após a aprovação na aul
 | `GET /api/git/history/state` | Abertura até a escolha do `.gitignore` e os três exemplos de erro; não inicia progresso |
 | `POST /api/git/history-ignore/simulations` | Recebe `pattern` e devolve a parte 1 até a escolha do commit; não inicia progresso. Exige login, mas não a aprovação na aula 1 |
 | `POST /api/git/history/simulations` | Recebe `pattern` e `commit` (`b4ce1d7` ou `e25a9c3`) e devolve as duas partes; é a execução avaliada |
+
+### Aula 3 · Enviar e baixar (Correio)
+
+Rota `/modulos/github/enviar-e-baixar`, liberada após a aprovação na aula 2. Continua o mesmo jogo, com três commits. Cada commit é um pacote, e a sala tem três lugares: o computador do aluno, a agência do GitHub e o computador do colega. Os pacotes só mudam de lugar quando chega quem os leva. O endereço do repositório é fictício, e nada é enviado ao GitHub.
+
+- **Parte 1:** `git remote add` cadastra o endereço, `git push -u` envia os três commits e o colega usa `git clone`. O aluno escolhe fazer 0, 1 ou 2 commits novos e dá um palpite de quantos pacotes chegam no próximo `git push`. Com 0, a resposta é `Everything up-to-date`.
+- **Parte 2:** o colega envia o `README.md`, e o `git status` do aluno ainda diz que está tudo em dia. O aluno escolhe `git fetch`, `git pull` ou `git push` e dá um palpite: o arquivo já aparece na pasta? O `fetch` deixa o pacote fechado na prateleira `origin/main`; o `pull` atualiza a pasta; o `push` é recusado. Os três caminhos terminam com o `git pull` feito e os três lugares iguais.
+- **Onde está cada commit:** uma tabela com uma linha por commit e uma coluna por lugar, os arquivos da pasta do aluno e o endereço `origin`.
+- **Erros:** `git push` sem endereço, `git remote add` repetido (resolvido com `git remote set-url`) e commits dos dois lados, em arquivos diferentes (resolvido com `git pull --no-rebase`). Conflito na mesma linha fica para a aula 4.
+- **Teoria:** as palavras (`origin`, `main`, `origin/main`), as diferenças entre comandos parecidos, cada comando e suas partes, o que o `git status` diz sobre o GitHub, como enviar o primeiro projeto, público ou privado, o que nunca enviar, como entrar na conta, a rotina diária, erros comuns e, fora do quiz, `git push --force`.
+- **Quiz:** seis perguntas, três de comandos e três de leitura; passa com cinco.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/git/remote/state` | Abertura até a escolha dos commits e os três exemplos de erro; não inicia progresso |
+| `POST /api/git/remote-push/simulations` | Recebe `commits` (`0`, `1` ou `2`) e devolve a parte 1 até a escolha do comando; não inicia progresso. Exige login, mas não a aprovação na aula 2 |
+| `POST /api/git/remote/simulations` | Recebe `commits` e `command` (`fetch`, `pull` ou `push`) e devolve as duas partes; é a execução avaliada |
+
+### Aula 4 · Branches e conflitos (Duas bancadas)
+
+Rota `/modulos/github/branches-e-conflitos`, liberada após a aprovação na aula 3. Cada branch é uma bancada, e cada mudança é uma peça com encaixe próprio. `git switch` leva a pessoa de uma para a outra; `git merge` leva a peça de `dicas` até a `main`.
+
+- **Parte 1:** `git switch -c dicas` cria a branch, e um commit muda a pergunta do jogo. **Primeiro palpite:** a mudança aparece ao voltar para a `main`? Não chama o servidor. Depois, o aluno escolhe o que houve na `main` (nada, ou um commit no `README.md`) e dá o segundo palpite: nasce um commit de união? Com a `main` parada, ela só avança (`Fast-forward`).
+- **Parte 2:** as duas branches mudam a mesma linha, e o `git merge` para em `CONFLICT`. A aula explica as marcas, o aluno escolhe a linha que fica (a da `main`, a de `dicas` ou as duas combinadas) e dá o terceiro palpite: salvar basta? Não: faltam `git add` e `git commit`. No fim, `git branch -d` apaga a branch já unida.
+- **As duas linhas:** o histórico desenhado, com a branch atual destacada, e o `jogo.py`, com a origem de cada linha.
+- **Erros:** trocar de branch com mudança não guardada, `git commit` com conflito aberto e uma marca esquecida, que o Python recusa.
+- **Teoria:** o que é uma branch e quando criar, cada comando e suas partes, **o que é um conflito, quando acontece, como ler as marcas e como resolver passo a passo**, também no VS Code e no `git pull`, como evitar, bons nomes, a branch no GitHub, erros comuns e, fora do quiz, `git stash` e `git rebase`.
+- **Quiz:** seis perguntas, três de comandos e três de leitura; passa com cinco.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/git/branches/state` | Abertura até a escolha sobre a `main` e os três exemplos de erro; não inicia progresso |
+| `POST /api/git/branches-merge/simulations` | Recebe `main` (`same` ou `other`) e devolve a sequência até o conflito; não inicia progresso. Exige login, mas não a aprovação na aula 3 |
+| `POST /api/git/branches/simulations` | Recebe `main` e `line` (`main`, `dicas` ou `both`) e devolve as duas partes; é a execução avaliada |
+
+### Aula 5 · Pull request (Sala de revisão)
+
+Rota `/modulos/github/pull-request`, liberada após a aprovação na aula 4. A tarefa desce pelo quadro (Aberta, Em revisão, Aprovada, Na main); a proposta vai para a mesa, o colega revisa e, no merge, ela entra na prateleira da `main`. **Nada é enviado ao GitHub:** a página do pull request é uma simulação.
+
+- **Parte 1:** a issue #1 pede um contador de tentativas. O aluno cria a branch, faz o commit e envia. Depois escolhe a descrição do pull request (`Closes #1`, `Ajuda na tarefa #1` ou `Atualiza o jogo`) e dá o palpite: a issue vai fechar sozinha no merge? Só com `Closes`.
+- **Parte 2:** o colega testa a branch, acha um erro na contagem e marca Request changes. O aluno escolhe corrigir na mesma branch ou abrir outro pull request e dá o palpite: a correção aparece no #2? Em outro, não: a conversa fica para trás, e a aula mostra o caminho de volta. Com a aprovação, vêm o merge, `git pull`, `git branch -d` e `git fetch --prune`.
+- **A página no GitHub:** issue, situação, descrição, conversa, commits e linhas mudadas, com os nomes em inglês do site e a tradução ao lado.
+- **Erros:** commit direto na `main`, pull request com conflito e esquecer o `git pull` depois do merge.
+- **Teoria:** **issues** (o que são, para que servem, como abrir, um exemplo bom e um ruim, organização e etiquetas, como ligar ao pull request, conversar e fechar), pull request (como abrir, revisar e receber uma revisão), três formas de merge, cada comando e suas partes, proteção da `main`, fork, erros comuns, o ciclo completo e, fora do quiz, o programa `gh`.
+- **Quiz:** seis perguntas, três de fluxo e três de leitura; passa com cinco.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/git/pull/state` | Abertura até a escolha da descrição e os três exemplos de erro; não inicia progresso |
+| `POST /api/git/pull-open/simulations` | Recebe `description` (`closes`, `mentions` ou `none`) e devolve a sequência até o pedido de mudança; não inicia progresso. Exige login, mas não a aprovação na aula 4 |
+| `POST /api/git/pull/simulations` | Recebe `description` e `fix` (`same` ou `new`) e devolve as duas partes; é a execução avaliada |
+
+### Prática · Seu primeiro repositório
+
+Rota `/modulos/github/pratica`, liberada após a aula 5. Não tem sala nem quiz: à esquerda, cinco passos que abrem um de cada vez, com os comandos; à direita, o código da conta, o campo do link e a lista de conferência. Aqui o aluno usa o Git e o GitHub de verdade. Regras, rotas e limites em [Meu aprendizado](learning.md#prática-de-github).

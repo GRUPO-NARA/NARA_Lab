@@ -121,10 +121,10 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
     @Test void allLearningOperationsRequireConfirmedIdentityAndSupportedRole() throws Exception {
         var paths=List.of("/api/simulations","/api/ia/simulations","/api/school/simulations","/api/school/dto/simulations",
             "/api/school/jpa/simulations","/api/school/validation/simulations","/api/school/relationships/simulations",
-            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations","/api/logic/conditionals/simulations","/api/logic/loops/simulations","/api/logic/loops-range/simulations","/api/logic/structures/simulations","/api/logic/structures-list/simulations","/api/logic/functions/simulations","/api/logic/functions-average/simulations","/api/logic/objects/simulations","/api/logic/objects-robot/simulations","/api/git/commit/simulations","/api/git/commit-first/simulations","/api/git/history/simulations","/api/git/history-ignore/simulations");
+            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations","/api/logic/conditionals/simulations","/api/logic/loops/simulations","/api/logic/loops-range/simulations","/api/logic/structures/simulations","/api/logic/structures-list/simulations","/api/logic/functions/simulations","/api/logic/functions-average/simulations","/api/logic/objects/simulations","/api/logic/objects-robot/simulations","/api/git/commit/simulations","/api/git/commit-first/simulations","/api/git/history/simulations","/api/git/history-ignore/simulations","/api/git/remote/simulations","/api/git/branches/simulations","/api/git/branches-merge/simulations","/api/git/pull/simulations","/api/git/pull-open/simulations","/api/git/remote-push/simulations");
         for(String path:paths) api.perform(post(path).contentType("application/json").content("{}").header("X-Role","ADMIN"))
             .andExpect(status().isUnauthorized());
-        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state","/api/git/commit/state","/api/git/history/state"))
+        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state","/api/git/commit/state","/api/git/history/state","/api/git/remote/state","/api/git/branches/state","/api/git/pull/state"))
             api.perform(get(path)).andExpect(status().isUnauthorized());
         api.perform(get("/api/scenarios")).andExpect(status().isOk());
         service.register("Pendente","pending@example.com","Senha123!");
@@ -319,6 +319,18 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         api.perform(post("/api/git/history/simulations").header("Authorization",bearer).contentType("application/json").content(undo)).andExpect(status().isForbidden());
         for(String id:List.of("github-commit","github-history")){watchedRun(uid,id);learning.submit(uid,id,UUID.randomUUID(),answers(id,true),false);}
         api.perform(post("/api/git/history/simulations").header("Authorization",bearer).contentType("application/json").content(undo)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        String send="{\"commits\":\"2\",\"command\":\"fetch\"}";
+        api.perform(post("/api/git/remote-push/simulations").header("Authorization",bearer).contentType("application/json").content("{\"commits\":\"2\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/git/remote/simulations").header("Authorization",bearer).contentType("application/json").content(send)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals("ACTIVE",github(uid).path("state").asText());watchedRun(uid,"github-remote");learning.submit(uid,"github-remote",UUID.randomUUID(),answers("github-remote",true),false);
+        String join="{\"main\":\"other\",\"line\":\"both\"}";
+        api.perform(post("/api/git/branches-merge/simulations").header("Authorization",bearer).contentType("application/json").content("{\"main\":\"other\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/git/branches/simulations").header("Authorization",bearer).contentType("application/json").content(join)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals("ACTIVE",github(uid).path("state").asText());watchedRun(uid,"github-branches");learning.submit(uid,"github-branches",UUID.randomUUID(),answers("github-branches",true),false);
+        String pull="{\"description\":\"closes\",\"fix\":\"same\"}";
+        api.perform(post("/api/git/pull-open/simulations").header("Authorization",bearer).contentType("application/json").content("{\"description\":\"closes\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/git/pull/simulations").header("Authorization",bearer).contentType("application/json").content(pull)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals("ACTIVE",github(uid).path("state").asText());watchedRun(uid,"github-pull");learning.submit(uid,"github-pull",UUID.randomUUID(),answers("github-pull",true),false);
         assertEquals("COMPLETED",github(uid).path("state").asText());
     }
     private com.fasterxml.jackson.databind.JsonNode github(UUID uid){

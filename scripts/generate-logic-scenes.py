@@ -447,6 +447,140 @@ def archive():
                 sheet=dict(width=sheet[0], height=sheet[1], matrix=scene['plane']((s['x'], s['y'], s['z'] + s['height']), (s['x'] + s['width'], s['y'], s['z'] + s['height']), (s['x'], s['y'], s['z']), sheet)), visitor=spots['f0'], places=spots)
 
 
+# Correio: a agência do GitHub no centro e um computador de cada lado. Cada commit é um pacote.
+POST = dict(desk=(3.0, 5.3), counter=(1.7, 3.9), shelf=(2.55, 4.95), home=(5.3, 3.0), window=(3.9, 1.7))
+PARCEL = .42  # largura e profundidade do pacote
+PILES = dict(computer=[(.38, y, z) for z in (.97, 1.31) for y in (4.32, 4.78, 5.24)], friend=[(x, .38, z) for z in (.97, 1.31) for x in (4.32, 4.78, 5.24)],
+             github=[(1.62, 1.62, .97), (2.16, 1.62, .97), (1.62, 2.16, .97), (2.16, 2.16, .97), (1.89, 1.62, 1.31), (1.89, 2.16, 1.31)])
+
+
+def post_parts():
+    """A sala sem pacotes nem quem os leva; o balcão fica em outra camada, na frente da atendente."""
+    back, clerk = g.M(), g.M()
+    g.shell(back, 0, 0)
+    back.wallx(g.sign('CORREIO', 150, 24, g.AMB, g.INK, 17), 1.85, 2.68, 2.3, .32)
+    back.wallx(screen(), .8, 1.1, 4.4, 1.5)
+    back.wally(g.window(), 1.3, .95, 1.2, 1.6)
+    g.rug(back, 1.2, 3.5, 2.6, 2.3, '#3d6b8f')
+    g.rug(back, 3.9, 1.2, 1.9, 2.6, '#4f9a3a')
+    back.wally(g.sign('origin/main', 110, 24, g.INK, g.AMB, 16), 3.95, 2.2, 1.7, .34)
+    back.box(0, 4.1, 1.62, .55, 1.4, .08, g.WOOD)
+    back.box(.2, 3.5, 0, .85, 2.25, .97, g.WHITE, top=g.WOOD)
+    back.monitor(.32, 3.62, .97)
+    back.box(3.5, .2, 0, 2.25, .85, .97, g.WHITE, top=g.WOOD)
+    back.monitor(3.56, .4, .97, '#4f9a3a')
+    back.quad(g.sign('VOCÊ', 124, 22, g.INK, g.AMB, 14), (g.P(1.05, 5.7, .88), g.P(1.05, 3.55, .88), g.P(1.05, 5.7, .5)))
+    back.quad(g.sign('COLEGA', 124, 22, g.INK, g.AMB, 14), (g.P(3.55, 1.05, .88), g.P(5.7, 1.05, .88), g.P(3.55, 1.05, .5)))
+    clerk.person('gilberto', .95, .95, h=132)
+    clerk.box(1.4, 1.4, 0, 1.4, 1.4, .97, g.WHITE, top=g.WOOD)
+    clerk.quad(g.sign('GITHUB', 80, 22, g.INK, g.AMB, 16), (g.P(1.45, 2.8, .88), g.P(2.75, 2.8, .88), g.P(1.45, 2.8, .5)))
+    clerk.quad(g.sign('GITHUB', 80, 22, g.INK, g.AMB, 16), (g.P(2.8, 2.75, .88), g.P(2.8, 1.45, .88), g.P(2.8, 2.75, .5)))
+    return back, clerk
+
+
+def parcel(scene, label, x, y, z, a=PARCEL, b=PARCEL, height=.34, side=False):
+    """Contornos de um pacote e o lugar do texto: na frente ou, com side, na lateral voltada para a direita."""
+    right, front, top = x + a, y + b, z + height
+    faces = dict(front=[(x, front, z), (right, front, z), (right, front, top), (x, front, top)], side=[(right, y, z), (right, front, z), (right, front, top), (right, y, top)], top=[(x, y, top), (right, y, top), (right, front, top), (x, front, top)])
+    corners = ((right, front - .03, top - .04), (right, y + .03, top - .04), (right, front - .03, z + .04)) if side else ((x + .1, front, top - .08), (right - .1, front, top - .08), (x + .1, front, z + .1))
+    return dict(**{face: [scene['point'](*p) for p in points] for face, points in faces.items()}, label=scene['plane'](*corners, label))
+
+
+def post():
+    back, clerk = post_parts()
+    scene, panel, label, count = export('correio', dict(fundo=back, atendente=clerk)), (440, 150), (60, 30), (124, 30)
+    spots = {key: scene['point'](x, y, 0) for key, (x, y) in POST.items()}
+
+    counts = dict(computer=((1.05, 5.7, .44), (1.05, 3.55, .44), (1.05, 5.7, .08)), friend=((3.55, 1.05, .44), (5.7, 1.05, .44), (3.55, 1.05, .08)),
+                  github=((1.45, 2.8, .44), (2.75, 2.8, .44), (1.45, 2.8, .08)))
+    return dict(**scene['size'], layers=scene['layers'], panel=dict(width=panel[0], height=panel[1], matrix=scene['plane']((.8, 0, 2.6), (5.2, 0, 2.6), (.8, 0, 1.1), panel)),
+                label=dict(width=label[0], height=label[1]), count=dict(width=count[0], height=count[1]), counts={key: scene['plane'](*points, count) for key, points in counts.items()},
+                piles={key: [parcel(scene, label, *spot) for spot in places] for key, places in PILES.items()}, shelf=parcel(scene, label, .06, 4.6, 1.7), visitor=spots['desk'], places=spots)
+
+
+# Duas bancadas: uma por branch. Cada mudança é uma peça com lugar certo; no conflito, duas disputam o último encaixe.
+BENCHES = dict(main=(4.0, 5.6), dicas=(5.6, 4.0), home=(3.35, 2.45), deliver=(2.45, 3.35))
+SLOT = dict(start=2.42, step=.82, width=.72, depth=.6, inset=.38, z=.97, height=.42)
+
+
+def slot(k):
+    return SLOT['start'] + k * SLOT['step']
+
+
+def benches_parts():
+    """As bancadas vazias, com os quatro encaixes marcados: a página desenha as peças e o aviso de onde a pessoa está."""
+    back = g.M()
+    g.shell(back, 0, 0)
+    back.wallx(g.sign('DUAS BANCADAS', 180, 24, g.AMB, g.INK, 17), 1.6, 2.68, 2.8, .32)
+    back.wallx(screen(), .8, 1.2, 4.4, 1.4)
+    back.wally(g.window(), 1.0, .95, 1.2, 1.6)
+    back.wally(g.window(), 3.6, 1.4, 1.2, 1.15)
+    g.rug(back, 1.5, 3.9, 2.6, 1.95, '#c98500')
+    g.rug(back, 3.9, 1.5, 1.95, 2.6, '#4f9a3a')
+    length, inset, depth = 3.4, SLOT['inset'], SLOT['depth']
+    back.box(.2, 2.35, 0, .95, length, .97, g.WHITE, top=g.WOOD)
+    back.box(2.35, .2, 0, length, .95, .97, g.WHITE, top=g.WOOD)
+    spot = Image.new('RGBA', (60, 60), '#8a5a2b')
+    for k in range(4):
+        a, w = slot(k), SLOT['width']
+        back.quad(spot, (g.P(inset, a, .975), g.P(inset + depth, a, .975), g.P(inset, a + w, .975)))
+        back.quad(spot, (g.P(a, inset, .975), g.P(a + w, inset, .975), g.P(a, inset + depth, .975)))
+    back.quad(g.sign('main', 190, 22, g.INK, g.AMB, 17), (g.P(1.15, 5.7, .88), g.P(1.15, 2.4, .88), g.P(1.15, 5.7, .5)))
+    back.quad(g.sign('dicas', 190, 22, g.INK, g.AMB, 17), (g.P(2.4, 1.15, .88), g.P(5.7, 1.15, .88), g.P(2.4, 1.15, .5)))
+    return back
+
+
+def benches():
+    scene, panel, label, note = export('bancadas', dict(fundo=benches_parts())), (440, 140), (80, 46), (190, 30)
+    s = SLOT
+    slots = dict(main=[parcel(scene, label, s['inset'], slot(k), s['z'], s['depth'], s['width'], s['height'], True) for k in range(4)],
+                 dicas=[parcel(scene, label, slot(k), s['inset'], s['z'], s['width'], s['depth'], s['height']) for k in range(4)])
+    notes = dict(main=((1.15, 5.7, .44), (1.15, 2.4, .44), (1.15, 5.7, .08)), dicas=((2.4, 1.15, .44), (5.7, 1.15, .44), (2.4, 1.15, .08)))
+    spots = {key: scene['point'](x, y, 0) for key, (x, y) in BENCHES.items()}
+    return dict(**scene['size'], layers=scene['layers'], pace=1.3, panel=dict(width=panel[0], height=panel[1], matrix=scene['plane']((.8, 0, 2.6), (5.2, 0, 2.6), (.8, 0, 1.2), panel)),
+                label=dict(width=label[0], height=label[1]), note=dict(width=note[0], height=note[1]), notes={key: scene['plane'](*points, note) for key, points in notes.items()},
+                slots=slots, rival=parcel(scene, label, s['inset'], slot(3), s['z'] + s['height'], s['depth'], s['width'], s['height'], True), visitor=spots['main'], places=spots)
+
+
+
+# Sala de revisão: a tarefa desce pelas colunas do quadro, a proposta espera na mesa e, depois do merge, vai para a prateleira da main.
+REVIEW = dict(desk=(4.6, 5.2), table=(3.7, 3.3), wall=(2.6, 1.75), home=(5.8, 2.9), review=(1.9, 4.75))
+STAGES = ('Aberta', 'Em revisão', 'Aprovada', 'Na main')
+ROW = dict(left=5.25, right=1.0, top=2.22, step=.37, height=.33)
+TABLE = dict(x=1.2, y=2.7, width=1.3, depth=1.3, height=.8)
+SHELF_MAIN = dict(x=2.5, step=.92, y=.36, z=.97, width=.8, depth=.6, height=.42)
+
+
+def review_parts():
+    """O quadro com as quatro situações, a mesa vazia e a prateleira da main: a página destaca a situação e desenha as peças."""
+    back = g.M()
+    g.shell(back, 0, 0)
+    back.wallx(g.sign('SALA DE REVISÃO', 200, 24, g.AMB, g.INK, 17), 1.5, 2.68, 3.0, .32)
+    back.wallx(screen(), .8, 1.2, 4.4, 1.4)
+    length = ROW['left'] - ROW['right']
+    back.wally(g.sign('', 420, 190, g.INK), ROW['right'] - .08, ROW['top'] - 3 * ROW['step'] - ROW['height'] - .07, length + .16, 1.98)
+    back.wally(g.sign('TAREFAS', 400, 34, g.AMB, g.INK, 24), ROW['right'], ROW['top'] + .06, length, .36)
+    for k, text in enumerate(STAGES):
+        back.wally(g.sign(text, 400, 32, '#fffdf8', '#6b6257', 24), ROW['right'], ROW['top'] - k * ROW['step'] - ROW['height'], length, ROW['height'])
+    g.rug(back, 3.7, 4.3, 2.1, 1.6, '#a9562f')
+    back.box(2.35, .2, 0, 3.4, .95, .97, g.WHITE, top=g.WOOD)
+    back.quad(g.sign('main', 92, 22, g.INK, g.AMB, 17), (g.P(2.4, 1.15, .88), g.P(4.0, 1.15, .88), g.P(2.4, 1.15, .5)))
+    t = TABLE
+    back.box(t['x'], t['y'], 0, t['width'], t['depth'], t['height'], g.WHITE, top=g.WOOD)
+    return back
+
+
+def review():
+    scene, panel, label, row = export('revisao', dict(fundo=review_parts())), (440, 140), (92, 46), (400, 32)
+    s, t = SHELF_MAIN, TABLE
+    rows = [scene['plane']((.01, ROW['left'], z), (.01, ROW['right'], z), (.01, ROW['left'], z - ROW['height']), row) for z in (ROW['top'] - k * ROW['step'] for k in range(4))]
+    spots = {key: scene['point'](x, y, 0) for key, (x, y) in REVIEW.items()}
+    return dict(**scene['size'], layers=scene['layers'], pace=1.3, panel=dict(width=panel[0], height=panel[1], matrix=scene['plane']((.8, 0, 2.6), (5.2, 0, 2.6), (.8, 0, 1.2), panel)),
+                label=dict(width=label[0], height=label[1]), row=dict(width=row[0], height=row[1]), rows=rows,
+                slots=[parcel(scene, label, s['x'] + k * s['step'], s['y'], s['z'], s['width'], s['depth'], s['height']) for k in range(3)],
+                proposal=parcel(scene, label, t['x'] + .2, t['y'] + .3, t['height'], .9, .7, .34), visitor=spots['desk'], places=spots)
+
+
 def menu(*items):
     im = Image.new('RGBA', (480, 330), g.INK)
     d = ImageDraw.Draw(im)
@@ -485,4 +619,4 @@ if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     target = ROOT / 'frontend/app/logic-scenes.mjs'
     target.write_text('/** Gerado por scripts/generate-logic-scenes.py. Não editar à mão. */\nexport const logicScenes = '
-                      + json.dumps({'reception': reception(), 'lockers': lockers(), 'cafeteria': cafeteria(), 'turnstile': turnstile(), 'printer': printer(), 'storeroom': storeroom(), 'workshop': workshop(), 'factory': factory(), 'studio': studio(), 'archive': archive()}, indent=2, ensure_ascii=False) + ';\n')
+                      + json.dumps({'reception': reception(), 'lockers': lockers(), 'cafeteria': cafeteria(), 'turnstile': turnstile(), 'printer': printer(), 'storeroom': storeroom(), 'workshop': workshop(), 'factory': factory(), 'studio': studio(), 'archive': archive(), 'post': post(), 'benches': benches(), 'review': review()}, indent=2, ensure_ascii=False) + ';\n')

@@ -11,12 +11,13 @@ export const gitRooms = planned('github', gitTrail, [['Primeiro commit', 'Estúd
 /** Paradas do mapa. As que têm salas estão abertas; o id é também o da trilha no servidor. */
 export const stops = [
   { id: 'logic', title: 'Lógica de Programação', short: 'Lógica', rooms: logicRooms, text: 'Oito aulas em Python. Conclua uma para abrir a próxima.' },
-  { id: 'github', title: 'GitHub', short: 'GitHub', rooms: gitRooms, text: 'Guarde o histórico dos seus projetos e trabalhe em equipe. São cinco aulas, e a primeira abre depois de Lógica.' },
+  { id: 'github', title: 'GitHub', short: 'GitHub', rooms: gitRooms, practice: { title: 'Prática', place: 'Seu repositório', art: '/scenarios/journey/github-6.webp', path: '/modulos/github/pratica' },
+    text: 'Guarde o histórico dos seus projetos e trabalhe em equipe. São cinco aulas e uma prática no GitHub de verdade. A primeira abre depois de Lógica.' },
   { id: 'fastapi', title: 'FastAPI', text: 'Crie um programa que responde a pedidos pela internet, usando Python.' },
   { id: 'data', title: 'Dados e projeto final', text: 'Busque dados reais dos 217 municípios do Maranhão e monte um painel com indicadores.' }
 ];
 
-const labels = { done: 'Concluída', quiz: 'Falta o quiz', current: 'Sua próxima aula', open: 'Disponível', locked: 'Bloqueada', soon: 'Em breve', guest: 'Entre para estudar', pending: 'Progresso não carregado' };
+const labels = { done: 'Concluída', quiz: 'Falta o quiz', current: 'Sua próxima etapa', open: 'Disponível', locked: 'Bloqueada', soon: 'Em breve', guest: 'Entre para estudar', pending: 'Progresso não carregado' };
 
 /** Situação das salas de uma parada. */
 function trailState(stop, summary, access) {
@@ -34,8 +35,15 @@ function trailState(stop, summary, access) {
     else if (item && !item.locked && !next) { next = room; kind = item.state === 'QUIZ_READY' ? 'quiz' : 'current'; }
     return { ...room, kind, label: labels[kind], path: ['done', 'quiz', 'current', 'open'].includes(kind) ? room.lesson.path : null };
   });
+  const lessons = { done: rooms.filter(room => room.kind === 'done').length, total: rooms.length };
+  if (stop.practice) {
+    // A prática fecha a parada: só o servidor diz se ela abriu ou se a entrega foi aceita.
+    const position = rooms.length + 1, kind = access !== 'ready' ? access === 'guest' ? 'guest' : 'pending' : { PREVIEW: 'open', COMPLETED: 'done', AVAILABLE: next ? 'open' : 'current' }[module?.practice] || 'locked';
+    if (kind === 'current') next = { position };
+    rooms.push({ ...stop.practice, position, practice: true, kind, label: labels[kind], path: ['done', 'current', 'open'].includes(kind) ? stop.practice.path : null });
+  }
   const done = rooms.filter(room => room.kind === 'done').length;
-  return { id: stop.id, rooms, done, next: next && rooms[next.position - 1], here: next?.position || Math.max(1, done), published: rooms.filter(room => room.lesson).length };
+  return { id: stop.id, rooms, done, lessons, next: next && rooms[next.position - 1], here: next?.position || Math.max(1, done), published: rooms.filter(room => room.lesson || room.practice).length };
 }
 
 /** Situação das paradas e lugar do personagem. Só o resumo do servidor libera uma aula. */

@@ -137,6 +137,37 @@ export function revertProblem({ commit, guess }) {
   return guess ? '' : 'Dê seu palpite: quantas fotos vão ficar na parede? Errar não atrapalha.';
 }
 
+/** GitHub, aula 3: quantos commits fazer antes do git push e, depois, o primeiro comando para receber a novidade. */
+export function sendProblem({ commits, guess }) {
+  if (!commits) return 'Escolha quantos commits você quer fazer.';
+  return guess ? '' : 'Dê seu palpite: quantos pacotes vão chegar? Errar não atrapalha.';
+}
+export function receiveProblem({ command, guess }) {
+  if (!command) return 'Escolha o comando que vem depois de git.';
+  return guess ? '' : 'Dê seu palpite: o README.md já aparece na sua pasta? Errar não atrapalha.';
+}
+
+/** GitHub, aula 4: o palpite ao voltar para a main, o que aconteceu nela e a linha que fica depois do conflito. */
+export const backProblem = ({ guess }) => guess ? '' : 'Dê seu palpite: a mudança aparece na main? Errar não atrapalha.';
+export function mainProblem({ main, guess }) {
+  if (!main) return 'Escolha o que aconteceu na main.';
+  return guess ? '' : 'Dê seu palpite: vai nascer um commit de união? Errar não atrapalha.';
+}
+export function lineProblem({ line, guess }) {
+  if (!line) return 'Escolha a linha que fica no jogo.py.';
+  return guess ? '' : 'Dê seu palpite: o Git já sabe que o conflito acabou? Errar não atrapalha.';
+}
+
+/** GitHub, aula 5: a descrição do pull request e o caminho da correção pedida na revisão. */
+export function describeProblem({ description, guess }) {
+  if (!description) return 'Escolha a descrição do pull request.';
+  return guess ? '' : 'Dê seu palpite: a issue vai fechar sozinha? Errar não atrapalha.';
+}
+export function fixProblem({ fix, guess }) {
+  if (!fix) return 'Escolha por onde vai a correção.';
+  return guess ? '' : 'Dê seu palpite: a correção aparece no pull request #2? Errar não atrapalha.';
+}
+
 const durations = { welcome: 3400, ask: 1500, store: 3600, greet: 2600, 'without-quotes': 3000, 'name-error': 4600, fixed: 2600, 'store-name': 3800, 'store-age': 3200, 'store-height': 3200, 'store-freshman': 3600, show: 4000, blank: 1500, replace: 3800, 'show-again': 3200, 'type-error': 4600,
   'price-juice': 3000, 'price-pastry': 3400, multiply: 4600, add: 4000, 'show-total': 3200, pay: 3000, change: 4000, 'show-change': 3600, split: 4600, 'show-split': 4200,
   'store-total': 2400, 'store-people': 3400, 'zero-division': 4600,
@@ -156,5 +187,11 @@ const durations = { welcome: 3400, ask: 1500, store: 3600, greet: 2600, 'without
   'commit-folder': 5200, 'commit-init': 5800, 'commit-status': 7000, 'commit-blank': 1500, 'commit-add': 6200, 'commit-check': 6400, 'commit-photo': 6800, 'commit-rest': 6800, 'commit-edit': 6400, 'commit-changed': 5000, 'commit-restage': 5400, 'commit-message': 1500, 'commit-second': 6200, 'commit-log': 6800,
   'unstaged-start': 4400, 'unstaged-error': 6200, 'unstaged-fixed': 5000, 'outside-start': 4400, 'outside-error': 6400, 'outside-fixed': 5600, 'identity-start': 4800, 'identity-error': 7200, 'identity-fixed': 6400,
   'history-log': 5000, 'history-edit': 5600, 'history-diff': 7600, 'history-restore': 7000, 'history-status': 6600, 'history-blank': 1500, 'history-ignore': 7600, 'history-correct': 5600, 'history-keep': 6800, 'history-list': 7000, 'history-choose': 1500, 'history-revert': 7200, 'history-after': 6400, 'history-end': 7000,
-  'misspelled-start': 5000, 'misspelled-error': 6200, 'misspelled-fixed': 5000, 'unsaved-start': 4800, 'unsaved-error': 6800, 'unsaved-fixed': 6800, 'late-start': 6400, 'late-error': 7600, 'late-fixed': 8200 };
+  'misspelled-start': 5000, 'misspelled-error': 6200, 'misspelled-fixed': 5000, 'unsaved-start': 4800, 'unsaved-error': 6800, 'unsaved-fixed': 6800, 'late-start': 6400, 'late-error': 7600, 'late-fixed': 8200,
+  'remote-start': 6800, 'remote-add': 7800, 'remote-first': 7600, 'remote-clone': 6800, 'remote-blank': 1500, 'remote-commit': 6800, 'remote-send': 6400, 'remote-colleague': 7600, 'remote-news': 5600, 'remote-choose': 4200, 'remote-fetch': 8000, 'remote-behind': 6200, 'remote-refused': 7800, 'remote-pull': 7600, 'remote-end': 7000,
+  'address-start': 5200, 'address-error': 6000, 'address-fixed': 6400, 'repeated-start': 5600, 'repeated-error': 5400, 'repeated-fixed': 6600, 'diverged-start': 7200, 'diverged-error': 6200, 'diverged-join': 8000, 'diverged-fixed': 6400,
+  'branch-start': 6400, 'branch-create': 6600, 'branch-commit': 7000, 'branch-blank': 1500, 'branch-back': 7400, 'branch-choose': 1500, 'branch-other': 6400, 'branch-merge': 7600, 'branch-dicas': 6600, 'branch-main': 7000, 'branch-conflict': 7400, 'branch-marks': 8600, 'branch-resolve': 1500, 'branch-edited': 7200, 'branch-added': 7000, 'branch-done': 5600, 'branch-end': 7400,
+  'dirty-start': 5400, 'dirty-error': 7000, 'dirty-commit': 5000, 'dirty-fixed': 6600, 'unresolved-start': 5200, 'unresolved-error': 6000, 'unresolved-fixed': 6000, 'forgotten-start': 5800, 'forgotten-error': 7400, 'forgotten-fixed': 6000,
+  'pr-start': 7000, 'pr-branch': 5200, 'pr-commit': 5600, 'pr-push': 7600, 'pr-describe': 1500, 'pr-open': 7800, 'pr-review': 8200, 'pr-changes': 7200, 'pr-choose': 1500, 'pr-fix': 8000, 'pr-return': 8400, 'pr-approve': 6000, 'pr-merge': 8400, 'pr-close': 6600, 'pr-pull': 7200, 'pr-end': 8200,
+  'direct-start': 5400, 'direct-error': 6800, 'direct-fixed': 8200, 'blocked-start': 6800, 'blocked-error': 6600, 'blocked-fixed': 7400, 'stale-start': 6600, 'stale-error': 7200, 'stale-fixed': 7600 };
 export const stepDuration = step => durations[step?.id] || 3000;

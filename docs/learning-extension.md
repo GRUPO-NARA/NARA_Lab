@@ -18,11 +18,11 @@ O mecanismo de aprendizagem é independente de Backend. Cada módulo publicado p
 O exportador não roda automaticamente no build. Sua saída é fonte versionada: revisar perguntas, ordens e metadados antes de publicar. Para uma nova versão editorial:
 
 ```bash
-# versão do Backend, versão de Lógica
-node scripts/export-learning-catalog.mjs 1 4 1
+# versão do Backend, versão de Lógica, versão de GitHub
+node scripts/export-learning-catalog.mjs 1 4 2
 ```
 
-Esse script hoje exporta Backend e Lógica e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
+Esse script hoje exporta Backend, Lógica e GitHub e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
 
 ## Passos para um módulo novo
 
@@ -67,15 +67,17 @@ Na aula 7, um palpite sem `options` vira campo de número, e `blank` diz qual tr
 
 Na aula 8, `memoryFirst` coloca “O que o programa guardou” logo abaixo da sala, também nos exemplos de erro, porque os atributos são o assunto da aula. `LogicWalker` desenha os robôs (`robo-*`) no lugar das pessoas, e `above` põe a bateria, a classe e a etiqueta `self` acima de cada um.
 
-Nas aulas de GitHub, `Console: GitTerminal` troca o código e a tela do programa por um terminal único; `state.console` traz os comandos e as respostas, e `words` muda os textos dos botões. O mesmo `GitTerminal` mostra os exemplos da Teoria. Antes de escrever uma resposta do Git no servidor, executar o comando em um repositório descartável, com `LC_ALL=C`, e copiar o formato. `GitOutput` monta as respostas comuns, como `git status`; `git-theory-parts.jsx` traz os blocos de comando da Teoria e `git-file-sheet.mjs`, a folha com o nome e a situação do arquivo.
+Nas aulas de GitHub, `Console: GitTerminal` troca o código e a tela do programa por um terminal único; `state.console` traz os comandos e as respostas, e `words` muda os textos dos botões. O mesmo `GitTerminal` mostra os exemplos da Teoria. Antes de escrever uma resposta do Git no servidor, executar o comando em um repositório descartável, com `LC_ALL=C`, e copiar o formato. `GitOutput` monta as respostas comuns, como `git status`; `git-theory-parts.jsx` traz os blocos de comando da Teoria e `git-file-sheet.mjs`, a folha com o nome e a situação do arquivo. Uma pergunta que é só um palpite usa `next`, com o nome da sequência que já veio na abertura e que a página continua sem chamar o servidor. Quando a etapa mostra o terminal de outra pessoa, `state.owner` muda o título (“Seu terminal” ou “Terminal do colega”).
 
 Nos testes de celular, usar `settle(page, botão)` antes de clicar em um botão fora da tela: a página rola suavemente, e um clique no meio da rolagem faz a sala parar em outro ponto.
+
+Uma parada do mapa pode terminar com uma prática: `practice`, em `journey-model.mjs`, acrescenta o cartão depois das aulas, e a situação dela vem do servidor, no campo `practice` do módulo. Página com liberação própria entra em `gates`, em `page-access.mjs`. Serviço externo é sempre simulado nos testes: `startServices` aceita variáveis extras para o backend.
 
 Uma trilha que depende de outra declara `requires` em `scripts/export-learning-catalog.mjs`; os números do comando são as versões de Backend, Lógica e GitHub, nessa ordem.
 
 Os desenhos existem só de frente: planejar trajetos na diagonal, em direção a quem vê.
 
-O mapa (`modulos/nivelamento`) lista as aulas previstas de Lógica e GitHub em `journey-model.mjs`: ao entrar em `logicTrail` ou `gitTrail`, a aula deixa de aparecer como “Em breve”. A ordem e o título precisam coincidir, e um teste confere. As miniaturas usam a cena de cada aula: ao mudar uma cena, rodar também `scripts/generate-journey-map.py`. As salas de GitHub 3 a 5 usam desenhos provisórios (`room`), trocados pela cena de cada aula. Ao publicar FastAPI ou Dados, incluir o id em `OPEN` no mesmo script e as salas (`rooms`) em `stops`.
+O mapa (`modulos/nivelamento`) lista as aulas previstas de Lógica e GitHub em `journey-model.mjs`: ao entrar em `logicTrail` ou `gitTrail`, a aula deixa de aparecer como “Em breve”. A ordem e o título precisam coincidir, e um teste confere. As miniaturas usam a cena de cada aula: ao mudar uma cena, rodar também `scripts/generate-journey-map.py`. Ao publicar FastAPI ou Dados, incluir o id em `OPEN` no mesmo script e as salas (`rooms`) em `stops`.
 
 Os personagens vêm de `room-motion.mjs`; o exportador do catálogo envia os ids ao servidor. Retirar um deles faz a escolha ser pedida de novo a quem o usava.
 

@@ -35,7 +35,7 @@ try {
     const page = watch(await login(browser, `${origin}/conta?next=%2Fmodulos%2Fnivelamento`, emails[0], { width: 1440, height: 900 }));
     // Sem a aula 1, a página não abre.
     await page.goto(url); await page.waitForURL('**/meu-aprendizado**'); await finish(user, 'github', 'github-commit');
-    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByText('próxima aula: Histórico e desfazer').waitFor(); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 3); await page.waitForTimeout(500); await fits(page); await shot(page, '01-mapa', true);
+    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByText('próxima aula: Histórico e desfazer').waitFor(); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 0); await page.waitForTimeout(500); await fits(page); await shot(page, '01-mapa', true);
     await page.getByRole('link', { name: 'Abrir aula 2' }).click(); await run(page).waitFor(); await page.getByText('GitHub · Aula 2 de 5').waitFor(); await fits(page); await shot(page, '02-inicio');
 
     // Parte 1: a mudança vai à mesa, aparece lado a lado e é descartada.
@@ -69,7 +69,7 @@ try {
     assert.deepEqual(await page.locator('.git-command h3 > code').allTextContents(), ['git log', 'git diff', 'git show', 'git restore', 'git restore --staged', 'git revert', 'git rm --cached', 'echo']); assert.deepEqual(await page.locator('.logic-theory .git-terminal pre').evaluateAll(list => [...new Set(list.map(e => getComputedStyle(e).backgroundColor))]), ['rgba(0, 0, 0, 0)']); await fits(page); await shot(page, '17-teoria', true);
     const reply = async wrong => { for (const [i, q] of gitQuizzes.history.entries()) await page.locator('.backend-quiz-question').nth(i).locator('input').nth(i < wrong ? (q.answer + 1) % 4 : q.answer).check(); await page.getByRole('button', { name: 'Corrigir minhas respostas' }).click(); await page.locator('.backend-quiz-result').waitFor(); };
     await page.getByRole('tab', { name: /Quiz/ }).click(); await shot(page, '18-quiz', true); await reply(2); await page.getByText('4 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, false); await page.getByRole('button', { name: 'Tentar novamente' }).click(); await reply(1); await page.getByText('5 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, true);
-    await page.getByRole('link', { name: 'Ver meu avanço no mapa' }).click(); await page.getByText('Você concluiu todas as aulas disponíveis. As próximas de GitHub chegam em breve.').waitFor(); assert.equal(await page.locator('.nivel-trail .is-done').count(), 2); await page.context().close();
+    await page.getByRole('link', { name: 'Ver meu avanço no mapa' }).click(); await page.getByText('próxima aula: Enviar e baixar').waitFor(); assert.equal(await page.locator('.nivel-trail .is-done').count(), 2); await page.context().close();
   };
   const phone = async () => {
     const page = watch(await login(browser, url, emails[1], { width: 390, height: 844 })); await run(page).waitFor(); await speed(page, '2'); await settle(page, run(page)); await run(page).click();

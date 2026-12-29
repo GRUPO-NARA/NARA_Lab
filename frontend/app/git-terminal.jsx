@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 /** Separa o comando do Git e os textos entre aspas, como nos editores de código. */
-const pieces = command => command.split(/("[^"]*"?|^git [\w-]+|^\w+)/).filter(Boolean).map(text => ({ text, kind: text.startsWith('"') ? 'text' : /^\w/.test(text) ? 'command' : '' }));
+const pieces = command => command.split(/("[^"]*"?|^git [\w-]+|^[\w-]+)/).filter(Boolean).map(text => ({ text, kind: text.startsWith('"') ? 'text' : /^\w/.test(text) ? 'command' : '' }));
 
 /** Linhas que o Git pinta: verde para o que está preparado ou entrou, vermelho para o que não está ou saiu. */
 function tones(output) {
@@ -11,8 +11,8 @@ function tones(output) {
   const diff = output.findIndex(line => line.startsWith('diff --git'));
   if (diff >= 0) return output.map((line, index) => index < diff ? '' : /^(diff|index|---|\+\+\+|@@)/.test(line) ? 'is-note' : line.startsWith('-') ? 'is-pending' : line.startsWith('+') ? 'is-staged' : '');
   return output.map(line => {
-    if (/^Changes to be committed/.test(line)) tone = 'is-staged'; else if (/^(Changes not staged|Untracked files)/.test(line)) tone = 'is-pending';
-    return /^ {8}\S/.test(line) ? tone : /^(fatal|error|\*\*\*|Author identity)/.test(line) ? 'is-fatal' : '';
+    if (/^Changes to be committed/.test(line)) tone = 'is-staged'; else if (/^(Changes not staged|Untracked files|Unmerged paths)/.test(line)) tone = 'is-pending';
+    return /^ {8}\S/.test(line) ? tone : /^(fatal|error|CONFLICT|SyntaxError|remote: (Invalid|Repository not)| ! \[rejected\]|\*\*\*|Author identity)/.test(line) ? 'is-fatal' : '';
   });
 }
 

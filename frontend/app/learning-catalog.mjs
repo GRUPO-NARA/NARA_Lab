@@ -25,7 +25,10 @@ export const logicTrail = [
 /** Segunda parada do Nivelamento; abre para quem concluiu Lógica. */
 export const gitTrail = [
   { id: 'github-commit', scenario: 'commit', title: 'Primeiro commit', slug: 'primeiro-commit', endpoint: '/api/git/commit/simulations', stateEndpoint: '/api/git/commit/state' },
-  { id: 'github-history', scenario: 'history', title: 'Histórico e desfazer', slug: 'historico-e-desfazer', endpoint: '/api/git/history/simulations', stateEndpoint: '/api/git/history/state' }
+  { id: 'github-history', scenario: 'history', title: 'Histórico e desfazer', slug: 'historico-e-desfazer', endpoint: '/api/git/history/simulations', stateEndpoint: '/api/git/history/state' },
+  { id: 'github-remote', scenario: 'remote', title: 'Enviar e baixar', slug: 'enviar-e-baixar', endpoint: '/api/git/remote/simulations', stateEndpoint: '/api/git/remote/state' },
+  { id: 'github-branches', scenario: 'branches', title: 'Branches e conflitos', slug: 'branches-e-conflitos', endpoint: '/api/git/branches/simulations', stateEndpoint: '/api/git/branches/state' },
+  { id: 'github-pull', scenario: 'pull', title: 'Pull request', slug: 'pull-request', endpoint: '/api/git/pull/simulations', stateEndpoint: '/api/git/pull/state' }
 ].map((lesson, index) => ({ ...lesson, path: `/modulos/github/${lesson.slug}`, position: index + 1, required: true }));
 export const lessonByPath = Object.fromEntries([...backendTrail, ...logicTrail, ...gitTrail].map(lesson => [lesson.path, lesson.id]));
 export const lessonByScenario = Object.fromEntries(backendTrail.map(lesson => [lesson.scenario, lesson.id]));

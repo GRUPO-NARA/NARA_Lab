@@ -17,7 +17,7 @@ const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { deta
 
 /**
  * Base das aulas do Nivelamento, em três fases: abertura (até a vez do aluno), resposta e, à parte, o exemplo de erro.
- * Uma aula pode fazer mais de uma pergunta (inputs): só a última resposta cria a execução avaliada; as anteriores continuam a abertura e informam o próprio endereço (path).
+ * Uma aula pode fazer mais de uma pergunta (inputs): só a última resposta cria a execução avaliada; as anteriores continuam a abertura e informam o próprio endereço (path) ou, se forem só um palpite, a sequência já recebida que continua (next).
  * Cada aula informa sala, Teoria, memória, textos e o que o aluno digita; memoryFirst põe a memória junto da sala, também nos exemplos de erro. Com Console, um terminal único ocupa o lugar do código e da tela do programa. A sala recebe também a etapa anterior e o relógio, para mover as pessoas. O servidor só cria a execução avaliada quando recebe a resposta; por isso as etapas da abertura já vistas são enviadas nesse momento.
  */
 export default function LogicLesson({ lesson }) {
@@ -72,9 +72,10 @@ export default function LogicLesson({ lesson }) {
     const given = [...answers, value], final = given.length === inputs.length;
     setBusy(true); setError('');
     try {
-      const response = await simulationFetch(final ? `${base}/simulations` : input.path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, ...given.map((item, index) => inputs[index].body?.(item) || { [inputs[index].name]: item }))) });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.steps?.length) throw new Error(response.status === 400 ? input.rejected : data?.message || 'O programa não recebeu sua resposta. Tente enviar de novo.');
+      // Com next, a pergunta é só um palpite: a continuação já veio na abertura do programa.
+      const response = input.next ? null : await simulationFetch(final ? `${base}/simulations` : input.path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, ...given.map((item, index) => inputs[index].body?.(item) || { [inputs[index].name]: item }))) });
+      const data = input.next ? { steps: program[input.next] } : await response.json().catch(() => null);
+      if ((response && !response.ok) || !data?.steps?.length) throw new Error(response.status === 400 ? input.rejected : data?.message || 'O programa não recebeu sua resposta. Tente enviar de novo.');
       if (final) for (const item of openingViewed(data.steps, seen.current, view.steps.length)) emit('nara:learning-step', item);
       else setValue(inputs[given.length].initial ?? '');
       setAnswers(given); setView({ mode: final ? 'answered' : 'opening', steps: data.steps }); showStage();
@@ -136,7 +137,7 @@ export default function LogicLesson({ lesson }) {
         </div>
 
         {Console ? <section className="logic-card logic-source" aria-labelledby="logic-code-title">
-          <header><h2 id="logic-code-title">Terminal</h2><span>{waiting ? 'Complete o comando' : ''}</span></header>
+          <header><h2 id="logic-code-title">{state?.owner === 'FRIEND' ? 'Terminal do colega' : state?.owner ? 'Seu terminal' : 'Terminal'}</h2><span>{waiting ? 'Complete o comando' : ''}</span></header>
           <Console entries={waiting ? commands.map((entry, index) => index === commands.length - 1 ? { ...entry, command: entry.command.replace('____', input.fill(value)) } : entry) : commands} follow>
             {form}
             {mode === 'idle' && runButton}

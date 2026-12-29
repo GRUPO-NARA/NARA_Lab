@@ -297,15 +297,6 @@ def studio():
     return m
 
 
-def room(title, color):
-    """Sala simples das aulas em preparação; cada uma ganha a cena própria quando for implementada."""
-    m = g.M()
-    g.shell(m, 0, 0)
-    m.wallx(g.sign(title, 220, 26, AMB, INK, 17), 1.1, 2.6, 3.8, .36)
-    g.rug(m, 1, 2, 4.2, 3.2, color)
-    return m
-
-
 def archive():
     """Na aula 2 os arquivos mudam de situação; na miniatura, a mesa compara as versões e a senha está fora da lista."""
     logic = lesson_scenes()
@@ -320,34 +311,58 @@ def archive():
 
 
 def post_office():
-    m = room('CORREIO', '#3d6b8f')
-    m.wallx(board(['ENVIAR', 'BAIXAR'], 420, 210, '#17324a', '#ffd36b', 62), 1.6, 1.15, 2.8, 1.3)
-    m.box(1.1, 1.5, 0, 3.8, .8, 1, WOOD)
-    for x, size in ((1.4, .7), (2.5, .55), (3.7, .8)):
-        m.box(x, 1.6, 1, size, .5, size * .8, '#d9a45a')
-    m.box(2.2, 3.7, 0, 1, .9, .8, '#e0ad67')
+    """Na aula 3 as pessoas levam os pacotes; na miniatura, cada lugar já tem alguns."""
+    logic = lesson_scenes()
+    back, clerk = logic.post_parts()
+    m, spots, size = back, logic.POST, logic.PARCEL
+    m.wallx(board(['git push', '3 commits'], 760, 300, '#17324a', 'white', 80), .9, 1.15, 4.2, 1.4)
+    m.im.alpha_composite(clerk.im)
+    for place in ('computer', 'friend', 'github'):
+        for x, y, z in logic.PILES[place][:3]:
+            m.box(x, y, z, size, size, .34, '#d9a45a')
+    for person, place in (('pedro-fernandes', 'counter'), ('andre', 'home')):
+        m.person(person, *spots[place])
     return m
 
 
 def benches():
-    m = room('DUAS BANCADAS', '#4f9a3a')
-    m.wallx(board(['main', 'nova-tela'], 460, 210, '#17324a', '#ffd36b', 62), 1.4, 1.15, 3.2, 1.3)
-    m.desk(1.1, 1.8)
-    m.desk(3.5, 1.8, c=AMB)
-    m.desk(2.3, 4.1, pc=False)
+    """Na aula 4 a pessoa troca de bancada; na miniatura, cada uma já tem as suas peças."""
+    logic = lesson_scenes()
+    m, spots, s = logic.benches_parts(), logic.BENCHES, logic.SLOT
+    m.wallx(board(['git merge', 'dicas'], 760, 280, '#17324a', 'white', 80), .9, 1.25, 4.2, 1.3)
+    for k, color in enumerate(('#d9a45a', AMB, AMB)):
+        m.box(s['inset'], logic.slot(k), s['z'], s['depth'], s['width'], s['height'], color)
+    for k, color in enumerate(('#d9a45a', '#6bb44b')):
+        m.box(logic.slot(k), s['inset'], s['z'], s['width'], s['depth'], s['height'], color)
+    for person, place in (('carlos-vinicius', 'home'), ('maria-eduarda', 'main')):
+        m.person(person, *spots[place])
     return m
 
 
 def review_room():
-    m = room('SALA DE REVISÃO', '#a9562f')
-    m.wallx(board(['Aprovado?'], 520, 220, '#17324a', 'white', 72), 1.2, 1.15, 3.6, 1.3)
-    m.chair(1.3, 2.5)
-    m.desk(2.1, 2.4, 2.2, 1.3)
-    m.chair(4.6, 3.6)
+    """Na aula 5 a tarefa anda pelo quadro; na miniatura, a proposta está na mesa e o colega a revisa."""
+    logic = lesson_scenes()
+    m, spots, t, s = logic.review_parts(), logic.REVIEW, logic.TABLE, logic.SHELF_MAIN
+    m.wallx(board(['pull request', '#2'], 760, 280, '#17324a', 'white', 80), .9, 1.25, 4.2, 1.3)
+    m.box(s['x'], s['y'], s['z'], s['width'], s['depth'], s['height'], '#d9a45a')
+    m.box(t['x'] + .2, t['y'] + .3, t['height'], .9, .7, .34, '#6bb44b')
+    for person, place in (('ana-elisa', 'table'), ('gilberto', 'review')):
+        m.person(person, *spots[place])
     return m
 
 
-GIT_ROOMS = (studio, archive, post_office, benches, review_room)
+def practice_room():
+    """A prática acontece no GitHub de verdade; a miniatura mostra o projeto entregue, com tudo na main."""
+    logic = lesson_scenes()
+    m, spots, s = logic.review_parts(), logic.REVIEW, logic.SHELF_MAIN
+    m.wallx(board(['seu projeto', 'no GitHub'], 760, 280, '#17324a', 'white', 80), .9, 1.25, 4.2, 1.3)
+    for k, color in enumerate(('#d9a45a', '#6bb44b', '#6bb44b')):
+        m.box(s['x'] + k * s['step'], s['y'], s['z'], s['width'], s['depth'], s['height'], color)
+    m.person('maria-eduarda', *spots['desk'])
+    return m
+
+
+GIT_ROOMS = (studio, archive, post_office, benches, review_room, practice_room)
 ROOMS = ('recepcao', 'armarios', 'cantina', turnstile, printer, storeroom, workshop, factory)
 
 

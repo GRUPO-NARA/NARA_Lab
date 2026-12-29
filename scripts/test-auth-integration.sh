@@ -13,15 +13,15 @@ NARA_TEST_PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1"
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$NARA_TEST_PORT" -U nara_test nara_auth_test
 export NARA_AUTH_TEST_DATABASE_URL="jdbc:postgresql://127.0.0.1:$NARA_TEST_PORT/nara_auth_test"
 if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then
- mvn -f backend/pom.xml -Dtest="${NARA_TESTS:-AuthIntegrationTest,AdminMfaIntegrationTest,AdminDashboardIntegrationTest,AdminAccountsIntegrationTest,CaseIntegrationTest}" "$@" test
+ mvn -f backend/pom.xml -Dtest="${NARA_TESTS:-AuthIntegrationTest,AdminMfaIntegrationTest,AdminDashboardIntegrationTest,AdminAccountsIntegrationTest,CaseIntegrationTest,GitHubPracticeIntegrationTest}" "$@" test
 fi
 # NARA_TEST_BROWSER: true = jornada de contas e aulas; case = projeto final de Backend; logic = aulas 1 e 2 de Lógica;
 # leveling = mapa do Nivelamento e aula 3; conditionals = aula 4, com a pessoa andando; loops = aula 5, com a fila andando;
-# structures = aula 6, com o palpite e as caixas do almoxarifado; functions = aula 7, com a máquina da oficina; objects = aula 8, com os robôs; git-commit = aula 1 de GitHub, com o estúdio de fotos; git-history = aula 2, com o arquivo de fotos.
+# structures = aula 6, com o palpite e as caixas do almoxarifado; functions = aula 7, com a máquina da oficina; objects = aula 8, com os robôs; git-commit = aula 1 de GitHub, com o estúdio de fotos; git-history = aula 2, com o arquivo de fotos; git-remote = aula 3, com o correio; git-branches = aula 4, com as duas bancadas; git-pull = aula 5, com a revisão; git-practice = prática, com um GitHub simulado.
 if [[ "${NARA_TEST_BROWSER:-false}" != false ]]; then
  export NARA_TEST_DATABASE_URL="postgresql://nara_test@127.0.0.1:$NARA_TEST_PORT/nara_auth_test"
  export NARA_TEST_TEMP
  # NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado e permite rodar as duas jornadas ao mesmo tempo.
  if [[ "${NARA_TEST_SKIP_BUILD:-false}" != true ]]; then mvn -f backend/pom.xml "$@" -DskipTests package; fi
- if [[ "$NARA_TEST_BROWSER" == case || "$NARA_TEST_BROWSER" == logic || "$NARA_TEST_BROWSER" == leveling || "$NARA_TEST_BROWSER" == conditionals || "$NARA_TEST_BROWSER" == loops || "$NARA_TEST_BROWSER" == structures || "$NARA_TEST_BROWSER" == functions || "$NARA_TEST_BROWSER" == objects || "$NARA_TEST_BROWSER" == git-commit || "$NARA_TEST_BROWSER" == git-history ]]; then node "scripts/test-$NARA_TEST_BROWSER-browser.mjs"; else node scripts/test-auth-browser.mjs; fi
+ if [[ "$NARA_TEST_BROWSER" == case || "$NARA_TEST_BROWSER" == logic || "$NARA_TEST_BROWSER" == leveling || "$NARA_TEST_BROWSER" == conditionals || "$NARA_TEST_BROWSER" == loops || "$NARA_TEST_BROWSER" == structures || "$NARA_TEST_BROWSER" == functions || "$NARA_TEST_BROWSER" == objects || "$NARA_TEST_BROWSER" == git-commit || "$NARA_TEST_BROWSER" == git-history || "$NARA_TEST_BROWSER" == git-remote || "$NARA_TEST_BROWSER" == git-branches || "$NARA_TEST_BROWSER" == git-pull || "$NARA_TEST_BROWSER" == git-practice ]]; then node "scripts/test-$NARA_TEST_BROWSER-browser.mjs"; else node scripts/test-auth-browser.mjs; fi
 fi
