@@ -3498,5 +3498,80 @@ export const logicScenes = {
         "y": 68.96
       }
     }
+  },
+  "library": {
+    "width": 1204,
+    "height": 844,
+    "layers": {
+      "fundo": "/scenarios/logic/biblioteca-fundo.webp",
+      "balcao": "/scenarios/logic/biblioteca-balcao.webp"
+    },
+    "pace": 1.2,
+    "panel": {
+      "width": 440,
+      "height": 150,
+      "matrix": [
+        0.9636,
+        0.4818,
+        0.0,
+        0.8,
+        678,
+        94
+      ]
+    },
+    "plate": {
+      "width": 190,
+      "height": 76,
+      "matrix": [
+        0.9263,
+        -0.4632,
+        0.0,
+        0.6842,
+        578,
+        522
+      ]
+    },
+    "sign": {
+      "width": 110,
+      "height": 40,
+      "matrix": [
+        1.2,
+        -0.5818,
+        0.0,
+        0.9,
+        54,
+        350
+      ]
+    },
+    "visitor": {
+      "x": 58.64,
+      "y": 89.34
+    },
+    "places": {
+      "home": {
+        "x": 58.64,
+        "y": 89.34
+      },
+      "counter": {
+        "x": 46.68,
+        "y": 78.44
+      },
+      "desk": {
+        "x": 33.39,
+        "y": 64.22
+      },
+      "shelf": {
+        "x": 41.69,
+        "y": 51.9
+      },
+      "door": {
+        "x": 12.46,
+        "y": 66.59
+      },
+      "exit": {
+        "x": 12.46,
+        "y": 66.59
+      }
+    }
   }
 };

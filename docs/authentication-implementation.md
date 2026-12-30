@@ -190,6 +190,8 @@ NARA_TEST_BROWSER=git-branches ./scripts/test-auth-integration.sh -DskipTests
 NARA_TEST_BROWSER=git-pull ./scripts/test-auth-integration.sh -DskipTests
 # Prática de GitHub, com um GitHub simulado:
 NARA_TEST_BROWSER=git-practice ./scripts/test-auth-integration.sh -DskipTests
+# Aula 1 de FastAPI, com a biblioteca e as instalações nas Teorias:
+NARA_TEST_BROWSER=api-first ./scripts/test-auth-integration.sh -DskipTests
 # NARA_TESTS=NomeDaSuite executa só uma suíte; NARA_TEST_SKIP_BUILD=true usa o JAR já empacotado.
 # Alternativa: PLAYWRIGHT_MODULE=/caminho/para/playwright/driver/package
 ```

@@ -308,9 +308,9 @@ Cada execução sorteia **Codex ou Claude Code** e os integrantes da equipe que 
 
 ## Mapa do Nivelamento NARA
 
-Rota pública `/modulos/nivelamento`; `/modulos/logica` leva para ela. São quatro paradas: Lógica de Programação, GitHub, FastAPI, Dados e projeto final. As duas primeiras estão abertas, e a de GitHub exige Lógica concluída.
+Rota pública `/modulos/nivelamento`; `/modulos/logica` leva para ela. São quatro paradas: Lógica de Programação, GitHub, FastAPI, Dados e projeto final. As três primeiras estão abertas: a de GitHub exige Lógica concluída, e a de FastAPI, as cinco aulas de GitHub, sem a prática.
 
-- **Mapa e Lista:** clicar em uma parada mostra os detalhes na mesma página. O mapa abre na parada em que a pessoa está. Lógica tem oito salas e GitHub, cinco, com o estado de cada aula: concluída, próxima, falta o quiz, bloqueada ou em breve. Somente o servidor libera uma aula.
+- **Mapa e Lista:** clicar em uma parada mostra os detalhes na mesma página. O mapa abre na parada em que a pessoa está. Lógica tem oito salas; GitHub, cinco; e FastAPI, quatro, com o estado de cada aula: concluída, próxima, falta o quiz, bloqueada ou em breve. Somente o servidor libera uma aula.
 - **Personagem:** na primeira visita com conta, o servidor sugere um dos dez integrantes, de preferência entre os menos usados. O aluno fica com ele, sorteia outro ou escolhe. A escolha fica na conta e vale em qualquer aparelho; **Trocar personagem** não muda o progresso. Fechar sem confirmar não grava, e a pergunta volta na próxima visita.
 - **Caminhada:** o personagem fica na próxima aula e anda até ela quando uma aula foi concluída desde a última visita naquele navegador. Só segue para o GitHub com as oito aulas de Lógica concluídas.
 - **Outros casos:** visitante vê o mapa sem links; quem cursa outra trilha recebe o caminho para trocar; o administrador abre qualquer aula publicada sem gravar.
@@ -325,7 +325,7 @@ Rota `/modulos/logica/print-e-input`. O programa tem três linhas: dá boas-vind
 
 - **Simulação:** o painel da parede mostra o que o `print` escreve. No `input`, a reprodução para e só continua depois da resposta. O quadro “O que o programa guardou” passa de `nome = ?` para o nome digitado, que não é gravado no banco.
 - **Erro para experimentar:** `print(Olá)`, sem aspas, mostra o `NameError` e a correção. Não conta como aula vista.
-- **Teoria:** o que é Python, sua história, quem usa, `print`, `input` e o erro das aspas, com as fontes no fim da página. É consulta, não obrigatória.
+- **Teoria:** o que é Python, sua história, quem usa, `print`, `input`, o erro das aspas e o passo a passo para instalar Python e VS Code e executar o primeiro programa, com as fontes no fim da página. É consulta, não obrigatória.
 - **Quiz:** seis questões de sintaxe; aprovação com cinco. Libera após ver a simulação até o fim.
 
 | Operação | Contrato |
@@ -456,7 +456,7 @@ Rota `/modulos/github/primeiro-commit`, liberada para quem concluiu Lógica. Um 
 - **Parte 2:** um arquivo guardado muda e passa de novo por `git add`. O aluno escreve a mensagem do segundo commit (3 a 50 caracteres) e dá um palpite sobre a primeira foto; `git log --oneline` mostra as duas.
 - **Onde está cada arquivo:** três quadros, com a pasta, o palco (preparados) e o histórico.
 - **Erros:** commit sem `git add`, pasta sem `git init` e Git sem nome e e-mail.
-- **Teoria:** o que são Git e GitHub, como funcionam, história, as três áreas, cada comando e suas partes, instalação nos três sistemas, conta, acesso, senhas e erros comuns.
+- **Teoria:** o que são Git e GitHub, como funcionam, história, as três áreas, cada comando e suas partes, passo a passo de instalação do Git e do VS Code nos três sistemas, conta, acesso, senhas e erros comuns.
 - **Quiz:** seis perguntas, três de comandos e três de leitura do terminal; passa com cinco e só abre depois das duas partes.
 
 | Endereço | O que faz |
@@ -536,3 +536,23 @@ Rota `/modulos/github/pull-request`, liberada após a aprovação na aula 4. A t
 ### Prática · Seu primeiro repositório
 
 Rota `/modulos/github/pratica`, liberada após a aula 5. Não tem sala nem quiz: à esquerda, cinco passos que abrem um de cada vez, com os comandos; à direita, o código da conta, o campo do link e a lista de conferência. Aqui o aluno usa o Git e o GitHub de verdade. Regras, rotas e limites em [Meu aprendizado](learning.md#prática-de-github).
+
+## Módulo FastAPI · Guia das simulações
+
+Uma mesma API cresce em quatro aulas: a **Biblioteca do NARA**. O visitante é quem pede, a atendente é a API, a placa do balcão é a rota e a estante guarda os dados. O servidor não executa Python: monta as respostas copiadas do FastAPI 0.170.7. O navegador da tela também é simulado.
+
+### Aula 1 · Primeira API (Balcão)
+
+Rota `/modulos/fastapi/primeira-api`, liberada após as cinco aulas de GitHub. O `main.py` tem uma rota, que devolve três livros.
+
+- **Parte 1:** o aluno escreve o endereço do `@app.get` e dá o palpite: o navegador mostra a lista, o código ou uma página vazia? Com o servidor ligado, a biblioteca abre; o visitante leva o pedido GET, a atendente procura a rota, busca na estante e volta com `200` e o JSON.
+- **Parte 2:** ele pede um endereço que não criou e dá o palpite. A resposta é `404`, com o servidor ainda ligado. No fim, `/docs` mostra a rota que ele escreveu.
+- **Erros:** esquecer o `@app.get`, digitar o endereço errado e pedir com o servidor desligado, em que não há código de resposta.
+- **Teoria:** API, HTTP, endereço, tipos de pedido, códigos, JSON, história e uso do FastAPI, o código linha por linha, criação da API no computador (`venv`, `pip`, `fastapi dev`), cada comando, leitura do terminal, `/docs`, erros comuns, `.gitignore` e, fora do quiz, `uv`, `fastapi run` e `async def`.
+- **Quiz:** seis perguntas, metade de leitura; passa com cinco.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/fastapi/first/state` | Abertura até a escrita da rota e os três exemplos de erro; não inicia progresso |
+| `POST /api/fastapi/first-route/simulations` | Recebe `route` e devolve a sequência até a segunda pergunta; não inicia progresso |
+| `POST /api/fastapi/first/simulations` | Recebe `route` e `address` (`/autores`, `/revistas` ou `/filmes`) e devolve as duas partes; é a execução avaliada |

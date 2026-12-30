@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import SiteHeader from './site-header';
-import { gitTrail, logicTrail } from './learning-catalog.mjs';
+import { apiTrail, gitTrail, logicTrail } from './learning-catalog.mjs';
 import './landing.css';
 import './logic.css';
 
-/** O total de GitHub inclui as aulas já planejadas, como no mapa. */
-const modules = [{ title: 'Lógica de Programação', trail: logicTrail, total: 8 }, { title: 'GitHub', trail: gitTrail, total: 5 }];
+/** O total de cada trilha inclui as aulas já planejadas, como no mapa. */
+const modules = [{ title: 'Lógica de Programação', trail: logicTrail, total: 8 }, { title: 'GitHub', trail: gitTrail, total: 5 }, { title: 'FastAPI', trail: apiTrail, total: 4 }];
 
 /** Moldura das páginas de aula; o acesso é conferido por cada rota antes de renderizar. */
 export default function LogicLessonPage({ id, lead, children }) {

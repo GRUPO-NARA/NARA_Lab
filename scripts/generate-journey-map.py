@@ -22,7 +22,7 @@ g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
 P, INK, AMB, WOOD, WHITE = g.P, g.INK, g.AMB, g.WOOD, g.WHITE
 GREEN, RED = '#4f9a3a', '#c23b22'
-OPEN = {'logic', 'github'}
+OPEN = {'logic', 'github', 'fastapi'}
 HALF, NODE = 3.7, 2.55  # meia ilha e distância do centro até o ponto onde o personagem para
 
 
@@ -362,6 +362,23 @@ def practice_room():
     return m
 
 
+def library_room(lines, clerk, visitor, parcel=False):
+    """As quatro aulas de FastAPI usam a biblioteca; muda o que está no painel e quem está onde."""
+    def draw():
+        logic = lesson_scenes()
+        (m, desk), spots, c = logic.library_parts(), logic.LIBRARY, logic.COUNTER
+        m.wallx(board(lines, 760, 280, '#17324a', 'white', 80), .9, 1.15, 4.2, 1.4)
+        m.person('maria-eduarda', *spots[clerk])
+        m.im.alpha_composite(desk.im)
+        if parcel:
+            m.box(c['x'] + .12, 3.1, c['height'], .42, .6, .3, '#6bb44b')
+        m.person('andre', *spots[visitor])
+        return m
+    return draw
+
+
+API_ROOMS = (library_room(['GET /livros', '200 OK'], 'desk', 'counter'), library_room(['/livros/2', 'O Quinze'], 'shelf', 'counter'),
+             library_room(['POST /livros', '201 Created'], 'desk', 'counter', True), library_room(['empréstimos', 'devolvido'], 'desk', 'home'))
 GIT_ROOMS = (studio, archive, post_office, benches, review_room, practice_room)
 ROOMS = ('recepcao', 'armarios', 'cantina', turnstile, printer, storeroom, workshop, factory)
 
@@ -379,7 +396,7 @@ def thumbnail(name, source):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    for prefix, rooms in (('sala', ROOMS), ('github', GIT_ROOMS)):
+    for prefix, rooms in (('sala', ROOMS), ('github', GIT_ROOMS), ('fastapi', API_ROOMS)):
         for index, source in enumerate(rooms, 1):
             thumbnail(f'{prefix}-{index}', source)
     maps = dict(wide=journey('computador', [(0, 18), (0, 9), (9, 9), (9, 0)], (2090, 800), (1262, 140)),

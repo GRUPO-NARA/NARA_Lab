@@ -11,17 +11,17 @@ import LogicCode from './logic-code';
 import { openingViewed, stepDuration } from './logic-model.mjs';
 
 const tabs = [['simulation', 'Simulação'], ['theory', 'Teoria'], ['quiz', 'Quiz']];
-const words = { memory: 'O que o programa guardou', run: 'Executar programa', done: 'Programa concluído', back: 'Voltar ao programa certo' };
+const words = { memory: 'O que o programa guardou', run: 'Executar programa', done: 'Programa concluído', back: 'Voltar ao programa certo', code: 'Código em Python' };
 const smooth = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
 
 /**
  * Base das aulas do Nivelamento, em três fases: abertura (até a vez do aluno), resposta e, à parte, o exemplo de erro.
  * Uma aula pode fazer mais de uma pergunta (inputs): só a última resposta cria a execução avaliada; as anteriores continuam a abertura e informam o próprio endereço (path) ou, se forem só um palpite, a sequência já recebida que continua (next).
- * Cada aula informa sala, Teoria, memória, textos e o que o aluno digita; memoryFirst põe a memória junto da sala, também nos exemplos de erro. Com Console, um terminal único ocupa o lugar do código e da tela do programa. A sala recebe também a etapa anterior e o relógio, para mover as pessoas. O servidor só cria a execução avaliada quando recebe a resposta; por isso as etapas da abertura já vistas são enviadas nesse momento.
+ * Cada aula informa sala, Teoria, memória, textos e o que o aluno digita; memoryFirst põe a memória junto da sala, também nos exemplos de erro. Com Console, um terminal único ocupa o lugar do código e da tela do programa; com Screen, só o da tela, e a memória fica logo abaixo do código. Uma pergunta com inMemory aparece na memória, e não no código. A sala recebe também a etapa anterior e o relógio, para mover as pessoas. O servidor só cria a execução avaliada quando recebe a resposta; por isso as etapas da abertura já vistas são enviadas nesse momento.
  */
 export default function LogicLesson({ lesson }) {
-  const { id: lessonId, base, Scene, Theory, Memory, Console } = lesson, text = { ...words, ...lesson.words }, inputs = lesson.inputs || [lesson.input], mistakes = lesson.mistakes || [{ key: 'mistake', label: lesson.mistake }];
+  const { id: lessonId, base, Scene, Theory, Memory, Console, Screen } = lesson, text = { ...words, ...lesson.words }, inputs = lesson.inputs || [lesson.input], mistakes = lesson.mistakes || [{ key: 'mistake', label: lesson.mistake }];
   const learning = useLearning();
   const [tab, setTab] = useState('simulation'), [program, setProgram] = useState(null), [view, setView] = useState({ mode: 'idle', steps: [] });
   const [answers, setAnswers] = useState([]), [value, setValue] = useState(inputs[0].initial ?? ''), [speed, setSpeed] = useState('1'), [busy, setBusy] = useState(false), [error, setError] = useState('');
@@ -114,7 +114,7 @@ export default function LogicLesson({ lesson }) {
       {id === 'quiz' && !quiz.unlocked && <span aria-label="Bloqueado:" role="img">🔒</span>} {label}</button>)}</div>
 
     <div role="tabpanel" id="logic-panel-simulation" aria-labelledby="logic-tab-simulation" hidden={tab !== 'simulation'}>
-      <div className={`logic-grid ${input.inCode ? 'is-code-first' : ''} ${lesson.memoryFirst ? 'is-memory-first' : ''}`}>
+      <div className={`logic-grid ${input.inCode ? 'is-code-first' : ''} ${lesson.memoryFirst ? Screen ? 'is-memory-beside' : 'is-memory-first' : ''}`}>
         <div className="logic-side">
         <section ref={stage} className="logic-card logic-stage" aria-labelledby="logic-stage-title">
           <header><h2 id="logic-stage-title">{lesson.room}{mode === 'mistake' && ' · exemplo com erro'}</h2><span>{status}</span></header>
@@ -132,7 +132,8 @@ export default function LogicLesson({ lesson }) {
         </section>
         {(mode !== 'mistake' || lesson.memoryFirst) && <section className="logic-card logic-memory" aria-labelledby="logic-memory-title">
           <header><h2 id="logic-memory-title">{text.memory}</h2></header>
-          <Memory state={state} />
+          <Memory state={state} value={value}>{input.inMemory && form}</Memory>
+          {input.inMemory && waiting && problemText}
         </section>}
         </div>
 
@@ -143,7 +144,11 @@ export default function LogicLesson({ lesson }) {
             {mode === 'idle' && runButton}
           </Console>
           {problemText}
-        </section> : <><section className="logic-card logic-terminal" aria-labelledby="logic-terminal-title">
+        </section> : <>{Screen ? <section className="logic-card logic-terminal" aria-labelledby="logic-terminal-title">
+          <header><h2 id="logic-terminal-title">Terminal</h2></header>
+          <Screen entries={commands} follow>{mode === 'idle' && runButton}</Screen>
+          {!waiting && problemText}
+        </section> : <section className="logic-card logic-terminal" aria-labelledby="logic-terminal-title">
           <header><h2 id="logic-terminal-title">Tela do programa</h2><span>{waiting && !input.inCode ? 'Responda aqui' : ''}</span></header>
           <div className="logic-screen">
             {state?.output.map((line, index) => <p key={index}>{line}</p>)}
@@ -152,10 +157,10 @@ export default function LogicLesson({ lesson }) {
             {mode === 'idle' && runButton}
           </div>
           {!(input.inCode && waiting) && problemText}
-        </section>
+        </section>}
 
         <section className="logic-card logic-source" aria-labelledby="logic-code-title">
-          <header><h2 id="logic-code-title">Código em Python</h2><span>{step ? waiting && input.inCode ? 'Complete a linha' : `Linha ${step.line}` : `${program?.opening[0].code.length || 0} linhas`}</span></header>
+          <header><h2 id="logic-code-title">{text.code}</h2><span>{step ? waiting && input.inCode ? 'Complete a linha' : step.line ? `Linha ${step.line}` : '' : `${program?.opening[0].code.length || 0} linhas`}</span></header>
           <LogicCode lines={lines} current={step?.line} note={waiting ? input.inCode ? '' : 'esperando' : state?.error ? 'erro' : ''} blank={input.inCode && form} skipped={state?.skipped} />
           {input.inCode && waiting && problemText}
         </section></>}

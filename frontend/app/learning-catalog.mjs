@@ -30,5 +30,9 @@ export const gitTrail = [
   { id: 'github-branches', scenario: 'branches', title: 'Branches e conflitos', slug: 'branches-e-conflitos', endpoint: '/api/git/branches/simulations', stateEndpoint: '/api/git/branches/state' },
   { id: 'github-pull', scenario: 'pull', title: 'Pull request', slug: 'pull-request', endpoint: '/api/git/pull/simulations', stateEndpoint: '/api/git/pull/state' }
 ].map((lesson, index) => ({ ...lesson, path: `/modulos/github/${lesson.slug}`, position: index + 1, required: true }));
-export const lessonByPath = Object.fromEntries([...backendTrail, ...logicTrail, ...gitTrail].map(lesson => [lesson.path, lesson.id]));
+/** Terceira parada do Nivelamento; abre com as aulas de GitHub, sem exigir a prática. */
+export const apiTrail = [
+  { id: 'fastapi-first', scenario: 'first', title: 'Primeira API', slug: 'primeira-api', endpoint: '/api/fastapi/first/simulations', stateEndpoint: '/api/fastapi/first/state' }
+].map((lesson, index) => ({ ...lesson, path: `/modulos/fastapi/${lesson.slug}`, position: index + 1, required: true }));
+export const lessonByPath = Object.fromEntries([...backendTrail, ...logicTrail, ...gitTrail, ...apiTrail].map(lesson => [lesson.path, lesson.id]));
 export const lessonByScenario = Object.fromEntries(backendTrail.map(lesson => [lesson.scenario, lesson.id]));

@@ -50,7 +50,7 @@ try {
     await later(user); await page.reload(); await submit(page).waitFor(); assert.equal(await field(page).inputValue(), repository); assert.equal(await count(page, 'missing'), 4);
     Object.assign(github, { commits: 3, files: ['README.md', '.gitignore', 'jogo.py'], closed: [{ number: 2, pull_request: { merged_at: '2026-12-28T12:00:00Z' } }, { number: 1 }] });
     await submit(page).click(); await page.locator('.practice-done').waitFor(); assert.equal(await count(page, 'ok'), 8); assert.equal(await field(page).count(), 0); await fits(page); await shot(page, '05-concluida', true);
-    await page.getByRole('link', { name: 'Ver meu avanço no mapa' }).click(); await page.getByText('A próxima parada, FastAPI, chega em breve.').waitFor(); await page.getByRole('button', { name: /2\. GitHub/ }).click(); assert.equal(await page.locator('.nivel-trail .is-done').count(), 6); await page.getByRole('link', { name: 'Rever prática' }).waitFor(); await shot(page, '06-mapa-fim', true);
+    await page.getByRole('link', { name: 'Ver meu avanço no mapa' }).click(); await page.getByText('Parada 3 de 4 · próxima aula: Primeira API').waitFor(); await page.getByRole('button', { name: /2\. GitHub/ }).click(); assert.equal(await page.locator('.nivel-trail .is-done').count(), 6); await page.getByRole('link', { name: 'Rever prática' }).waitFor(); await shot(page, '06-mapa-fim', true);
     await page.getByRole('button', { name: 'Lista', exact: true }).click(); await page.locator('.nivel-list li', { hasText: 'Prática' }).getByText('Concluída').waitFor(); await page.context().close();
   };
   const phone = async () => {

@@ -18,11 +18,11 @@ O mecanismo de aprendizagem é independente de Backend. Cada módulo publicado p
 O exportador não roda automaticamente no build. Sua saída é fonte versionada: revisar perguntas, ordens e metadados antes de publicar. Para uma nova versão editorial:
 
 ```bash
-# versão do Backend, versão de Lógica, versão de GitHub
-node scripts/export-learning-catalog.mjs 1 4 2
+# versão do Backend, de Lógica, de GitHub e de FastAPI
+node scripts/export-learning-catalog.mjs 1 4 2 1
 ```
 
-Esse script hoje exporta Backend, Lógica e GitHub e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
+Esse script hoje exporta Backend, Lógica, GitHub e FastAPI e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
 
 ## Passos para um módulo novo
 
@@ -73,11 +73,13 @@ Nos testes de celular, usar `settle(page, botão)` antes de clicar em um botão 
 
 Uma parada do mapa pode terminar com uma prática: `practice`, em `journey-model.mjs`, acrescenta o cartão depois das aulas, e a situação dela vem do servidor, no campo `practice` do módulo. Página com liberação própria entra em `gates`, em `page-access.mjs`. Serviço externo é sempre simulado nos testes: `startServices` aceita variáveis extras para o backend.
 
-Uma trilha que depende de outra declara `requires` em `scripts/export-learning-catalog.mjs`; os números do comando são as versões de Backend, Lógica e GitHub, nessa ordem.
+Nas aulas de FastAPI, `Screen: GitTerminal` troca só a “Tela do programa” pelo terminal: o código continua visível, e a memória, que é o navegador (`ApiBrowser`), fica logo abaixo dele. Uma pergunta com `inMemory` aparece dentro do navegador. `behind` desenha pessoas atrás de uma camada da sala, como a atendente atrás do balcão. Antes de escrever uma resposta da API no servidor, executar o código no FastAPI real e copiar o texto. `setup-steps.jsx` traz os passos de instalação das Teorias.
+
+Uma trilha que depende de outra declara `requires` em `scripts/export-learning-catalog.mjs`; os números do comando são as versões de Backend, Lógica, GitHub e FastAPI, nessa ordem.
 
 Os desenhos existem só de frente: planejar trajetos na diagonal, em direção a quem vê.
 
-O mapa (`modulos/nivelamento`) lista as aulas previstas de Lógica e GitHub em `journey-model.mjs`: ao entrar em `logicTrail` ou `gitTrail`, a aula deixa de aparecer como “Em breve”. A ordem e o título precisam coincidir, e um teste confere. As miniaturas usam a cena de cada aula: ao mudar uma cena, rodar também `scripts/generate-journey-map.py`. Ao publicar FastAPI ou Dados, incluir o id em `OPEN` no mesmo script e as salas (`rooms`) em `stops`.
+O mapa (`modulos/nivelamento`) lista as aulas previstas de Lógica, GitHub e FastAPI em `journey-model.mjs`: ao entrar em `logicTrail`, `gitTrail` ou `apiTrail`, a aula deixa de aparecer como “Em breve”. A ordem e o título precisam coincidir, e um teste confere. As miniaturas usam a cena de cada aula: ao mudar uma cena, rodar também `scripts/generate-journey-map.py`. Ao publicar Dados, incluir o id em `OPEN` no mesmo script e as salas (`rooms`) em `stops`.
 
 Os personagens vêm de `room-motion.mjs`; o exportador do catálogo envia os ids ao servidor. Retirar um deles faz a escolha ser pedida de novo a quem o usava.
 

@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { logicQuizzes } from '../app/logic-quiz-data.mjs';
 import { gitQuizzes } from '../app/git-quiz-data.mjs';
-import { gitTrail, logicTrail, backendTrail, lessonByPath } from '../app/learning-catalog.mjs';
+import { apiQuizzes } from '../app/api-quiz-data.mjs';
+import { apiTrail, gitTrail, logicTrail, backendTrail, lessonByPath } from '../app/learning-catalog.mjs';
 import { learningPages, protectedStatePaths, simulationPaths, safeReturnPath } from '../app/lib/access-policy.mjs';
 import { people } from '../app/room-motion.mjs';
-import { journeyState, gitRooms, logicRooms, stops, drawAnother } from '../app/modulos/nivelamento/journey-model.mjs';
+import { journeyState, apiRooms, gitRooms, logicRooms, stops, drawAnother } from '../app/modulos/nivelamento/journey-model.mjs';
 import { journeyMaps } from '../app/modulos/nivelamento/journey-map.mjs';
 import { learningRouteAllowed } from '../app/lib/access-policy.mjs';
-import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem, creditsProblem, rangeProblem, rangeText, queueProblem, positionProblem, orderProblem, gradesProblem, minimumProblem, sameNumber, batteryProblem, kindProblem, targetProblem, messageProblem, patternProblem, receiveProblem, backProblem, mainProblem, lineProblem, describeProblem, fixProblem, sendProblem, revertProblem, stepDuration } from '../app/logic-model.mjs';
+import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem, creditsProblem, rangeProblem, rangeText, queueProblem, positionProblem, orderProblem, gradesProblem, minimumProblem, sameNumber, batteryProblem, kindProblem, targetProblem, messageProblem, routeProblem, addressProblem, patternProblem, receiveProblem, backProblem, mainProblem, lineProblem, describeProblem, fixProblem, sendProblem, revertProblem, stepDuration } from '../app/logic-model.mjs';
 import { crowdPaths, walkFrame, walkTime } from '../app/logic-walk.mjs';
 import { logicScenes } from '../app/logic-scenes.mjs';
 
@@ -42,7 +43,7 @@ test('cada aula publicada tem página protegida, rota de execução e rota de ab
     assert.ok(simulationPaths.has(lesson.endpoint.replace('/api/', '')));
     assert.ok(protectedStatePaths.has(lesson.stateEndpoint.replace('/api/', '')));
   }
-  assert.equal(Object.keys(lessonByPath).length, backendTrail.length + logicTrail.length + gitTrail.length);
+  assert.equal(Object.keys(lessonByPath).length, backendTrail.length + logicTrail.length + gitTrail.length + apiTrail.length);
 });
 
 test('trechos entre crases viram código sem interpretar HTML', () => {
@@ -121,7 +122,7 @@ test('o mapa lista as oito aulas previstas e abre só as liberadas pelo servidor
 });
 
 /** Lógica concluída e a situação da aula 1 de GitHub que o servidor informou. */
-const afterLogic = (lesson, extra) => { const value = summary(logicTrail.map(() => 'COMPLETED'), { activeModule: null, ...extra }); value.modules.push({ id: 'github', lessons: gitTrail.map(({ id }, i) => i ? { id, state: 'NOT_STARTED', locked: i > 1 || lesson?.state !== 'COMPLETED' } : { id, state: 'NOT_STARTED', locked: false, ...lesson }) }); return value; };
+const afterLogic = (lesson, extra) => { const value = summary(logicTrail.map(() => 'COMPLETED'), { activeModule: null, ...extra }); value.modules.push({ id: 'fastapi', lessons: apiTrail.map(({ id }) => ({ id, state: 'NOT_STARTED', locked: false })) }, { id: 'github', lessons: gitTrail.map(({ id }, i) => i ? { id, state: 'NOT_STARTED', locked: i > 1 || lesson?.state !== 'COMPLETED' } : { id, state: 'NOT_STARTED', locked: false, ...lesson }) }); return value; };
 
 test('com Lógica concluída, o personagem segue para o GitHub e a primeira aula abre', () => {
   assert.equal(gitRooms.length, 5); assert.deepEqual(gitTrail.map(l => l.title), gitRooms.slice(0, gitTrail.length).map(r => r.title));
@@ -133,7 +134,8 @@ test('com Lógica concluída, o personagem segue para o GitHub e a primeira aula
   // Aulas concluídas ainda não fecham a parada: falta a prática, que só o servidor libera e conclui.
   value.modules.at(-1).practice = 'AVAILABLE'; const almost = journeyState(value, 'ready'); assert.equal(almost.stop, 1); assert.equal(almost.next.path, '/modulos/github/pratica'); assert.equal(almost.trails[1].here, 6); assert.deepEqual(almost.trails[1].lessons, { done: 5, total: 5 }); assert.equal(almost.blocked, '');
   value.activeModule = { moduleId: 'backend', title: 'Backend' }; assert.equal(journeyState(value, 'ready').blocked, ''); value.activeModule = null;
-  value.modules.at(-1).practice = 'COMPLETED'; const end = journeyState(value, 'ready'); assert.equal(end.stop, 2); assert.equal(end.caughtUp, true); assert.equal(end.blocked, '');
+  value.modules.at(-1).practice = 'COMPLETED'; const end = journeyState(value, 'ready'); assert.equal(end.stop, 2); assert.equal(end.caughtUp, false); assert.equal(end.next.path, '/modulos/fastapi/primeira-api'); assert.equal(end.blocked, '');
+  value.modules.find(m => m.id === 'fastapi').lessons[0].state = 'COMPLETED'; const last = journeyState(value, 'ready'); assert.equal(last.stop, 2); assert.equal(last.caughtUp, true);
   const other = journeyState(afterLogic({ locked: true }, { activeModule: { moduleId: 'backend', title: 'Backend' } }), 'ready'); assert.equal(other.blocked, 'Backend');
 });
 
@@ -201,6 +203,24 @@ test('aula 1 de GitHub: arquivo, mensagem e quiz seguem as regras do servidor', 
   for (const lesson of gitTrail) { assert.equal(gitQuizzes[lesson.scenario].length, 6); assert.ok(learningPages.has(lesson.path)); assert.equal(lessonByPath[lesson.path], lesson.id); assert.ok(protectedStatePaths.has(lesson.stateEndpoint.slice(5))); assert.ok(simulationPaths.has(lesson.endpoint.slice(5))); }
 });
 
+test('aula 1 de FastAPI: rota, endereço, quiz e caminhadas seguem as regras do servidor', () => {
+  const guess = 'a lista de livros';
+  for (const route of ['/livros', ' /acervo ', '/livros-2026']) assert.equal(routeProblem({ route, guess }), '', route);
+  for (const route of ['', 'livros', '/', '/li', '/Livros', '/livros/', '/meus livros', '/livros")', '/ção', '/docs', '/redoc', '/autores', `/${'a'.repeat(21)}`]) assert.ok(routeProblem({ route, guess }), route);
+  assert.ok(routeProblem({ route: '/livros', guess: '' })); assert.equal(addressProblem({ address: '/filmes', guess }), ''); assert.ok(addressProblem({ address: '', guess })); assert.ok(addressProblem({ address: '/filmes', guess: '' }));
+  assert.equal(catalog.modules.find(m => m.id === 'fastapi').requires, 'github'); assert.equal(apiRooms.length, 4); assert.deepEqual(apiTrail.map(l => l.title), apiRooms.slice(0, apiTrail.length).map(r => r.title));
+  const course = catalog.courses.find(c => c.moduleId === 'fastapi'); assert.deepEqual(course.lessons.map(l => l.id), apiTrail.map(l => l.id));
+  for (const [i, lesson] of apiTrail.entries()) {
+    const questions = apiQuizzes[lesson.scenario]; assert.deepEqual(course.lessons[i].questions.map(({ id, ...q }) => q), questions); assert.equal(questions.length, 6); assert.ok(new Set(questions.map(q => q.answer)).size >= 3);
+    for (const q of questions) { assert.equal(new Set(q.options).size, 4); for (const text of [q.question, q.explanation, ...q.options]) assert.equal(text.split('`').length % 2, 1, text); }
+    assert.ok(learningPages.has(lesson.path)); assert.equal(lessonByPath[lesson.path], lesson.id); assert.ok(protectedStatePaths.has(lesson.stateEndpoint.slice(5))); assert.ok(simulationPaths.has(lesson.endpoint.slice(5)));
+  }
+  assert.ok(simulationPaths.has('fastapi/first-route/simulations'));
+  const { places } = logicScenes.library;
+  for (const [id, from, to] of [['api-server', 'door', 'desk'], ['api-ask', 'home', 'counter'], ['api-run', 'desk', 'shelf'], ['api-answer', 'shelf', 'desk'], ['api-again', 'counter', 'home'], ['missing-ask', 'home', 'counter'], ['offline-error', 'home', 'counter'], ['offline-fixed', 'door', 'desk'], ['undecorated-error', 'home', 'counter'], ['typo-error', 'home', 'counter']])
+    assert.ok(walkTime(logicScenes.library, places[from], places[to]) + 400 <= stepDuration({ id }), `${id} acaba antes de a pessoa chegar`);
+});
+
 test('aula publicada depois da conclusão continua a mesma caminhada', () => {
   const value = summary(['COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED', 'COMPLETED']), module = value.modules[0];
   module.additionalLessons = [{ ...module.lessons.pop(), locked: false }]; value.activeModule = { moduleId: 'backend', title: 'Backend' };
@@ -223,7 +243,7 @@ test('personagens do mapa são os mesmos do servidor e das simulações, com ima
 
 test('a arte do mapa tem as quatro paradas nas duas versões e uma imagem por sala', async () => {
   for (const map of Object.values(journeyMaps)) { assert.deepEqual(map.stops.map(s => s.id), stops.map(s => s.id)); await access(new URL(`../public${map.src}`, import.meta.url)); }
-  for (const room of [...logicRooms, ...gitRooms]) await access(new URL(`../public${room.art}`, import.meta.url));
+  for (const room of [...logicRooms, ...gitRooms, ...apiRooms]) await access(new URL(`../public${room.art}`, import.meta.url));
 });
 
 test('O range da aula 5 aceita de um a três números que cabem na sala', () => {

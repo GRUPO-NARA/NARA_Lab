@@ -4,7 +4,8 @@
 Uso: python3 scripts/generate-logic-scenes.py
 Cada sala tem três camadas do mesmo tamanho: fundo, atendente e visitante. Os textos que mudam (painéis e
 armários) ficam entre o fundo e as pessoas e são escritos pela página. A partir da catraca, a pessoa anda: em vez
-da camada visitante há os pontos do piso (places) e, na catraca, a frente, desenhada por cima dela.
+da camada visitante há os pontos do piso (places) e, na catraca, a frente, desenhada por cima dela. Na biblioteca, o
+balcão fica entre a atendente e o visitante.
 """
 import importlib.util
 import json
@@ -581,6 +582,49 @@ def review():
                 proposal=parcel(scene, label, t['x'] + .2, t['y'] + .3, t['height'], .9, .7, .34), visitor=spots['desk'], places=spots)
 
 
+# Biblioteca das aulas de FastAPI: a atendente é a API, o balcão separa quem pede de quem responde e a estante guarda os dados.
+LIBRARY = dict(home=(5.65, 4.55), counter=(3.95, 4.35), desk=(1.85, 3.95), shelf=(1.3, 2.35), door=(.75, 5.45), exit=(.75, 5.45))
+BOOKCASE = dict(y=.7, width=3.4, depth=.55, shelves=(.12, .76, 1.4), height=2.05)
+COUNTER = dict(x=2.55, y=1.5, width=.7, length=3.5, height=.97)
+
+
+def books(m, y, z, count, seed):
+    """Uma fileira de livros de pé, com larguras e cores variadas."""
+    colors, end = ('#c9574a', '#2f7fd0', '#e0a92e', '#4f9a3a', '#8a5bb0', '#d9822b', '#efe3cb'), y + count
+    k = seed
+    while y < end - .12:
+        width = (.13, .17, .11, .15)[k % 4]
+        m.box(.3, y, z, .2, width, (.44, .5, .38)[k % 3], colors[k % 7])
+        y, k = y + width + .015, k + 3
+
+
+def library_parts():
+    """Sala sem pessoas; o balcão é uma camada própria, na frente da atendente e atrás do visitante."""
+    back, desk, b, c = g.M(), g.M(), BOOKCASE, COUNTER
+    g.shell(back, 0, 0)
+    back.wallx(g.sign('BIBLIOTECA DO NARA', 230, 24, g.AMB, g.INK, 17), 1.35, 2.68, 3.3, .32)
+    back.wallx(screen(), .8, 1.1, 4.4, 1.5)
+    back.box(0, b['y'], 0, .3, b['width'], b['height'], '#8a5a2c')
+    for row, z in enumerate(b['shelves']):
+        back.box(.3, b['y'], z - .08, b['depth'] - .3, b['width'], .08, g.WOOD)
+        books(back, b['y'] + .06, z, b['width'] - .1, row * 2)
+    g.rug(back, 3.6, 2.6, 2.2, 3.2, '#3d6b8f')
+    back.plant(5.5, .55)
+    desk.box(c['x'], c['y'], 0, c['width'], c['length'], c['height'], g.WHITE, top=g.WOOD)
+    desk.monitor(c['x'] + .12, c['y'] + .2, c['height'])
+    return back, desk
+
+
+def library():
+    back, desk = library_parts()
+    scene, panel, plate, door = export('biblioteca', dict(fundo=back, balcao=desk)), (440, 150), (190, 76), (110, 40)
+    side, c = COUNTER['x'] + COUNTER['width'], COUNTER
+    spots = {key: scene['point'](x, y, 0) for key, (x, y) in LIBRARY.items()}
+    return dict(**scene['size'], layers=scene['layers'], pace=1.2, panel=dict(width=panel[0], height=panel[1], matrix=scene['plane']((.8, 0, 2.6), (5.2, 0, 2.6), (.8, 0, 1.1), panel)),
+                plate=dict(width=plate[0], height=plate[1], matrix=scene['plane']((side, c['y'] + 2.0, .84), (side, c['y'] + .15, .84), (side, c['y'] + 2.0, .16), plate)),
+                sign=dict(width=door[0], height=door[1], matrix=scene['plane']((0, 5.7, 2.35), (0, 4.35, 2.35), (0, 5.7, 1.88), door)), visitor=spots['home'], places=spots)
+
+
 def menu(*items):
     im = Image.new('RGBA', (480, 330), g.INK)
     d = ImageDraw.Draw(im)
@@ -619,4 +663,4 @@ if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     target = ROOT / 'frontend/app/logic-scenes.mjs'
     target.write_text('/** Gerado por scripts/generate-logic-scenes.py. Não editar à mão. */\nexport const logicScenes = '
-                      + json.dumps({'reception': reception(), 'lockers': lockers(), 'cafeteria': cafeteria(), 'turnstile': turnstile(), 'printer': printer(), 'storeroom': storeroom(), 'workshop': workshop(), 'factory': factory(), 'studio': studio(), 'archive': archive(), 'post': post(), 'benches': benches(), 'review': review()}, indent=2, ensure_ascii=False) + ';\n')
+                      + json.dumps({'reception': reception(), 'lockers': lockers(), 'cafeteria': cafeteria(), 'turnstile': turnstile(), 'printer': printer(), 'storeroom': storeroom(), 'workshop': workshop(), 'factory': factory(), 'studio': studio(), 'archive': archive(), 'post': post(), 'benches': benches(), 'review': review(), 'library': library()}, indent=2, ensure_ascii=False) + ';\n')

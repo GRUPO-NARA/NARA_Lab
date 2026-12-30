@@ -49,6 +49,8 @@ class ApiDocumentationTest {
             .andExpect(jsonPath("$.paths['/api/git/remote/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
             .andExpect(jsonPath("$.paths['/api/git/branches/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
             .andExpect(jsonPath("$.paths['/api/git/pull/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
+            .andExpect(jsonPath("$.paths['/api/fastapi/first/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
+            .andExpect(jsonPath("$.paths['/api/fastapi/first-route/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
             .andExpect(jsonPath("$.paths['/api/git/pull-open/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
             .andExpect(jsonPath("$.paths['/api/git/branches-merge/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))
             .andExpect(jsonPath("$.paths['/api/git/remote-push/simulations'].post.responses.keys()").value(containsInAnyOrder("200", "400")))

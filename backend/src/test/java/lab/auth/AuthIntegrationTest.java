@@ -121,10 +121,10 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
     @Test void allLearningOperationsRequireConfirmedIdentityAndSupportedRole() throws Exception {
         var paths=List.of("/api/simulations","/api/ia/simulations","/api/school/simulations","/api/school/dto/simulations",
             "/api/school/jpa/simulations","/api/school/validation/simulations","/api/school/relationships/simulations",
-            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations","/api/logic/conditionals/simulations","/api/logic/loops/simulations","/api/logic/loops-range/simulations","/api/logic/structures/simulations","/api/logic/structures-list/simulations","/api/logic/functions/simulations","/api/logic/functions-average/simulations","/api/logic/objects/simulations","/api/logic/objects-robot/simulations","/api/git/commit/simulations","/api/git/commit-first/simulations","/api/git/history/simulations","/api/git/history-ignore/simulations","/api/git/remote/simulations","/api/git/branches/simulations","/api/git/branches-merge/simulations","/api/git/pull/simulations","/api/git/pull-open/simulations","/api/git/remote-push/simulations");
+            "/api/school/transactions/simulations","/api/boot/simulations","/api/security/simulations","/api/http-bridge/simulations","/api/logic/print-input/simulations","/api/logic/operators/simulations","/api/logic/conditionals/simulations","/api/logic/loops/simulations","/api/logic/loops-range/simulations","/api/logic/structures/simulations","/api/logic/structures-list/simulations","/api/logic/functions/simulations","/api/logic/functions-average/simulations","/api/logic/objects/simulations","/api/logic/objects-robot/simulations","/api/git/commit/simulations","/api/git/commit-first/simulations","/api/git/history/simulations","/api/git/history-ignore/simulations","/api/git/remote/simulations","/api/git/branches/simulations","/api/git/branches-merge/simulations","/api/git/pull/simulations","/api/git/pull-open/simulations","/api/git/remote-push/simulations","/api/fastapi/first/simulations","/api/fastapi/first-route/simulations");
         for(String path:paths) api.perform(post(path).contentType("application/json").content("{}").header("X-Role","ADMIN"))
             .andExpect(status().isUnauthorized());
-        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state","/api/git/commit/state","/api/git/history/state","/api/git/remote/state","/api/git/branches/state","/api/git/pull/state"))
+        for(String path:List.of("/api/school/relationships/state","/api/school/transactions/state","/api/logic/print-input/state","/api/git/commit/state","/api/git/history/state","/api/git/remote/state","/api/git/branches/state","/api/git/pull/state","/api/fastapi/first/state"))
             api.perform(get(path)).andExpect(status().isUnauthorized());
         api.perform(get("/api/scenarios")).andExpect(status().isOk());
         service.register("Pendente","pending@example.com","Senha123!");
@@ -330,12 +330,20 @@ class AuthIntegrationTest extends AccountsIntegrationBase {
         String pull="{\"description\":\"closes\",\"fix\":\"same\"}";
         api.perform(post("/api/git/pull-open/simulations").header("Authorization",bearer).contentType("application/json").content("{\"description\":\"closes\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
         api.perform(post("/api/git/pull/simulations").header("Authorization",bearer).contentType("application/json").content(pull)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        // FastAPI só espera as aulas de GitHub; a prática não é exigida.
+        assertEquals("GitHub",module(uid,"fastapi").path("requires").asText());api.perform(get("/api/fastapi/first/state").header("Authorization",bearer)).andExpect(status().isForbidden());
         assertEquals("ACTIVE",github(uid).path("state").asText());watchedRun(uid,"github-pull");learning.submit(uid,"github-pull",UUID.randomUUID(),answers("github-pull",true),false);
-        assertEquals("COMPLETED",github(uid).path("state").asText());
+        assertEquals("COMPLETED",github(uid).path("state").asText());assertEquals("AVAILABLE",github(uid).path("practice").asText());
+        String ask="{\"route\":\"/livros\",\"address\":\"/autores\"}";assertTrue(module(uid,"fastapi").path("requires").isNull());
+        api.perform(post("/api/fastapi/first-route/simulations").header("Authorization",bearer).contentType("application/json").content("{\"route\":\"/livros\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.learning").doesNotExist());
+        api.perform(post("/api/fastapi/first/simulations").header("Authorization",bearer).contentType("application/json").content(ask)).andExpect(status().isOk()).andExpect(jsonPath("$.learning.runId").isNotEmpty());
+        assertEquals("ACTIVE",module(uid,"fastapi").path("state").asText());watchedRun(uid,"fastapi-first");learning.submit(uid,"fastapi-first",UUID.randomUUID(),answers("fastapi-first",true),false);
+        assertEquals("COMPLETED",module(uid,"fastapi").path("state").asText());
     }
-    private com.fasterxml.jackson.databind.JsonNode github(UUID uid){
-        for(var m:json.valueToTree(learning.summary(uid,false)).path("modules"))if(m.path("id").asText().equals("github"))return m;
-        throw new AssertionError("GitHub ausente do resumo.");
+    private com.fasterxml.jackson.databind.JsonNode github(UUID uid){return module(uid,"github");}
+    private com.fasterxml.jackson.databind.JsonNode module(UUID uid,String id){
+        for(var m:json.valueToTree(learning.summary(uid,false)).path("modules"))if(m.path("id").asText().equals(id))return m;
+        throw new AssertionError(id+" ausente do resumo.");
     }
     /** Quem terminou uma versão menor recebe as aulas novas em ordem, e a conquista sobrevive à versão seguinte. */
     @Test void lessonsAddedAfterCompletionOpenInOrderAndStayCompleted() throws Exception {

@@ -117,6 +117,22 @@ export function targetProblem({ target, guess }) {
   if (!target) return 'Escolha o que vai depois de git add.';
   return guess ? '' : 'Dê seu palpite: quantos arquivos vão sair na foto? Errar não atrapalha.';
 }
+/** Rota da aula 1 de FastAPI. /docs e /redoc já são da ferramenta, e os endereços da parte 2 precisam continuar sem rota. */
+const unknown = ['/autores', '/revistas', '/filmes'];
+export function routeProblem({ route, guess }) {
+  const text = route.trim();
+  if (!text) return 'Escreva o endereço que vai entre as aspas, como /livros.';
+  if (!text.startsWith('/')) return 'Toda rota começa com a barra: /livros.';
+  if (text === '/docs' || text === '/redoc') return 'Esse endereço já é do FastAPI: ele mostra a documentação. Escolha outro, como /livros.';
+  if (unknown.includes(text)) return 'A função devolve livros. Use um nome que combine com ela, como /livros ou /acervo.';
+  if (!/^\/[a-z][a-z0-9-]*$/.test(text)) return 'Depois da barra, use só letras minúsculas, sem acento nem espaço, como /livros.';
+  if (text.length < 4 || text.length > 21) return 'Use de 3 a 20 letras depois da barra.';
+  return guess ? '' : 'Dê seu palpite: o que o navegador vai mostrar? Errar não atrapalha.';
+}
+export function addressProblem({ address, guess }) {
+  if (!address) return 'Escolha o endereço que você vai pedir.';
+  return guess ? '' : 'Dê seu palpite: o que a API vai responder? Errar não atrapalha.';
+}
 export function messageProblem({ message, guess }) {
   const text = message.trim();
   if (!text) return 'Escreva a mensagem do commit.';
@@ -193,5 +209,7 @@ const durations = { welcome: 3400, ask: 1500, store: 3600, greet: 2600, 'without
   'branch-start': 6400, 'branch-create': 6600, 'branch-commit': 7000, 'branch-blank': 1500, 'branch-back': 7400, 'branch-choose': 1500, 'branch-other': 6400, 'branch-merge': 7600, 'branch-dicas': 6600, 'branch-main': 7000, 'branch-conflict': 7400, 'branch-marks': 8600, 'branch-resolve': 1500, 'branch-edited': 7200, 'branch-added': 7000, 'branch-done': 5600, 'branch-end': 7400,
   'dirty-start': 5400, 'dirty-error': 7000, 'dirty-commit': 5000, 'dirty-fixed': 6600, 'unresolved-start': 5200, 'unresolved-error': 6000, 'unresolved-fixed': 6000, 'forgotten-start': 5800, 'forgotten-error': 7400, 'forgotten-fixed': 6000,
   'pr-start': 7000, 'pr-branch': 5200, 'pr-commit': 5600, 'pr-push': 7600, 'pr-describe': 1500, 'pr-open': 7800, 'pr-review': 8200, 'pr-changes': 7200, 'pr-choose': 1500, 'pr-fix': 8000, 'pr-return': 8400, 'pr-approve': 6000, 'pr-merge': 8400, 'pr-close': 6600, 'pr-pull': 7200, 'pr-end': 8200,
-  'direct-start': 5400, 'direct-error': 6800, 'direct-fixed': 8200, 'blocked-start': 6800, 'blocked-error': 6600, 'blocked-fixed': 7400, 'stale-start': 6600, 'stale-error': 7200, 'stale-fixed': 7600 };
+  'direct-start': 5400, 'direct-error': 6800, 'direct-fixed': 8200, 'blocked-start': 6800, 'blocked-error': 6600, 'blocked-fixed': 7400, 'stale-start': 6600, 'stale-error': 7200, 'stale-fixed': 7600,
+  'api-import': 5600, 'api-app': 5800, 'api-function': 6000, 'api-blank': 1500, 'api-server': 7600, 'api-ask': 6800, 'api-find': 5200, 'api-run': 5800, 'api-answer': 7000, 'api-again': 6400, 'api-other': 1500,
+  'missing-ask': 5600, 'missing-search': 6600, 'missing-answer': 7200, 'missing-docs': 7400, 'undecorated-start': 6400, 'undecorated-error': 6800, 'undecorated-fixed': 8200, 'typo-start': 5600, 'typo-error': 6800, 'typo-fixed': 6000, 'offline-start': 6800, 'offline-error': 7800, 'offline-fixed': 6200 };
 export const stepDuration = step => durations[step?.id] || 3000;

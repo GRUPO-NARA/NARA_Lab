@@ -17,6 +17,8 @@
 .logic-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); grid-template-areas: "stage code" "stage terminal" "stage memory" "stage actions"; grid-template-rows: auto auto auto 1fr; gap: 16px 22px; align-items: start; }
 .logic-side { display: contents; }
 @media (min-width: 901px) { .logic-grid.is-memory-first { grid-template-areas: "stage code" "stage terminal" "stage actions"; grid-template-rows: auto auto 1fr; } .is-memory-first .logic-side { display: grid; grid-area: stage; gap: 16px; } .is-memory-first .logic-side > * { grid-area: auto; } }
+/* Navegador à direita, logo abaixo do código: a resposta aparece sem rolar. O terminal fica sob a sala. */
+@media (min-width: 901px) { .logic-grid.is-memory-beside { grid-template-areas: "stage code" "stage memory" "stage actions" "terminal actions"; grid-template-rows: auto auto 1fr auto; } }
 .logic-stage { grid-area: stage; } .logic-source { grid-area: code; } .logic-terminal { grid-area: terminal; } .logic-memory { grid-area: memory; } .logic-actions { grid-area: actions; }
 .logic-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fffcf6; }
 .logic-card > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
@@ -169,7 +171,7 @@
 .git-areas small { color: var(--muted); font-size: 14px; } .git-areas small.is-staged { color: #724500; } .git-areas small.is-saved { color: #2b5320; } .git-areas small.is-changed { color: #9a2f17; } .git-areas strong { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
 .logic-theory .git-terminal { border-radius: 11px; } .logic-theory .git-terminal p { color: #f4ecdf; font-size: 15px; } .logic-theory.is-inline .git-terminal p code { padding: 0; background: none; font: inherit; font-weight: 700; } .logic-theory .logic-compare p + .git-terminal { margin-block: 8px; }
 .git-command { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 22px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); } .git-command > h3, .git-command > p { grid-column: 1 / -1; margin: 0; } .git-command h3 { font-size: 19px; }
-.git-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px 22px; margin: 14px 0 0; } .logic-theory .git-terms + p { margin-top: 16px; } .logic-theory ol code, .logic-theory ul:not(.logic-users) code { padding: 2px 6px; border-radius: 5px; background: #f3e8d4; font-size: .92em; font-weight: 700; } .git-terms dt, .git-terms dd { margin: 0; font-size: 16px; line-height: 1.5; } .git-terms dt code { padding: 2px 7px; border-radius: 5px; background: #f3e8d4; font: 700 .95em "DejaVu Sans Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; } .git-terms dd { color: #40372c; }
+.git-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px 22px; margin: 14px 0 0; } .logic-theory .git-terms + p { margin-top: 16px; } .logic-theory ol:not(.logic-code, .setup-steps) code, .logic-theory ul:not(.logic-users) code { padding: 2px 6px; border-radius: 5px; background: #f3e8d4; font-size: .92em; font-weight: 700; } .git-terms dt, .git-terms dd { margin: 0; font-size: 16px; line-height: 1.5; } .git-terms dt code { padding: 2px 7px; border-radius: 5px; background: #f3e8d4; font: 700 .95em "DejaVu Sans Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; } .git-terms dd { color: #40372c; }
 .git-command .git-terminal { align-self: start; margin-top: 8px; } .git-command dl { display: grid; align-content: start; gap: 8px; margin: 8px 0 0; } .git-command dt, .git-command dd { margin: 0; font-size: 16px; line-height: 1.5; } .git-command dt code, .git-command h3 code { padding: 2px 7px; border-radius: 5px; background: #f3e8d4; font: 700 .95em "DejaVu Sans Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; } .git-command dd { color: #40372c; }
 .git-terminal .is-note { color: #9cc3e6; }
 .logic-memory .git-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 14px 0; } .logic-memory .git-compare > p { grid-column: 1 / -1; margin: 0; font-size: 15px; }
@@ -200,6 +202,22 @@
 .git-cases { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 16px; } .git-cases th, .git-cases td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; } .git-cases tbody th { font-weight: 400; } .git-cases td { font-weight: 700; } .git-cases .is-yes { color: #9a2f17; }
 .git-places dl { display: grid; gap: 10px; margin: 14px 0 0; } .git-places dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; } .git-places dt, .git-places dd { margin: 0; font-size: 15px; } .git-places dt { font-weight: 700; } .git-places dd { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; } .logic-memory .git-places code.is-news { border-color: #4f7f3d; background: #e4f2dc; color: #2b5320; }
 
+.api-sign { fill: #8c2a14; stroke: var(--ink); stroke-width: 3; } .api-sign.is-open { fill: #35702a; } .api-plate { fill: #e9e2d6; stroke: var(--ink); stroke-width: 2.5; transition: fill .25s; } .api-plate.is-on { fill: var(--accent); }
+.logic-memory > .api-browser { display: block; padding: 14px; } .logic-theory .api-browser { margin: 10px 0; }
+.api-browser .api-address { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 8px 12px; border: 1px solid #cdbb9b; border-radius: 11px 11px 0 0; background: #ece5d8; color: var(--ink); font-size: 15px; } .api-address span { color: #a4977f; font-size: 14px; }
+.api-browser p.api-address code { flex: 1 1 190px; padding: 5px 12px; border: 1px solid #d8c9b2; border-radius: 999px; background: #fff; color: var(--ink); font: 600 15px "DejaVu Sans Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; } .api-address b { padding: 2px 9px; border: 1px solid; border-radius: 999px; font-size: 14px; } .api-address .is-good { background: #e4f2dc; color: #2b5320; } .api-address .is-bad { background: #fde4de; color: #8c2a14; }
+.api-page { min-height: 84px; padding: 14px 16px; border: 1px solid #cdbb9b; border-top: 0; border-radius: 0 0 11px 11px; background: #fff; } .api-page:has(.logic-range) { background: #2f281f; } .api-page > * { animation: logic-appear .35s ease-out; } .api-page > .logic-range { animation: none; }
+.api-page pre { margin: 0; color: var(--ink); font: 15px/1.6 "DejaVu Sans Mono", Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; } .api-browser .api-loading, .api-offline p { margin: 0; color: var(--muted); font-size: 15px; }
+.api-offline { display: grid; justify-items: start; gap: 5px; } .logic-memory .api-offline code, .api-offline code { padding: 0; border: 0; background: none; color: #8c2a14; font: 600 14px "DejaVu Sans Mono", Consolas, Menlo, monospace; }
+.api-docs p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 0; padding: 8px 10px; border: 1px solid #61affe; border-radius: 6px; background: #ebf3fb; color: var(--ink); } .api-docs b { padding: 5px 16px; border-radius: 4px; background: #1d6fc0; color: #fff; font-size: 14px; } .logic-memory .api-docs code, .logic-theory .api-docs p code { padding: 0; border: 0; background: none; color: var(--ink); font-size: 15px; } .api-docs small, .api-docs span { color: var(--muted); font-size: 14px; }
+
+.setup-steps { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: setup; } .setup-steps > li { position: relative; padding: 16px 18px 18px 66px; border: 1px solid var(--line); border-radius: 13px; background: #fff; counter-increment: setup; }
+.setup-steps > li::before { content: counter(setup); position: absolute; top: 14px; left: 17px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--ink); font-weight: 700; } .setup-steps h3 { margin: 4px 0 8px; font-size: 19px; }
+.setup-steps > li > :last-child { margin-bottom: 0; } .setup-steps > li > ol:not(.logic-code) { margin: 0 0 10px; padding-left: 22px; } .setup-steps .logic-users { margin: 10px 0; } .setup-steps .logic-users li { background: #fffcf6; } .setup-steps .logic-users + p { margin-top: 12px; }
+.logic-theory .setup-command { margin-top: 10px; padding: 9px 12px; border-radius: 9px; background: #221d17; } .logic-theory.is-inline .setup-command code { padding: 0; background: none; color: #ffc64a; font-size: 15px; overflow-wrap: anywhere; } .setup-steps + h3 { margin-top: 22px; }
+.setup-steps .git-terminal + p, .setup-steps .logic-compare + p { margin-top: 12px; }
+@media (max-width: 560px) { .setup-steps > li { padding: 14px; } .setup-steps > li::before { top: 12px; left: 12px; } .setup-steps h3 { min-height: 34px; margin-left: 44px; } }
+
 @keyframes logic-appear { from { opacity: 0; transform: translateY(5px); } }
 @keyframes logic-blink { to { opacity: 0; } }
 @keyframes logic-hop { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-1.3%); } }
@@ -207,7 +225,7 @@
 @media (max-width: 900px) {
   .logic-page { padding-top: 14px; }
   .logic-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "terminal" "code" "memory" "actions"; grid-template-rows: none; gap: 12px; }
-  .logic-grid.is-code-first { grid-template-areas: "stage" "code" "terminal" "memory" "actions"; } .logic-grid.is-memory-first { grid-template-areas: "stage" "code" "memory" "terminal" "actions"; }
+  .logic-grid.is-code-first { grid-template-areas: "stage" "code" "terminal" "memory" "actions"; } .logic-grid:is(.is-memory-first, .is-memory-beside) { grid-template-areas: "stage" "code" "memory" "terminal" "actions"; }
   .logic-theory > * { grid-column: span 12 !important; }
   .logic-history, .logic-users, .logic-users.is-three { grid-template-columns: 1fr 1fr; }
 }

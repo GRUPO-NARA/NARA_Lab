@@ -12,12 +12,12 @@ function tones(output) {
   if (diff >= 0) return output.map((line, index) => index < diff ? '' : /^(diff|index|---|\+\+\+|@@)/.test(line) ? 'is-note' : line.startsWith('-') ? 'is-pending' : line.startsWith('+') ? 'is-staged' : '');
   return output.map(line => {
     if (/^Changes to be committed/.test(line)) tone = 'is-staged'; else if (/^(Changes not staged|Untracked files|Unmerged paths)/.test(line)) tone = 'is-pending';
-    return /^ {8}\S/.test(line) ? tone : /^(fatal|error|CONFLICT|SyntaxError|remote: (Invalid|Repository not)| ! \[rejected\]|\*\*\*|Author identity)/.test(line) ? 'is-fatal' : '';
+    return /^ {8}\S/.test(line) ? tone : /^(fatal|error|CONFLICT|SyntaxError|ERROR|remote: (Invalid|Repository not)| ! \[rejected\]|\*\*\*|Author identity)/.test(line) ? 'is-fatal' : /HTTP\/1\.1" [45]/.test(line) ? 'is-pending' : /HTTP\/1\.1" 2/.test(line) ? 'is-staged' : '';
   });
 }
 
 /**
- * Terminal com os comandos já digitados e as respostas do Git, em inglês, como aparecem de verdade. Serve à simulação e à Teoria.
+ * Terminal com os comandos já digitados e as respostas do Git, em inglês, como aparecem de verdade. Serve à simulação e à Teoria, e também ao servidor das aulas de FastAPI.
  * children é o que fica na linha atual; com follow, a rolagem acompanha o último comando.
  */
 export default function GitTerminal({ entries, children, follow, label = 'Terminal' }) {
