@@ -14,7 +14,7 @@ export default function LogicGuessField({ ref, config, value, busy, invalid, onC
     {config.fields.map((field, index) => field.options
       ? <Choices key={field.name} ref={index ? undefined : ref} legend={field.label} options={field.options} value={value[field.name]} onChange={next => set(field.name, next)} />
       : number(field, index ? undefined : ref))}
-    {!config.guess.options ? number({ name: 'guess', label: config.guess.question, mode: 'decimal' }) : <Choices legend={config.guess.question} options={config.guess.options} value={value.guess} onChange={next => set('guess', next)} />}
+    {!config.guess.options ? number({ name: 'guess', label: config.guess.question, mode: 'decimal' }) : <Choices ref={config.fields.length ? undefined : ref} legend={config.guess.question} options={config.guess.options} value={value.guess} onChange={next => set('guess', next)} />}
     <button className="is-send" disabled={busy}>{busy ? 'Enviando…' : 'Executar'}</button>
   </form>;
 }

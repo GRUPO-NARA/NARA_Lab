@@ -363,7 +363,7 @@ def practice_room():
 
 
 def library_room(lines, clerk, visitor, parcel=False):
-    """As quatro aulas de FastAPI usam a biblioteca; muda o que está no painel e quem está onde."""
+    """As cinco aulas de FastAPI usam a biblioteca; muda o que está no painel e quem está onde."""
     def draw():
         logic = lesson_scenes()
         (m, desk), spots, c = logic.library_parts(), logic.LIBRARY, logic.COUNTER
@@ -378,7 +378,8 @@ def library_room(lines, clerk, visitor, parcel=False):
 
 
 API_ROOMS = (library_room(['GET /livros', '200 OK'], 'desk', 'counter'), library_room(['/livros/2', 'O Quinze'], 'shelf', 'counter'),
-             library_room(['POST /livros', '201 Created'], 'desk', 'counter', True), library_room(['empréstimos', 'devolvido'], 'desk', 'home'))
+             library_room(['POST /livros', '201 Created'], 'desk', 'counter', True), library_room(['empréstimos', 'devolvido'], 'desk', 'home'),
+             library_room(['API pública', 'dados abertos'], 'desk', 'counter', True))
 GIT_ROOMS = (studio, archive, post_office, benches, review_room, practice_room)
 ROOMS = ('recepcao', 'armarios', 'cantina', turnstile, printer, storeroom, workshop, factory)
 

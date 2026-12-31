@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { apiQuizzes } from '../frontend/app/api-quiz-data.mjs';
-import { gitTrail, logicTrail } from '../frontend/app/learning-catalog.mjs';
+import { apiTrail, gitTrail, logicTrail } from '../frontend/app/learning-catalog.mjs';
 import { logicScenes } from '../frontend/app/logic-scenes.mjs';
 import { chromium, createAccount, db, login, origin, settle, shots, startServices, stopServices } from './browser-environment.mjs';
 
@@ -38,8 +38,8 @@ try {
     // Com quatro aulas de GitHub, FastAPI continua fechado; a quinta abre a parada, mesmo sem a prática.
     await page.goto(url); await page.waitForURL('**/meu-aprendizado**'); await page.getByText('Conclua GitHub para abrir esta trilha.').waitFor(); await fits(page);
     await finish(user, 'github', gitTrail.slice(4)); await db.query("UPDATE learning_enrollments SET state='COMPLETED',completed_at=now() WHERE user_id=$1 AND module_id='github'", [user]);
-    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByRole('button', { name: /3\. FastAPI/ }).click(); await page.getByRole('heading', { name: '3. FastAPI' }).waitFor(); assert.equal(await page.locator('.nivel-trail li').count(), 4); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 3); await page.waitForTimeout(400); await fits(page); await shot(page, '01-mapa', true);
-    await page.getByRole('link', { name: 'Abrir aula 1' }).click(); await run(page).waitFor(); await page.getByText('FastAPI · Aula 1 de 4').waitFor(); await fits(page); await shot(page, '02-inicio');
+    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByRole('button', { name: /3\. FastAPI/ }).click(); await page.getByRole('heading', { name: '3. FastAPI' }).waitFor(); assert.equal(await page.locator('.nivel-trail li').count(), 5); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 5 - apiTrail.length); await page.waitForTimeout(400); await fits(page); await shot(page, '01-mapa', true);
+    await page.getByRole('link', { name: 'Abrir aula 1' }).click(); await run(page).waitFor(); await page.getByText('FastAPI · Aula 1 de 5').waitFor(); await fits(page); await shot(page, '02-inicio');
 
     // Parte 1: sem servidor não há atendente; a rota é do aluno.
     await speed(page, '2'); await run(page).click(); await turn(page, 'Este é o main.py'); assert.match(await room(page), /fechada.*Não há atendente/); await turn(page, 'FastAPI() cria a API'); assert.equal(await current(page), 'app = FastAPI()');
@@ -63,10 +63,10 @@ try {
     for (const [name, text, picture] of [[/esquecer o @app\.get/, '404 Not Found', '11-erro-rota'], [/endereço digitado errado/, '404 Not Found', '12-erro-endereco'], [/servidor desligado/, 'ERR_CONNECTION_REFUSED', '13-erro-desligado']]) { await page.getByRole('button', { name }).click(); await web(page).getByText(text).waitFor({ timeout: 20000 }); await still(page); if (text.startsWith('ERR')) assert.match(await room(page), /fechada.*Não há atendente/); await shot(page, picture); await page.getByText('Pausado', { exact: true }).waitFor({ timeout: 30000 }); assert.equal(await badge(page), '200 OK', 'O exemplo termina corrigido'); await page.getByRole('button', { name: 'Voltar à API certa' }).click(); }
 
     await page.getByRole('tab', { name: 'Teoria' }).click(); for (const name of ['O que é uma API?', 'O caminho de um pedido', 'Os códigos de resposta', 'O que é JSON?', 'O que é o FastAPI?', 'O código, linha por linha', 'Crie sua API no computador', 'Cada comando desta aula', 'A página /docs', 'Erros comuns']) await page.getByRole('heading', { name, exact: true }).waitFor();
-    await plain(page); assert.equal(await page.locator('.setup-steps > li').count(), 8); assert.deepEqual(await page.locator('.git-command h3 > code').allTextContents(), ['python -m venv', 'activate', 'pip install', 'fastapi dev']); await fits(page); await shot(page, '14-teoria', true);
+    await plain(page); assert.equal(await page.locator('.setup-steps > li').count(), 8); for (const command of ['.venv\\Scripts\\activate', 'source .venv/bin/activate', 'source .venv/Scripts/activate']) await page.locator('.setup-steps code', { hasText: command }).first().waitFor(); assert.match(await page.locator('.setup-steps').textContent(), /Command Prompt/); assert.deepEqual(await page.locator('.git-command h3 > code').allTextContents(), ['python -m venv', 'activate', 'pip install', 'fastapi dev']); await fits(page); await shot(page, '14-teoria', true);
     const solve = async wrong => { for (const [i, q] of apiQuizzes.first.entries()) await page.locator('.backend-quiz-question').nth(i).locator('input').nth(i < wrong ? (q.answer + 1) % 4 : q.answer).check(); await page.getByRole('button', { name: 'Corrigir minhas respostas' }).click(); await page.locator('.backend-quiz-result').waitFor(); };
     await page.getByRole('tab', { name: /Quiz/ }).click(); await shot(page, '15-quiz', true); await solve(2); await page.getByText('4 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, false); await page.getByRole('button', { name: 'Tentar novamente' }).click(); await solve(1); await page.getByText('5 de 6 acertos').waitFor(); assert.equal((await lesson(page)).completed, true);
-    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByRole('button', { name: /3\. FastAPI/ }).click(); await page.locator('.nivel-trail .is-done').waitFor(); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 3); await shot(page, '16-mapa-fim', true);
+    await page.goto(map); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByRole('button', { name: /3\. FastAPI/ }).click(); await page.locator('.nivel-trail .is-done').waitFor(); assert.equal(await page.locator('.nivel-trail .is-soon').count(), 5 - apiTrail.length); await shot(page, '16-mapa-fim', true);
 
     // As primeiras aulas de Lógica e de GitHub ensinam a instalar as ferramentas, só na Teoria.
     for (const [lessonPath, heading, count, name] of [['/modulos/logica/print-e-input', 'Programe no seu computador', 7, '17-instalar-python'], ['/modulos/github/primeiro-commit', 'Instale o Git', 6, '18-instalar-git']]) {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { logicQuizzes } from '../frontend/app/logic-quiz-data.mjs';
 import { logicScenes } from '../frontend/app/logic-scenes.mjs';
-import { chromium, createAccount, db, login, origin, shots, startServices, stopServices } from './browser-environment.mjs';
+import { chromium, createAccount, db, login, origin, settle, shots, startServices, stopServices } from './browser-environment.mjs';
 
 /** Aula 6 de Lógica em Chromium: lista, dicionário, palpite, caixas e tupla. Execute por test-auth-integration.sh com NARA_TEST_BROWSER=structures. */
 let browser;
@@ -63,7 +63,7 @@ try {
     await page.getByRole('link', { name: 'Ver meu avanço no mapa' }).click(); await page.getByRole('dialog').waitFor(); await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({ state: 'hidden' }); await page.getByRole('link', { name: 'Abrir aula 7' }).waitFor(); assert.equal(await page.locator('.nivel-trail .is-done').count(), 6); await shot(page, '20-mapa', true); await page.context().close();
   };
   const phone = async () => {
-    const page = watch(await login(browser, url, emails[1], { width: 390, height: 844 })); await run(page).waitFor(); await speed(page, '2'); await run(page).click();
+    const page = watch(await login(browser, url, emails[1], { width: 390, height: 844 })); await run(page).waitFor(); await speed(page, '2'); await settle(page, run(page)); await run(page).click();
     const visible = async when => { await page.waitForTimeout(900); const box = await page.locator('.logic-room').boundingBox(); assert.ok(box.y > 40 && box.y + box.height <= 844, `Sala fora da tela ao ${when}: ${box.y}`); }; await visible('executar');
     const inView = () => page.waitForFunction(() => { const box = document.querySelector('.logic-guess-field button')?.getBoundingClientRect(); return box && box.top > 60 && box.bottom <= innerHeight; }, null, { timeout: 8000 });
     const sizes = async name => { for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); await fits(page); const small = await page.locator('.logic-page button:visible, .logic-page input:visible').evaluateAll(list => list.filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent || e.ariaLabel)); assert.deepEqual(small, []); await shot(page, `${name}-${width}`); } };

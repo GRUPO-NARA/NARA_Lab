@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import static lab.LibraryOutput.*;
+
 /**
  * Aula 1 de FastAPI: a primeira API no balcão da biblioteca, em duas partes. Na primeira o aluno escolhe a rota;
  * na segunda, pede um endereço que não existe. Nenhum Python é executado: as respostas são montadas aqui, no formato do FastAPI 0.170.
@@ -21,9 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/fastapi")
 @Tag(name = "Módulo — FastAPI")
 public class FastApiFirstController {
-    private static final String BLANK = "____", HOST = "127.0.0.1:8000", BOOKS = "[\"Dom Casmurro\",\"O Quinze\",\"Vidas Secas\"]", NOT_FOUND = "{\"detail\":\"Not Found\"}";
+    private static final String BLANK = "____", BOOKS = "[\"Dom Casmurro\",\"O Quinze\",\"Vidas Secas\"]", NOT_FOUND = "{\"detail\":\"Not Found\"}";
     private static final List<String> UNKNOWN = List.of("/autores", "/revistas", "/filmes");
-    private static final List<String> START = List.of(" ⚡️ Starting FastAPI in development mode", " 🌐 Server started at http://" + HOST, "    Documentation at http://" + HOST + "/docs", "INFO:     Application startup complete.");
 
     record FirstRouteRequest(
         @Schema(description = "Rota que vai em @app.get: barra e de 3 a 20 letras minúsculas, números ou hifens.", example = "/livros", requiredMode = Schema.RequiredMode.REQUIRED) String route) {}
@@ -31,16 +32,6 @@ public class FastApiFirstController {
     record FirstApiRequest(
         @Schema(description = "A mesma rota da parte 1.", example = "/livros", requiredMode = Schema.RequiredMode.REQUIRED) String route,
         @Schema(description = "Endereço pedido na parte 2, que não existe na API.", allowableValues = {"/autores", "/revistas", "/filmes"}, requiredMode = Schema.RequiredMode.REQUIRED) String address) {}
-
-    @Schema(description = "Um comando e as linhas que o servidor escreveu até esta etapa.")
-    record ServerCommand(String command, List<String> output, boolean error) {}
-
-    @Schema(description = "O que o navegador mostra. status nulo quer dizer que ainda não houve resposta; em OFFLINE, que não há servidor.")
-    record BrowserView(@Schema(allowableValues = {"LOADING", "JSON", "DOCS", "OFFLINE"}) String kind, String address,
-                       @Schema(types = {"integer", "null"}) Integer status, @Schema(types = {"string", "null"}) String reason, @Schema(types = {"string", "null"}) String body) {}
-
-    @Schema(description = "visitor é quem pede; clerk é a API, e só existe com o servidor ligado.")
-    record LibraryPerson(String person, String place, @Schema(types = {"string", "null"}) String carry) {}
 
     @Schema(description = "Situação ao fim da etapa. result é o que o palpite compara.")
     record LibraryState(int part, boolean open, @Schema(types = {"string", "null"}, description = "Rota registrada na API.") String route, List<ServerCommand> console,
@@ -191,23 +182,6 @@ public class FastApiFirstController {
     private static List<String> code(String route) {
         return List.of("from fastapi import FastAPI", "", "app = FastAPI()", "", "@app.get(\"" + route + "\")", "def listar_livros():", "    return [\"Dom Casmurro\", \"O Quinze\", \"Vidas Secas\"]");
     }
-
-    /** Linha que o servidor escreve a cada pedido; o número depois do endereço muda a cada conexão. */
-    private static String access(int port, String path, String status) { return "INFO:     127.0.0.1:" + port + " - \"GET " + path + " HTTP/1.1\" " + status; }
-
-    private static List<String> with(List<String> lines, String... more) {
-        var all = new ArrayList<>(lines);
-        all.addAll(List.of(more));
-        return all;
-    }
-
-    private static BrowserView loading(String path) { return new BrowserView("LOADING", HOST + path, null, null, null); }
-
-    private static BrowserView json(String path, int status, String reason, String body) { return new BrowserView("JSON", HOST + path, status, reason, body); }
-
-    private static LibraryPerson visitor(String place, String carry) { return new LibraryPerson("visitor", place, carry); }
-
-    private static LibraryPerson clerk(String place, String carry) { return new LibraryPerson("clerk", place, carry); }
 
     private static LibraryState state(int part, String route, List<String> log, BrowserView browser, List<LibraryPerson> people, String request, String answer) {
         return new LibraryState(part, true, route, List.of(new ServerCommand("fastapi dev", List.copyOf(log), false)), browser, people, List.of(request, answer), null, false);

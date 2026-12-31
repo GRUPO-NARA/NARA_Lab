@@ -133,6 +133,8 @@ export function addressProblem({ address, guess }) {
   if (!address) return 'Escolha o endereço que você vai pedir.';
   return guess ? '' : 'Dê seu palpite: o que a API vai responder? Errar não atrapalha.';
 }
+/** FastAPI, aula 2: uma escolha para completar o endereço e o palpite; question completa a frase do palpite. */
+export const choiceProblem = (field, missing, question) => value => !value[field] ? missing : value.guess ? '' : `Dê seu palpite: ${question} Errar não atrapalha.`;
 export function messageProblem({ message, guess }) {
   const text = message.trim();
   if (!text) return 'Escreva a mensagem do commit.';
@@ -211,5 +213,10 @@ const durations = { welcome: 3400, ask: 1500, store: 3600, greet: 2600, 'without
   'pr-start': 7000, 'pr-branch': 5200, 'pr-commit': 5600, 'pr-push': 7600, 'pr-describe': 1500, 'pr-open': 7800, 'pr-review': 8200, 'pr-changes': 7200, 'pr-choose': 1500, 'pr-fix': 8000, 'pr-return': 8400, 'pr-approve': 6000, 'pr-merge': 8400, 'pr-close': 6600, 'pr-pull': 7200, 'pr-end': 8200,
   'direct-start': 5400, 'direct-error': 6800, 'direct-fixed': 8200, 'blocked-start': 6800, 'blocked-error': 6600, 'blocked-fixed': 7400, 'stale-start': 6600, 'stale-error': 7200, 'stale-fixed': 7600,
   'api-import': 5600, 'api-app': 5800, 'api-function': 6000, 'api-blank': 1500, 'api-server': 7600, 'api-ask': 6800, 'api-find': 5200, 'api-run': 5800, 'api-answer': 7000, 'api-again': 6400, 'api-other': 1500,
-  'missing-ask': 5600, 'missing-search': 6600, 'missing-answer': 7200, 'missing-docs': 7400, 'undecorated-start': 6400, 'undecorated-error': 6800, 'undecorated-fixed': 8200, 'typo-start': 5600, 'typo-error': 6800, 'typo-fixed': 6000, 'offline-start': 6800, 'offline-error': 7800, 'offline-fixed': 6200 };
+  'missing-ask': 5600, 'missing-search': 6600, 'missing-answer': 7200, 'missing-docs': 7400, 'undecorated-start': 6400, 'undecorated-error': 6800, 'undecorated-fixed': 8200, 'typo-start': 5600, 'typo-error': 6800, 'typo-fixed': 6000, 'offline-start': 6800, 'offline-error': 7800, 'offline-fixed': 6200,
+  'param-list': 7000, 'param-path': 7200, 'param-type': 6400, 'param-book': 1500, 'param-ask': 5800, 'param-convert': 7000, 'param-check': 5400, 'param-check-next': 4400, 'param-answer': 7000, 'filter-route': 8600, 'filter-author': 1500, 'filter-ask': 7000, 'filter-scan': 6600, 'filter-run': 6600, 'filter-answer': 7000,
+  'type-again': 5600, 'type-bad': 1500, 'type-ask': 6600, 'type-check': 7400, 'type-answer': 7400, 'type-read': 8000, 'names-start': 6200, 'names-error': 8200, 'names-fixed': 6600, 'order-start': 7000, 'order-error': 8200, 'order-fixed': 6800, 'ghost-start': 6200, 'ghost-error': 7400, 'ghost-later': 7800,
+  'body-model': 8000, 'body-fields': 6800, 'body-post': 7400, 'body-param': 7000, 'body-form': 1500, 'body-send': 6400, 'body-check': 7600, 'body-id': 7600, 'body-append': 5800, 'body-answer': 7400, 'wrong-form': 1500, 'wrong-send': 5600, 'wrong-check': 7400, 'wrong-answer': 6800, 'wrong-read': 7600, 'list-form': 1500, 'list-send': 6000, 'list-answer': 7400, 'list-end': 8200,
+  'verb-start': 6400, 'verb-error': 7600, 'verb-fixed': 6200, 'loose-start': 7400, 'loose-error': 9000, 'loose-fixed': 6000, 'comma-start': 6400, 'comma-error': 7600, 'comma-fixed': 6200
+};
 export const stepDuration = step => durations[step?.id] || 3000;

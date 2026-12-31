@@ -10,7 +10,7 @@ import { people } from '../app/room-motion.mjs';
 import { journeyState, apiRooms, gitRooms, logicRooms, stops, drawAnother } from '../app/modulos/nivelamento/journey-model.mjs';
 import { journeyMaps } from '../app/modulos/nivelamento/journey-map.mjs';
 import { learningRouteAllowed } from '../app/lib/access-policy.mjs';
-import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem, creditsProblem, rangeProblem, rangeText, queueProblem, positionProblem, orderProblem, gradesProblem, minimumProblem, sameNumber, batteryProblem, kindProblem, targetProblem, messageProblem, routeProblem, addressProblem, patternProblem, receiveProblem, backProblem, mainProblem, lineProblem, describeProblem, fixProblem, sendProblem, revertProblem, stepDuration } from '../app/logic-model.mjs';
+import { splitCode, openingViewed, panelFontSize, highlight, ageProblem, paymentProblem, creditsProblem, rangeProblem, rangeText, queueProblem, positionProblem, orderProblem, gradesProblem, minimumProblem, sameNumber, batteryProblem, kindProblem, targetProblem, messageProblem, routeProblem, choiceProblem, addressProblem, patternProblem, receiveProblem, backProblem, mainProblem, lineProblem, describeProblem, fixProblem, sendProblem, revertProblem, stepDuration } from '../app/logic-model.mjs';
 import { crowdPaths, walkFrame, walkTime } from '../app/logic-walk.mjs';
 import { logicScenes } from '../app/logic-scenes.mjs';
 
@@ -135,7 +135,7 @@ test('com Lógica concluída, o personagem segue para o GitHub e a primeira aula
   value.modules.at(-1).practice = 'AVAILABLE'; const almost = journeyState(value, 'ready'); assert.equal(almost.stop, 1); assert.equal(almost.next.path, '/modulos/github/pratica'); assert.equal(almost.trails[1].here, 6); assert.deepEqual(almost.trails[1].lessons, { done: 5, total: 5 }); assert.equal(almost.blocked, '');
   value.activeModule = { moduleId: 'backend', title: 'Backend' }; assert.equal(journeyState(value, 'ready').blocked, ''); value.activeModule = null;
   value.modules.at(-1).practice = 'COMPLETED'; const end = journeyState(value, 'ready'); assert.equal(end.stop, 2); assert.equal(end.caughtUp, false); assert.equal(end.next.path, '/modulos/fastapi/primeira-api'); assert.equal(end.blocked, '');
-  value.modules.find(m => m.id === 'fastapi').lessons[0].state = 'COMPLETED'; const last = journeyState(value, 'ready'); assert.equal(last.stop, 2); assert.equal(last.caughtUp, true);
+  value.modules.find(m => m.id === 'fastapi').lessons.forEach(l => { l.state = 'COMPLETED'; }); const last = journeyState(value, 'ready'); assert.equal(last.stop, 2); assert.equal(last.caughtUp, true);
   const other = journeyState(afterLogic({ locked: true }, { activeModule: { moduleId: 'backend', title: 'Backend' } }), 'ready'); assert.equal(other.blocked, 'Backend');
 });
 
@@ -208,7 +208,7 @@ test('aula 1 de FastAPI: rota, endereço, quiz e caminhadas seguem as regras do 
   for (const route of ['/livros', ' /acervo ', '/livros-2026']) assert.equal(routeProblem({ route, guess }), '', route);
   for (const route of ['', 'livros', '/', '/li', '/Livros', '/livros/', '/meus livros', '/livros")', '/ção', '/docs', '/redoc', '/autores', `/${'a'.repeat(21)}`]) assert.ok(routeProblem({ route, guess }), route);
   assert.ok(routeProblem({ route: '/livros', guess: '' })); assert.equal(addressProblem({ address: '/filmes', guess }), ''); assert.ok(addressProblem({ address: '', guess })); assert.ok(addressProblem({ address: '/filmes', guess: '' }));
-  assert.equal(catalog.modules.find(m => m.id === 'fastapi').requires, 'github'); assert.equal(apiRooms.length, 4); assert.deepEqual(apiTrail.map(l => l.title), apiRooms.slice(0, apiTrail.length).map(r => r.title));
+  assert.equal(catalog.modules.find(m => m.id === 'fastapi').requires, 'github'); assert.equal(apiRooms.length, 5); assert.deepEqual(apiTrail.map(l => l.title), apiRooms.slice(0, apiTrail.length).map(r => r.title));
   const course = catalog.courses.find(c => c.moduleId === 'fastapi'); assert.deepEqual(course.lessons.map(l => l.id), apiTrail.map(l => l.id));
   for (const [i, lesson] of apiTrail.entries()) {
     const questions = apiQuizzes[lesson.scenario]; assert.deepEqual(course.lessons[i].questions.map(({ id, ...q }) => q), questions); assert.equal(questions.length, 6); assert.ok(new Set(questions.map(q => q.answer)).size >= 3);
@@ -219,6 +219,23 @@ test('aula 1 de FastAPI: rota, endereço, quiz e caminhadas seguem as regras do 
   const { places } = logicScenes.library;
   for (const [id, from, to] of [['api-server', 'door', 'desk'], ['api-ask', 'home', 'counter'], ['api-run', 'desk', 'shelf'], ['api-answer', 'shelf', 'desk'], ['api-again', 'counter', 'home'], ['missing-ask', 'home', 'counter'], ['offline-error', 'home', 'counter'], ['offline-fixed', 'door', 'desk'], ['undecorated-error', 'home', 'counter'], ['typo-error', 'home', 'counter']])
     assert.ok(walkTime(logicScenes.library, places[from], places[to]) + 400 <= stepDuration({ id }), `${id} acaba antes de a pessoa chegar`);
+});
+
+test('aula 2 de FastAPI: escolhas e caminhadas cabem nas etapas', () => {
+  const problem = choiceProblem('book', 'Escolha o número.', 'qual livro volta?');
+  assert.equal(problem({ book: '2', guess: 'O Quinze' }), ''); assert.equal(problem({ book: '', guess: 'O Quinze' }), 'Escolha o número.'); assert.match(problem({ book: '2', guess: '' }), /qual livro volta\?/);
+  for (const path of ['params-path', 'params-query', 'params']) assert.ok(simulationPaths.has(`fastapi/${path}/simulations`));
+  const { places, books } = logicScenes.shelves; assert.equal(books.length, 3);
+  for (const [id, from, to] of [['param-ask', 'home', 'counter'], ['param-check', 'desk', 'b1'], ['param-check-next', 'b1', 'b2'], ['param-check-next', 'b2', 'b3'], ['param-answer', 'b1', 'desk'], ['param-answer', 'b3', 'desk'], ['filter-route', 'counter', 'home'], ['filter-ask', 'home', 'counter'], ['filter-scan', 'desk', 'b1'], ['filter-run', 'b1', 'b3'], ['filter-answer', 'b3', 'desk'], ['type-again', 'counter', 'home'], ['type-ask', 'home', 'counter'], ['names-error', 'home', 'counter'], ['order-error', 'home', 'counter'], ['ghost-error', 'b3', 'desk']])
+    assert.ok(walkTime(logicScenes.shelves, places[from], places[to]) + 400 <= stepDuration({ id }), `${id} acaba antes de a pessoa chegar`);
+});
+
+test('aula 3 de FastAPI: fichas, lugar vazio na estante e caminhadas cabem nas etapas', () => {
+  for (const path of ['body-send', 'body-check', 'body']) assert.ok(simulationPaths.has(`fastapi/${path}/simulations`));
+  const only = choiceProblem('guess', 'Dê seu palpite.', ''); assert.equal(only({ guess: '' }), 'Dê seu palpite.'); assert.equal(only({ guess: '4 livros' }), '');
+  const { places, books } = logicScenes.receiving; assert.equal(books.length, 4); assert.equal(logicScenes.shelves.books.length, 3);
+  for (const [id, from, to] of [['body-send', 'home', 'counter'], ['body-append', 'desk', 'b4'], ['body-answer', 'b4', 'desk'], ['wrong-send', 'home', 'counter'], ['list-send', 'home', 'counter'], ['verb-error', 'home', 'counter'], ['loose-error', 'home', 'counter']])
+    assert.ok(walkTime(logicScenes.receiving, places[from], places[to]) + 400 <= stepDuration({ id }), `${id} acaba antes de a pessoa chegar`);
 });
 
 test('aula publicada depois da conclusão continua a mesma caminhada', () => {

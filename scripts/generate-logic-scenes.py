@@ -625,6 +625,61 @@ def library():
                 sign=dict(width=door[0], height=door[1], matrix=scene['plane']((0, 5.7, 2.35), (0, 4.35, 2.35), (0, 5.7, 1.88), door)), visitor=spots['home'], places=spots)
 
 
+# Estantes da biblioteca (aula 2 de FastAPI): três livros de frente, com número próprio, e a atendente diante de cada um.
+STACKS = dict(home=(5.6, 5.1), counter=(4.4, 5.4), desk=(4.2, 3.25), door=(5.8, 5.8), exit=(5.8, 5.8), **{f'b{k + 1}': (2.2 + k * 1.65, 3) for k in range(3)})
+COVER = dict(first=.3, step=1.72, width=1.6, depth=.2, height=1.2, y=.5, z=1.2)
+# Recebimento de livros (aula 3): a estante é mais larga e tem um quarto lugar, vazio até o cadastro (b4).
+RECEIVING = dict(home=(5.6, 5.1), counter=(4.4, 5.4), desk=(4.2, 3.25), door=(5.8, 5.8), exit=(5.8, 5.8), b4=(5.6, 2.2))
+WIDER = dict(COVER, first=.2, step=1.42, width=1.34)
+
+
+def shelves_parts(title='ESTANTES', start=.15, length=5.35, donations=False):
+    """Sala sem livros numerados nem pessoas; o balcão fica na frente da atendente e atrás do visitante."""
+    back, desk = g.M(), g.M()
+    g.shell(back, 0, 0)
+    g.rug(back, .7, 5, 4.6, .85, '#3d6b8f')
+    back.wallx(g.sign(title, 150, 24, g.AMB, g.INK, 17), 1.75, 2.72, 2.1, .32)
+    back.wally(screen(), .3, 1.1, 4.4, 1.5)
+    back.box(start, 0, 0, length, .2, 2.5, '#8a5a2c')
+    for z in (.1, 1.12):
+        back.box(start, .2, z - .08, length, .6, .08, g.WOOD)
+    colors, x, k = ('#c9574a', '#2f7fd0', '#e0a92e', '#4f9a3a', '#8a5bb0', '#d9822b', '#efe3cb'), start + .1, 0
+    while x < start + length - .2:
+        width = (.13, .17, .11, .15)[k % 4]
+        back.box(x, .35, .1, width, .3, (.6, .68, .52)[k % 3], colors[k % 7])
+        x, k = x + width + .015, k + 3
+    if donations:
+        for k, color in enumerate(('#c9574a', '#2f7fd0', '#e0a92e', '#8a5bb0')):
+            back.box(1.72 + k * .2, 1.85, .05, .16, .42, .72, color)
+        back.box(2.54, 1.8, 0, .08, .56, .5, '#c79a5b')
+        back.box(1.62, 2.34, 0, 1, .08, .5, '#c79a5b')
+    back.plant(.5, 3.2)
+    desk.box(.5, 4.1, 0, 3.9, .6, .85, g.WHITE, top=g.WOOD)
+    desk.monitor(3.2, 4.2, .85)
+    return back, desk
+
+
+def shelves(name='estantes', parts=(), stands=STACKS, shelf=COVER, count=3):
+    """books traz, para cada livro, os contornos do volume, a capa e a plaquinha com o número na prateleira."""
+    back, desk = shelves_parts(*parts)
+    scene, panel, plate, cover, tag = export(name, dict(fundo=back, balcao=desk)), (440, 150), (230, 70), (round(shelf['width'] * 100), 120), (90, 26)
+    spots = {spot: scene['point'](x, y, 0) for spot, (x, y) in stands.items()}
+    w, d, h, y, z = (shelf[k] for k in ('width', 'depth', 'height', 'y', 'z'))
+    outline = lambda *points: [scene['point'](*p) for p in points]
+    books = []
+    for k in range(count):
+        x = shelf['first'] + k * shelf['step']
+        books.append(dict(
+            front=outline((x, y + d, z), (x + w, y + d, z), (x + w, y + d, z + h), (x, y + d, z + h)),
+            side=outline((x + w, y, z), (x + w, y + d, z), (x + w, y + d, z + h), (x + w, y, z + h)),
+            top=outline((x, y, z + h), (x + w, y, z + h), (x + w, y + d, z + h), (x, y + d, z + h)),
+            cover=scene['plane']((x, y + d, z + h), (x + w, y + d, z + h), (x, y + d, z), cover),
+            tag=scene['plane']((x + w / 2 - .45, .8, 1.12), (x + w / 2 + .45, .8, 1.12), (x + w / 2 - .45, .8, .86), tag)))
+    return dict(**scene['size'], layers=scene['layers'], pace=1.2, panel=dict(width=panel[0], height=panel[1], matrix=scene['plane']((0, 4.7, 2.6), (0, .3, 2.6), (0, 4.7, 1.1), panel)),
+                plate=dict(width=plate[0], height=plate[1], matrix=scene['plane']((.6, 4.7, .76), (2.75, 4.7, .76), (.6, 4.7, .12), plate)),
+                visitor=spots['home'], places=spots, cover=dict(width=cover[0], height=cover[1]), tag=dict(width=tag[0], height=tag[1]), books=books)
+
+
 def menu(*items):
     im = Image.new('RGBA', (480, 330), g.INK)
     d = ImageDraw.Draw(im)
@@ -663,4 +718,4 @@ if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     target = ROOT / 'frontend/app/logic-scenes.mjs'
     target.write_text('/** Gerado por scripts/generate-logic-scenes.py. Não editar à mão. */\nexport const logicScenes = '
-                      + json.dumps({'reception': reception(), 'lockers': lockers(), 'cafeteria': cafeteria(), 'turnstile': turnstile(), 'printer': printer(), 'storeroom': storeroom(), 'workshop': workshop(), 'factory': factory(), 'studio': studio(), 'archive': archive(), 'post': post(), 'benches': benches(), 'review': review(), 'library': library()}, indent=2, ensure_ascii=False) + ';\n')
+                      + json.dumps({'reception': reception(), 'lockers': lockers(), 'cafeteria': cafeteria(), 'turnstile': turnstile(), 'printer': printer(), 'storeroom': storeroom(), 'workshop': workshop(), 'factory': factory(), 'studio': studio(), 'archive': archive(), 'post': post(), 'benches': benches(), 'review': review(), 'library': library(), 'shelves': shelves(), 'receiving': shelves('recebimento', ('RECEBIMENTO', .05, 5.9, True), RECEIVING, WIDER, 4)}, indent=2, ensure_ascii=False) + ';\n')

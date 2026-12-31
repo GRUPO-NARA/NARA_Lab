@@ -200,5 +200,15 @@ jobs:
           NARA_TEST_BROWSER: api-first
           NARA_TEST_SKIP_BUILD: 'true'
         run: ./scripts/test-auth-integration.sh
+      - name: FastAPI, parâmetros
+        env:
+          NARA_TEST_BROWSER: api-params
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
+      - name: FastAPI, receber dados
+        env:
+          NARA_TEST_BROWSER: api-body
+          NARA_TEST_SKIP_BUILD: 'true'
+        run: ./scripts/test-auth-integration.sh
       - name: Mapa do Backend
         run: node scripts/test-backend-map-browser.mjs

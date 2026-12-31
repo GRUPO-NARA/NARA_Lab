@@ -5,7 +5,7 @@ import './landing.css';
 import './logic.css';
 
 /** O total de cada trilha inclui as aulas já planejadas, como no mapa. */
-const modules = [{ title: 'Lógica de Programação', trail: logicTrail, total: 8 }, { title: 'GitHub', trail: gitTrail, total: 5 }, { title: 'FastAPI', trail: apiTrail, total: 4 }];
+const modules = [{ title: 'Lógica de Programação', trail: logicTrail, total: 8 }, { title: 'GitHub', trail: gitTrail, total: 5 }, { title: 'FastAPI', trail: apiTrail, total: 5 }];
 
 /** Moldura das páginas de aula; o acesso é conferido por cada rota antes de renderizar. */
 export default function LogicLessonPage({ id, lead, children }) {

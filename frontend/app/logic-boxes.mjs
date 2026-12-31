@@ -11,8 +11,13 @@ export function drawSign(ctx, plane, size, text, background, max, ink = '#211b14
   ctx.font = `700 ${panelFontSize(text, size.width * .88, max)}px Arial, Helvetica, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, size.width / 2, size.height / 2 + 1); ctx.restore();
 }
 
-export function drawBox(ctx, scene, area, color, text, max) {
+/** Volume de três faces, sem etiqueta. */
+export function drawBlock(ctx, scene, area, color) {
   ctx.lineJoin = 'round'; ctx.strokeStyle = '#211b14'; ctx.lineWidth = 3.5;
   for (const [face, factor] of [['front', .92], ['side', .72], ['top', 1.12]]) { trace(ctx, scene, area[face]); ctx.fillStyle = shade(color, factor); ctx.fill(); ctx.stroke(); }
+}
+
+export function drawBox(ctx, scene, area, color, text, max) {
+  drawBlock(ctx, scene, area, color);
   drawSign(ctx, area.label, scene.label, text, '#fff', max);
 }

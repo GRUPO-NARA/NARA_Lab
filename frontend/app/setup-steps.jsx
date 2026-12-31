@@ -7,6 +7,14 @@ export const Step = ({ title, children }) => <li><h3>{title}</h3>{children}</li>
 /** O mesmo passo em cada sistema: nome, comando opcional e o que fazer. */
 export const Systems = ({ items }) => <ul className="logic-users is-three">{items.map(([name, text, command]) => <li key={name}><strong>{name}</strong><p>{text}</p>{command && <p className="setup-command"><code>{command}</code></p>}</li>)}</ul>;
 
+/** Ativação do ambiente virtual em cada sistema. No Windows, o VS Code abre em PowerShell, que costuma bloquear o script; por isso, o Prompt de Comando. */
+const activate = [
+  ['Windows (Prompt de Comando)', <>O VS Code abre o <strong>PowerShell</strong>, que costuma bloquear este comando. No painel do terminal, clique na <strong>setinha ao lado do +</strong> e escolha <strong>Command Prompt</strong>. Nele, digite:</>, '.venv\\Scripts\\activate'],
+  ['Linux', 'Digite no terminal do VS Code. O source executa o arquivo no terminal que está aberto.', 'source .venv/bin/activate'],
+  ['macOS', 'Igual ao Linux.', 'source .venv/bin/activate']
+];
+export const Activate = () => <><Systems items={activate} /><p>No Windows, se você prefere o <strong>Git Bash</strong> das aulas de GitHub, o comando é <code>source .venv/Scripts/activate</code>.</p></>;
+
 const python = [
   ['Windows', <>Abra <strong>python.org/downloads</strong> e clique no botão amarelo de download. Abra o arquivo baixado e escolha instalar. Depois, abra o terminal e digite <code>python</code>: na primeira vez, ele baixa a versão mais nova.</>],
   ['Linux (Ubuntu, Debian)', 'O Python 3 quase sempre já vem instalado. Este comando garante o que falta. A senha pedida é a do seu computador e não aparece enquanto você digita.', 'sudo apt install python3 python3-venv'],

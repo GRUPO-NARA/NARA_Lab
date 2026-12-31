@@ -19,7 +19,7 @@ O exportador não roda automaticamente no build. Sua saída é fonte versionada:
 
 ```bash
 # versão do Backend, de Lógica, de GitHub e de FastAPI
-node scripts/export-learning-catalog.mjs 1 4 2 1
+node scripts/export-learning-catalog.mjs 1 4 2 2
 ```
 
 Esse script hoje exporta Backend, Lógica, GitHub e FastAPI e declara os demais módulos como prévia/planejados. Para publicar outro módulo, ampliar a exportação com sua definição, suas questões e seus metadados públicos. Não chamar o comando acima apenas para reconstruir a aplicação.
@@ -73,7 +73,7 @@ Nos testes de celular, usar `settle(page, botão)` antes de clicar em um botão 
 
 Uma parada do mapa pode terminar com uma prática: `practice`, em `journey-model.mjs`, acrescenta o cartão depois das aulas, e a situação dela vem do servidor, no campo `practice` do módulo. Página com liberação própria entra em `gates`, em `page-access.mjs`. Serviço externo é sempre simulado nos testes: `startServices` aceita variáveis extras para o backend.
 
-Nas aulas de FastAPI, `Screen: GitTerminal` troca só a “Tela do programa” pelo terminal: o código continua visível, e a memória, que é o navegador (`ApiBrowser`), fica logo abaixo dele. Uma pergunta com `inMemory` aparece dentro do navegador. `behind` desenha pessoas atrás de uma camada da sala, como a atendente atrás do balcão. Antes de escrever uma resposta da API no servidor, executar o código no FastAPI real e copiar o texto. `setup-steps.jsx` traz os passos de instalação das Teorias.
+Nas aulas de FastAPI, `Screen: GitTerminal` troca só a “Tela do programa” pelo terminal: o código continua visível, e a memória, que é o navegador (`ApiBrowser`), fica logo abaixo dele. Uma pergunta com `inMemory` aparece dentro do navegador. Quando o estado traz `request` com corpo, o `ApiBrowser` mostra a ficha enviada, marca o trecho de `problem` e põe a resposta abaixo, como na página `/docs`. `behind` desenha pessoas atrás de uma camada da sala, como a atendente atrás do balcão. Antes de escrever uma resposta da API no servidor, executar o código no FastAPI real e copiar o texto. `setup-steps.jsx` traz os passos de instalação das Teorias.
 
 Uma trilha que depende de outra declara `requires` em `scripts/export-learning-catalog.mjs`; os números do comando são as versões de Backend, Lógica, GitHub e FastAPI, nessa ordem.
 

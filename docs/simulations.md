@@ -310,7 +310,7 @@ Cada execução sorteia **Codex ou Claude Code** e os integrantes da equipe que 
 
 Rota pública `/modulos/nivelamento`; `/modulos/logica` leva para ela. São quatro paradas: Lógica de Programação, GitHub, FastAPI, Dados e projeto final. As três primeiras estão abertas: a de GitHub exige Lógica concluída, e a de FastAPI, as cinco aulas de GitHub, sem a prática.
 
-- **Mapa e Lista:** clicar em uma parada mostra os detalhes na mesma página. O mapa abre na parada em que a pessoa está. Lógica tem oito salas; GitHub, cinco; e FastAPI, quatro, com o estado de cada aula: concluída, próxima, falta o quiz, bloqueada ou em breve. Somente o servidor libera uma aula.
+- **Mapa e Lista:** clicar em uma parada mostra os detalhes na mesma página. O mapa abre na parada em que a pessoa está. Lógica tem oito salas; GitHub, cinco; e FastAPI, cinco, com o estado de cada aula: concluída, próxima, falta o quiz, bloqueada ou em breve. Somente o servidor libera uma aula.
 - **Personagem:** na primeira visita com conta, o servidor sugere um dos dez integrantes, de preferência entre os menos usados. O aluno fica com ele, sorteia outro ou escolhe. A escolha fica na conta e vale em qualquer aparelho; **Trocar personagem** não muda o progresso. Fechar sem confirmar não grava, e a pergunta volta na próxima visita.
 - **Caminhada:** o personagem fica na próxima aula e anda até ela quando uma aula foi concluída desde a última visita naquele navegador. Só segue para o GitHub com as oito aulas de Lógica concluídas.
 - **Outros casos:** visitante vê o mapa sem links; quem cursa outra trilha recebe o caminho para trocar; o administrador abre qualquer aula publicada sem gravar.
@@ -539,7 +539,7 @@ Rota `/modulos/github/pratica`, liberada após a aula 5. Não tem sala nem quiz:
 
 ## Módulo FastAPI · Guia das simulações
 
-Uma mesma API cresce em quatro aulas: a **Biblioteca do NARA**. O visitante é quem pede, a atendente é a API, a placa do balcão é a rota e a estante guarda os dados. O servidor não executa Python: monta as respostas copiadas do FastAPI 0.170.7. O navegador da tela também é simulado.
+Uma mesma API cresce em cinco aulas: a **Biblioteca do NARA**. O visitante é quem pede, a atendente é a API, a placa do balcão é a rota e a estante guarda os dados. O servidor não executa Python: monta as respostas copiadas do FastAPI 0.170.7. O navegador da tela também é simulado.
 
 ### Aula 1 · Primeira API (Balcão)
 
@@ -556,3 +556,39 @@ Rota `/modulos/fastapi/primeira-api`, liberada após as cinco aulas de GitHub. O
 | `GET /api/fastapi/first/state` | Abertura até a escrita da rota e os três exemplos de erro; não inicia progresso |
 | `POST /api/fastapi/first-route/simulations` | Recebe `route` e devolve a sequência até a segunda pergunta; não inicia progresso |
 | `POST /api/fastapi/first/simulations` | Recebe `route` e `address` (`/autores`, `/revistas` ou `/filmes`) e devolve as duas partes; é a execução avaliada |
+
+### Aula 2 · Parâmetros (Estantes)
+
+Rota `/modulos/fastapi/parametros`, liberada após a aprovação na aula 1. A API guarda três livros, cada um com `id`, `titulo` e `autor`. As três perguntas ficam dentro do navegador, e o endereço é montado com a escolha.
+
+- **Parte 1:** o aluno escolhe o número de `/livros/__` e dá o palpite: qual livro volta? O FastAPI transforma o texto em número, e a atendente confere os livros na ordem da lista até achar.
+- **Parte 2:** ele escolhe o autor de `/livros?autor=__` e dá o palpite: quantos livros voltam? Ela percorre a estante, e só os livros daquele autor ficam em destaque. Clarice devolve `[]` com `200`.
+- **Parte 3:** ele pede `/livros/dois` ou `/livros/2.5`. A resposta é `422`, e a atendente não sai do balcão: a função não é executada.
+- **Erros:** nomes diferentes na rota e na função, rota fixa depois da rota com chaves e livro que não existe (`null` com `200`; o `404` fica para a aula 4).
+- **Teoria:** caminho e consulta, os dois códigos linha por linha, leitura do endereço, dois filtros, espaços e acentos, tipos, obrigatório e opcional, leitura do `422`, `404` ou `422`, ordem das rotas, continuação do projeto no computador, `/docs` e erros comuns.
+- **Quiz:** seis perguntas, metade de leitura; passa com cinco.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/fastapi/params/state` | Abertura até a escolha do número e os três exemplos de erro; não inicia progresso |
+| `POST /api/fastapi/params-path/simulations` | Recebe `book` (1 a 3) e devolve a sequência até a segunda pergunta; não inicia progresso |
+| `POST /api/fastapi/params-query/simulations` | Recebe `book` e `author` (`Machado`, `Rachel` ou `Clarice`) e devolve até a terceira pergunta; não inicia progresso |
+| `POST /api/fastapi/params/simulations` | Recebe também `number` (`dois` ou `2.5`) e devolve as três partes; é a execução avaliada |
+
+### Aula 3 · Receber dados (Recebimento de livros)
+
+Rota `/modulos/fastapi/receber-dados`, liberada após a aprovação na aula 2. A estante tem três livros e um quarto lugar vazio. O aluno escolhe entre fichas prontas; o JSON ele escreve no próprio computador, pela página `/docs`.
+
+- **Parte 1:** ele escolhe o livro e dá o palpite: qual código volta? O FastAPI confere a ficha com o modelo `Livro`, a função calcula o `id`, e a atendente leva o livro à estante. A resposta é `201`.
+- **Parte 2:** ele escolhe o problema da ficha (sem o ano ou ano `"mil"`) e dá o palpite: o livro entra? A resposta é `422`, a atendente não sai do balcão, e a estante não muda.
+- **Parte 3:** ele pede a lista e dá o palpite: quantos livros há? São quatro. A última etapa avisa que a lista volta ao começo quando o servidor recarrega; o motivo fica para a aula 4.
+- **Erros:** `get` no lugar de `post` (`405`), função sem o `BaseModel` (`422` com `query`) e vírgula sobrando no JSON. Nos dois primeiros, quem envia é um aplicativo, porque a página `/docs` se adapta ao código e não mandaria essa ficha.
+- **Teoria:** corpo do pedido, modelo e rota linha por linha, regras do JSON, campos obrigatórios e opcionais, o que o modelo aceita, leitura do `422` do corpo, `GET` e `POST` comparados, por que o navegador só faz `GET`, `405`, continuação do projeto no Windows, Linux e macOS e erros comuns.
+- **Quiz:** seis perguntas, quatro delas de leitura; passa com cinco.
+
+| Endereço | O que faz |
+|---|---|
+| `GET /api/fastapi/body/state` | Abertura até a escolha da ficha e os três exemplos de erro; não inicia progresso |
+| `POST /api/fastapi/body-send/simulations` | Recebe `title` (`Vidas Secas`, `Capitães da Areia` ou `Iracema`) e devolve a sequência até a segunda pergunta; não inicia progresso |
+| `POST /api/fastapi/body-check/simulations` | Recebe também `problem` (`sem o ano` ou `ano mil`) e devolve até a terceira pergunta; não inicia progresso |
+| `POST /api/fastapi/body/simulations` | Recebe `title` e `problem` e devolve as três partes; é a execução avaliada |

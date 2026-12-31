@@ -7,14 +7,14 @@ export const logicRooms = planned('sala', logicTrail, [
   ['Repetição', 'Impressora de crachás'], ['Estruturas de dados', 'Almoxarifado'], ['Funções', 'Oficina'], ['Orientação a objetos', 'Fábrica de robôs']
 ]);
 export const gitRooms = planned('github', gitTrail, [['Primeiro commit', 'Estúdio de fotos'], ['Histórico e desfazer', 'Arquivo de fotos'], ['Enviar e baixar', 'Correio'], ['Branches e conflitos', 'Duas bancadas'], ['Pull request', 'Sala de revisão']]);
-export const apiRooms = planned('fastapi', apiTrail, [['Primeira API', 'Balcão'], ['Parâmetros', 'Estantes'], ['Receber dados', 'Recebimento de livros'], ['API completa', 'Empréstimos']]);
+export const apiRooms = planned('fastapi', apiTrail, [['Primeira API', 'Balcão'], ['Parâmetros', 'Estantes'], ['Receber dados', 'Recebimento de livros'], ['API completa', 'Empréstimos'], ['APIs públicas', 'Biblioteca conectada']]);
 
 /** Paradas do mapa. As que têm salas estão abertas; o id é também o da trilha no servidor. */
 export const stops = [
   { id: 'logic', title: 'Lógica de Programação', short: 'Lógica', rooms: logicRooms, text: 'Oito aulas em Python. Conclua uma para abrir a próxima.' },
   { id: 'github', title: 'GitHub', short: 'GitHub', rooms: gitRooms, practice: { title: 'Prática', place: 'Seu repositório', art: '/scenarios/journey/github-6.webp', path: '/modulos/github/pratica' },
     text: 'Guarde o histórico dos seus projetos e trabalhe em equipe. São cinco aulas e uma prática no GitHub de verdade. A primeira abre depois de Lógica.' },
-  { id: 'fastapi', title: 'FastAPI', short: 'FastAPI', rooms: apiRooms, text: 'Crie um programa que responde a pedidos pela internet, usando Python. São quatro aulas na mesma biblioteca. A primeira abre depois das aulas de GitHub.' },
+  { id: 'fastapi', title: 'FastAPI', short: 'FastAPI', rooms: apiRooms, text: 'Crie um programa que responde a pedidos pela internet, usando Python. São cinco aulas na mesma biblioteca. A primeira abre depois das aulas de GitHub.' },
   { id: 'data', title: 'Dados e projeto final', text: 'Busque dados reais dos 217 municípios do Maranhão e monte um painel com indicadores.' }
 ];
 
